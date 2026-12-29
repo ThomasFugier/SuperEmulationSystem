@@ -50,7 +50,9 @@ function hints(){
  const shortcut=$("shelfBar")?.querySelector(".swap kbd")
  if(shortcut)shortcut.textContent=padActive?"X":"L"
  const back=page==="home"||browsing&&!backPage?"":hint("back","B",msg("Échap"),msg("Retour"))
- const resume=current&&!$("hologram")?hint("resume","Y","P",msg("Reprendre")):""
+ const resume=current&&!sessionHome()
+  ?'<button class="hint" data-command="resume" title="'+esc(current.g.title)+'">'+icon("play")+'<b>'+esc(current.g.title)+'</b><kbd>'+(padActive?"Y":"P")+'</kbd>'+msg("Reprendre")+'</button>'
+  :""
  $("hints").innerHTML=resume+back+hint("confirm","A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
  let actions=""
  if(browsing){

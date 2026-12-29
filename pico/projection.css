@@ -26,6 +26,17 @@
 #scene.insert #receiver{opacity:0}
 #shell:has(#dock:not([hidden])) #rack{--mid:48%}
 #shell:has(#dock:not([hidden])) #hints{gap:.93rem}
+/* Keep the paused game above the dock, independent of the library cursor. */
+#shell:has(#hints [data-command="resume"]) #stage{margin-bottom:4rem}
+#hints [data-command="resume"]{
+ position:absolute;bottom:calc(100% + .4rem);left:50%;translate:-50% 0;
+ height:3.15rem;max-width:min(48vw,43rem);padding:0 1.24rem;background:#fffd;
+ color:var(--ink);box-shadow:0 .24rem .9rem #34577c20;font-size:1.13rem
+}
+#hints [data-command="resume"] svg{width:1.16rem;height:1.16rem;fill:currentColor;color:var(--accent)}
+#hints [data-command="resume"] b{overflow:hidden;text-overflow:ellipsis;padding-right:1rem;margin-right:.45rem;border-right:1px solid #17294429}
+#hints [data-command="resume"] kbd{background:var(--accent)}
+#shell:has(#dock:not([hidden])):not([hidden])~#notice{bottom:11rem}
 /* Keep the paused game centred at 94% of the actual display rectangle.
    Header and footer veils preserve contrast on both light and dark games. */
 #depth{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;overflow:hidden}
