@@ -1,5 +1,60 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const motion=matchMedia("(prefers-reduced-motion: reduce)")
+// The opening resolves into the real header logo, even on a narrow phone.
+const brand=$("header .brand")
+function boot(replay=false){
+ if(motion.matches||document.hidden||!Element.prototype.animate||$(".boot"))return
+ if(!replay){
+  if(location.hash||scrollY)return
+  try{
+   if(sessionStorage.getItem("ses-intro"))return
+   sessionStorage.setItem("ses-intro","seen")
+  }catch{}
+ }
+ const layer=$("#startup").content.firstElementChild.cloneNode(true)
+ const mark=layer.querySelector(".mark"),logo=$("header .brand img")
+ const colors=["#ff606b","#1bbfb9","#ffbd42","#69a8fd"]
+ for(let i=0;i<16;i++){
+  const spark=document.createElement("i")
+  spark.style.setProperty("--tone",colors[i%4])
+  spark.style.setProperty("--angle",(i*22.5+8)+"deg")
+  spark.style.setProperty("--distance",17+(i*5)%9+"em")
+  layer.querySelector(".sparkle").append(spark)
+ }
+ const events=new AbortController()
+ const options={signal:events.signal,passive:true}
+ function finish(){
+  clearTimeout(timer)
+  events.abort()
+  layer.remove()
+  logo.style.visibility=""
+ }
+ function land(){
+  const a=mark.getBoundingClientRect(),b=logo.getBoundingClientRect()
+  if(!a.width||!b.width)return finish()
+  const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2
+  layer.classList.add("landing")
+  const flight=mark.animate([
+   {transform:"none",color:"#ec3843"},
+   {color:"#ec3843",offset:.32},
+   {transform:"translate("+x+"px,"+y+"px) scale("+b.width/a.width+")",color:"#fff"}
+  ],{duration:500,easing:"cubic-bezier(.58,.01,.17,1)",fill:"forwards"})
+  flight.finished.then(finish,finish)
+ }
+ document.body.prepend(layer)
+ logo.style.visibility="hidden"
+ const timer=setTimeout(land,1030)
+ for(const type of ["pointerdown","keydown","wheel","scroll","resize","pagehide"])
+  window.addEventListener(type,finish,options)
+ document.addEventListener("visibilitychange",finish,options)
+ motion.addEventListener("change",finish,options)
+}
+boot()
+brand.addEventListener("click",event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||motion.matches||scrollY>0)return
+ event.preventDefault()
+ boot(true)
+})
 const nav=$("#nav"),toggle=$("#menu")
 function menu(on){
  nav.classList.toggle("open",on)
@@ -10,10 +65,17 @@ document.addEventListener("click",e=>{if(!toggle.contains(e.target))menu(false)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){menu(false);toggle.focus()}})
 const labels=all("[data-fr]").map(el=>[el,el.textContent])
 const aria=all("[data-label]").map(el=>[el,el.getAttribute("aria-label")])
+function describeBrand(){
+ const replay=document.documentElement.lang==="fr"?"Revoir l’introduction":"Replay intro"
+ brand.title=motion.matches?"Super Emulation System":"Super Emulation System · "+replay
+ brand.setAttribute("aria-label",brand.title)
+}
+motion.addEventListener("change",describeBrand)
 function language(code){
  const fr=code==="fr"
  document.documentElement.lang=code
- document.title=fr?"Super Emulation System — Retrouve tes classiques":"Super Emulation System — A home for your classics"
+ describeBrand()
+ document.title=fr?"Super Emulation System — Quatre consoles, une manette":"Super Emulation System — Four classic systems, one controller"
  for(const [el,en] of labels)el.textContent=fr?el.dataset.fr:en
  for(const [el,en] of aria)el.setAttribute("aria-label",fr?el.dataset.label:en)
  $("#lang span").textContent=code.toUpperCase()
@@ -90,7 +152,10 @@ function updatePreview(i,animate){
  const count=String(i+1).padStart(2,"0")+" / "+String(panels.length).padStart(2,"0")
  panels.forEach(b=>b.setAttribute("aria-pressed",String(b===btn)))
  picture.src=screenshot(i)
- picture.alt="Super Emulation System · "+label
+ const descriptions=document.documentElement.lang==="fr"?
+  ["Bibliothèque de jeux avec filtres par console","Cartouche de Pokémon Jaune entre deux autres jeux","Partie de Pokémon Jaune en pause derrière la cartouche insérée","Aperçus des sauvegardes de Pokémon Jaune"]:
+  ["Game library with console filters","Pokémon Yellow cartridge between two other games","Pokémon Yellow paused behind the inserted cartridge","Pokémon Yellow save previews"]
+ picture.alt=$("#zoom img").alt=descriptions[i]
  $("#counter").textContent=$("#zoomCounter").textContent=count
  $("#shotTitle").textContent=label
  if(zoom.open)$("#zoom img").src=picture.src
