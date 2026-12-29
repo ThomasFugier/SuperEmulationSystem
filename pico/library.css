@@ -1,10 +1,13 @@
-/* Keep only the active collection and search beside the selected title. */
+/* Keep the view switch next to search, even when a query is active. */
 #shelfBar{position:relative;z-index:8;margin:0 auto;width:min(92.4vw,96rem);height:4.1rem;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #shelfBar div,#shelfBar button{display:flex;align-items:center;gap:.65rem}
 #shelfBar button{pointer-events:auto;justify-content:center;white-space:nowrap;font-size:1.13rem;font-weight:650;height:2.9rem;border-radius:2rem;padding:0 1.15rem;color:#364f69;background:#ffffffa8}
 #shelfBar svg{width:1.32rem;height:1.32rem}
 #shelfBar [data-act="collections"] svg{rotate:90deg;width:1.05rem}
 #shelfBar [data-act="search"]{width:2.9rem;padding:0}
+#shelfBar .swap{padding-left:.58rem}
+#shelfBar>.swap{margin-left:auto}
+.using-pad #shelfBar .swap kbd{border-radius:50%;background:#2863ab;font-size:1.04rem}
 #shelfBar button:hover{background:white}
 #shelfBar .clearQuery{max-width:12rem;color:var(--accent)}
 .clearQuery span{overflow:hidden;text-overflow:ellipsis}
@@ -16,9 +19,10 @@
 #sheet .collections .chosen strong{color:inherit}
 #sheet .collections [data-act="sort"]{margin-top:1rem;background:white}
 #sheet .collections [data-act="filter:favorites"] svg,.favorite svg{fill:currentColor}
-#shelfBar+#scene #title{top:4.5%}
-#shelfBar:has(.clearQuery)+#scene #title h1{max-width:53vw}
-#shelfBar+#scene #title h1{max-width:min(61vw,64rem);font-size:2.8rem;letter-spacing:-.1rem}
+#shelfBar+#scene:not(.projecting) #title{top:4.5%}
+#shelfBar+#scene:not(.projecting) #title h1{max-width:min(58vw,58rem);font-size:2.8rem;letter-spacing:-.1rem}
+#shelfBar:has(.clearQuery)+#scene:not(.projecting) #title h1{max-width:min(37vw,38rem)}
+#shelfBar+#scene.projecting #title h1{max-width:min(65vw,66rem)}
 #shelfBar+#scene #rack{--mid:51%}
 #shell:has(#dock:not([hidden])) #shelfBar+#scene #rack{--mid:48%}
 #shelfBar+#scene .neighbor:not(.deep){z-index:1;opacity:.82}

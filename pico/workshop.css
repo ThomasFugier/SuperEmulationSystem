@@ -50,8 +50,6 @@
 #workshop .kit button:disabled{cursor:default}
 #actions [data-act="manage"] svg{font-size:1rem;width:1.65rem;stroke-width:3.3}
 #actions [data-act="manage"]{padding-inline:.82rem}
-#hints .swap{padding:.52rem .6rem;background:transparent}
-#hints .swap:hover{background:#fff}
 #actions .editHold{min-width:3.85rem;border-radius:1rem}
 #workshop .pigments button:first-child{margin-right:.45rem}
 #workshop .pigments button:first-child svg{color:#243a55;background:#ffffffa8;border-radius:50%;padding:.08rem}

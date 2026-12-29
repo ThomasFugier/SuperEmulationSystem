@@ -170,7 +170,7 @@ const menuMotion=(()=>{
    for(const [i,b] of stage.querySelectorAll(".console,.slotgrid>.tile").entries())enter(b,dir*.75,1.1,30*i)
    enter(stage.querySelector(".stack"),dir*1.25,1.1,28)
   }
-  if(s.changed)pop($("hints").querySelector(".swap kbd"),.64)
+  if(s.changed)pop($("shelfBar")?.querySelector(".swap kbd"),.64)
  }
  let closing
  function openSheet(){

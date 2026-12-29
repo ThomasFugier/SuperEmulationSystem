@@ -37,11 +37,15 @@ function switchLayout(layout){
 }
 const orders={recent:"Récents",name:"Nom",added:"Ajout"}
 function shelfBar(){
- if(sessionHome()||!library.length)return ""
+ if(!library.length)return ""
+ const other=alternateLayout()
+ const label=msg(other==="home"?"Accueil":other==="rack"?"Cartouches":"Grille")
+ const swap=backPage?"":'<button class="swap" data-act="layout:'+other+'"><kbd aria-hidden="true"></kbd>'+label+'</button>'
+ if(sessionHome())return '<div id="shelfBar">'+swap+'</div>'
  const picker='<button data-act="collections" aria-haspopup="dialog">'+collectionName(prefs.filter)+icon("next")+'</button>'
  const search='<button data-act="search" aria-label="'+msg("Rechercher un jeu")+'" title="'+msg("Rechercher un jeu")+' · /">'+icon("search")+'</button>'
  const clear=query?'<button class="clearQuery" data-act="clear" aria-label="'+msg("Effacer la recherche")+'"><span>'+esc(query)+'</span>'+icon("close")+'</button>':""
- return '<div id="shelfBar">'+picker+'<div>'+clear+search+'</div></div>'
+ return '<div id="shelfBar">'+picker+'<div>'+clear+swap+search+'</div></div>'
 }
 function collectionPicker(){
  const counts={all:library.length,favorites:0,gb:0,gbc:0,gba:0,n64:0}

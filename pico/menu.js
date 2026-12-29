@@ -33,10 +33,11 @@ function hints(){
  $("hints").className=padActive?"pad":""
  const browsing=inLibrary()&&library.length
  const main=browsing&&(sessionHome()||visibleGames().length)
- const other=alternateLayout()
- const viewHint=browsing&&!backPage?'<button class="swap" data-act="layout:'+other+'">'+key("X","L",msg(other==="home"?"Accueil":other==="rack"?"Cartouches":"Grille"))+'</button>':page==="home"?"":key("B",msg("Échap"),msg("Retour"))
+ const shortcut=$("shelfBar")?.querySelector(".swap kbd")
+ if(shortcut)shortcut.textContent=padActive?"X":"L"
+ const back=page==="home"||browsing&&!backPage?"":key("B",msg("Échap"),msg("Retour"))
  const resume=current&&!$("hologram")?key("Y","P",msg("Reprendre")):""
- $("hints").innerHTML=resume+viewHint+key("A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
+ $("hints").innerHTML=resume+back+key("A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
  let actions=""
  if(browsing){
   if(!current)actions='<button data-act="add">'+icon("plus")+msg("Ajouter")+'</button>'
