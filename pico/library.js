@@ -66,11 +66,17 @@ function emptyShelf(){
  const clear=query?'clear':'filter:all'
  return '<section class="emptyShelf">'+icon(query?"search":"games")+'<h1>'+msg(query?"Aucun jeu trouvé.":"Aucun jeu dans cette sélection")+'</h1><div class="line">'+pill(clear,"back",msg(query?"Effacer la recherche":"Tous les jeux"))+pill("add","plus",msg("Ajouter des jeux"),"primary")+'</div></section>'
 }
-function gameTile(g){
+// Older libraries used one crop for both views. Null explicitly resets the grid.
+const gridImage=g=>g.gridArt??g.art
+const gridCrop=g=>g.gridFrame===undefined?g.frame:g.gridFrame
+function tileContent(g,preview=false){
  const system={gb:"GB",gbc:"GBC",gba:"GBA",n64:"N64"}[g.system]
- const art=g.art?'<img '+frameStyle(g.frame)+' decoding="async" alt="">':cart(g)
- const pause=current?.g===g?'<span class="pausedTag">'+icon("pause")+msg("En pause")+'</span>':""
- return '<button class="gameTile '+g.system+'" data-act="pick:'+g.id+'"'+(backPage?"":' aria-haspopup="dialog"')+' title="'+esc(g.title)+'" aria-label="'+esc(g.title)+' · '+systems[g.system]+'"><span class="face">'+art+pause+(g.star?'<span class="favorite">'+icon("heart")+'</span>':"")+'</span><span class="tileName"><strong>'+esc(g.title)+'</strong><small>'+system+'</small></span></button>'
+ const art=gridImage(g)?'<img '+frameStyle(gridCrop(g))+' decoding="async" alt="">':cart({...g,art:""})
+ const pause=!preview&&current?.g===g?'<span class="pausedTag">'+icon("pause")+msg("En pause")+'</span>':""
+ return '<span class="face">'+art+pause+(g.star?'<span class="favorite">'+icon("heart")+'</span>':"")+'</span><span class="tileName"><strong>'+esc(g.title)+'</strong><small>'+system+'</small></span>'
+}
+function gameTile(g){
+ return '<button class="gameTile '+g.system+'" data-act="pick:'+g.id+'"'+(backPage?"":' aria-haspopup="dialog"')+' title="'+esc(g.title)+'" aria-label="'+esc(g.title)+' · '+systems[g.system]+'">'+tileContent(g)+'</button>'
 }
 function gameDetails(game){
  const saved=game.slots[0]
@@ -129,12 +135,12 @@ function observeCovers(){
  coverObserver?.disconnect();coverObserver=null
  const grid=$("grid")
  if(!grid)return
- const covers=new Map(library.map(g=>[g.id,g]))
+ const covers=new Map(library.map(g=>[g.id,gridImage(g)]))
  coverObserver=new IntersectionObserver(entries=>{
   for(const entry of entries){
    const img=entry.target
    if(!img.isConnected)continue
-   paintCover(img,entry.isIntersecting&&covers.get(img.closest("button").dataset.act.slice(5))?.art)
+   paintCover(img,entry.isIntersecting&&covers.get(img.closest("button").dataset.act.slice(5)))
   }
  },{root:grid,rootMargin:"65% 0px"})
  grid.querySelectorAll(".face>img").forEach(img=>coverObserver.observe(img))

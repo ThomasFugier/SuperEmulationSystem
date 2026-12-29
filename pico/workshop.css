@@ -14,15 +14,22 @@
 #dragHint button:hover{background:white}
 #workshop.adjusting #dragHint button{font-size:1.4rem}
 #sample{filter:drop-shadow(.15rem .8rem .75rem #35445229);position:relative;touch-action:none}
-#sample .cart{font-size:1.14rem}
+#sample>.cart{font-size:1.14rem}
+#sample .gameTile{display:block;width:23rem;scale:1;box-shadow:none}
+#sample .gameTile .cart{font-size:.72rem}
+#sample .tileName{height:3.4rem;padding:0 1rem}
+#sample .tileName strong{font-size:1.27rem}
+#sample .tileName small{font-size:.96rem}
+#sample .gameTile .face:after{content:"";position:absolute;inset:0;pointer-events:none}
+#sample .gameTile .face:has(>img):before{filter:blur(.95rem) brightness(.77)}
 #sample.editable{cursor:grab}
 #sample.dragging{cursor:grabbing}
 #sample .cart .label{transition:box-shadow .18s}
-#workshop.adjusting .label,#sample.dragging .label{box-shadow:0 0 0 .11em white,0 0 0 .26em #00a198}
-#workshop.adjusting .label:after,#sample.dragging .label:after{background:linear-gradient(90deg,transparent 33%,#fff8 33% 33.6%,transparent 33.6% 66%,#fff8 66% 66.6%,transparent 66.6%),linear-gradient(transparent 33%,#fff8 33% 33.6%,transparent 33.6% 66%,#fff8 66% 66.6%,transparent 66.6%)}
+#workshop.adjusting #sample :is(.label,.face),#sample.dragging :is(.label,.face){box-shadow:0 0 0 .11em white,0 0 0 .26em #00a198}
+#workshop.adjusting #sample :is(.label,.face):after,#sample.dragging :is(.label,.face):after{background:linear-gradient(90deg,transparent 33%,#fff8 33% 33.6%,transparent 33.6% 66%,#fff8 66% 66.6%,transparent 66.6%),linear-gradient(transparent 33%,#fff8 33% 33.6%,transparent 33.6% 66%,#fff8 66% 66.6%,transparent 66.6%)}
 .cart.painted{--edge:color-mix(in srgb,var(--base) 73%,#162539)}
 .cart .label img.framed,.gameTile .face>img.framed{position:absolute;inset:var(--cy) auto auto var(--cx);width:calc(100% * var(--scale));height:calc(100% * var(--scale));translate:calc(-1 * var(--cx)) calc(-1 * var(--cy));object-fit:cover;object-position:var(--cx) var(--cy)}
-#workshop .kit{display:flex;flex-direction:column;justify-content:center;padding:2rem 2.45rem;gap:1.1rem}
+#workshop .kit{display:flex;flex-direction:column;justify-content:center;padding:1.45rem 2.45rem;gap:.88rem}
 #workshop .kit h2{font-size:2.35rem;letter-spacing:-.085rem}
 #workshop .kit button{margin:0;min-height:3.37rem;border-radius:1.03rem;padding:.7rem 1.04rem;flex:1;font-size:1.15rem;font-weight:650;min-width:0}
 #workshop .kit button:hover:not(:disabled){background:#d9e8ef}
@@ -38,6 +45,25 @@
 #workshop .pigments button:not(:first-child)[aria-pressed=false] svg{visibility:hidden}
 #workshop .pigments svg{stroke-width:3;width:1.32rem;height:1.32rem;color:white;filter:drop-shadow(0 .08rem .1rem #0005)}
 #workshop .pigments :is(:first-child,:nth-child(3),:nth-child(6)) svg{color:var(--ink);filter:none}
+#workshop .kit .targets{gap:.93rem}
+#workshop .kit .targets button{min-height:4.7rem;padding:.54rem .8rem;gap:.95rem;background:#edf1f6}
+#workshop .kit .targets button:hover{background:#d9e8ef}
+#workshop .kit .targets button[aria-pressed=true]{background:var(--ink);color:white}
+#cartThumb,#gridThumb{width:3.9rem;display:grid;place-items:center;pointer-events:none}
+#cartThumb .cart{font-size:.15rem}
+#gridThumb .gameTile{display:block;width:3.35rem;border-radius:.32rem;overflow:hidden}
+#gridThumb .face{border-radius:0}
+#gridThumb .face:before{filter:blur(.18rem) brightness(.77)}
+#gridThumb .tileName{display:none}
+#gridThumb .cart{font-size:.1rem}
+#workshop .kit .shareArt{justify-content:space-between;text-align:left;background:transparent;padding:.34rem .72rem}
+#workshop .shareArt small{display:block;color:#50657d;font-size:.98rem;font-weight:500;margin-top:.12rem}
+#workshop .shareArt i{display:flex;align-items:center;width:3.6rem;flex:none;height:2rem;background:#708196;border-radius:2rem;padding:.25rem}
+#workshop .shareArt i:before{content:"";width:1.5rem;height:1.5rem;background:white;border-radius:50%;box-shadow:0 .06rem .22rem #17294440}
+#workshop .shareArt[aria-pressed=true] i{background:#007c80}
+#workshop .shareArt[aria-pressed=true] i:before{translate:1.6rem}
+@media(prefers-reduced-motion:no-preference){#workshop .shareArt i:before{transition:translate .2s cubic-bezier(.2,1.35,.5,1)}}
+#sheet .sharePreview{height:4rem;width:6rem;object-fit:contain;background:var(--ink);border-radius:.5rem}
 #workshop .kit .restoreArt,#workshop .kit .zoomTools button{flex:none;width:3.4rem}
 #workshop .zoomTools output{width:4.7rem;font-weight:700;font-size:1.19rem;font-variant-numeric:tabular-nums}
 #workshop .kit .zoomTools button{width:2.85rem;min-height:2.85rem;border-radius:50%;font-size:1.72rem;padding:0}

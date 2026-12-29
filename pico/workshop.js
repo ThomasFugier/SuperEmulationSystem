@@ -31,17 +31,68 @@ function shelfButton(edge,keys,now){
 function openWorkshop(){
  const g=selected()
  if(!g||inLibrary()&&!sessionHome()&&!visibleGames().length)return
- const draft={g,title:g.title,paint:g.paint||0,art:g.art,original:g.originalArt,frame:g.frame&&{...g.frame},system:g.system}
+ const draft={
+  g,title:g.title,paint:g.paint||0,system:g.system,art:g.art,original:g.originalArt,
+  grid:page==="list",gridArt:g.gridArt,gridFrame:gridCrop(g)??null,frame:g.frame,
+  get shared(){return this.gridArt===undefined},
+  get image(){return this.grid?gridImage(this):this.art},
+  get crop(){return this.grid?this.gridFrame:this.frame},
+  set crop(value){if(this.grid)this.gridFrame=value??null;else this.frame=value}
+ }
  workshop(draft)
+}
+function renderArtwork(d){
+ const tile='<span class="gameTile '+d.system+'">'+tileContent(d,true)+'</span>'
+ const shell=cart(d)
+ $("workshop").querySelector(".systemTag").innerHTML=icon(d.grid?"grid":"games")+msg(d.grid?"Grille":"Cartouche")+" · "+systems[d.system]
+ $("workshop").querySelectorAll(".targets button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.act==="custom:grid")===d.grid)))
+ $("workshop").querySelector(".shareArt").setAttribute("aria-pressed",String(d.shared))
+ $("coverAction").textContent=msg(d.shared?"Choisir l’image commune":d.grid?"Choisir l’image de la grille":"Choisir l’image de la cartouche")
+ $("sample").innerHTML=d.grid?tile:shell
+ $("cartThumb").innerHTML=shell
+ $("gridThumb").innerHTML=tile
+ $("workshop").querySelectorAll(".face>img").forEach(img=>paintCover(img,gridImage(d)))
+ refreshWorkshop(d)
+}
+function toggleArtwork(d){
+ if(d.shared)d.gridArt=d.art||""
+ else if(d.art&&d.gridArt&&d.art!==d.gridArt){
+  dialog(msg("Quelle image garder ?"),msg("Chaque vue garde son cadrage."),
+   row("shareArt:cart","games",msg("Cartouche"),'<img class="sharePreview" alt="" src="'+d.art+'">')+
+   row("shareArt:grid","grid",msg("Grille"),'<img class="sharePreview" alt="" src="'+d.gridArt+'">')+cancel())
+  modal.returnStudio=d
+  return
+ }else{
+  d.art=d.art||d.gridArt
+  d.gridArt=undefined
+ }
+ renderArtwork(d);uiSound("tab")
+}
+function shareArtwork(d,source){
+ if(source==="grid")d.art=d.gridArt
+ d.gridArt=undefined
+ workshop(d,"share")
+}
+function replaceArtwork(d,art,crop){
+ if(d.grid&&!d.shared)d.gridArt=art
+ else d.art=art
+ if(d.shared&&!art){d.frame=undefined;d.gridFrame=null}
+ d.crop=crop
+ d.moving=null
+ renderArtwork(d)
+ menuMotion.pop($("sample"),.82,355)
 }
 function workshop(d,initial="name"){
  const btn=(action,body,cls="",label="")=>'<button class="'+cls+'" data-act="custom:'+action+'"'+(label?' aria-label="'+esc(label)+'" title="'+esc(label)+'"':"")+'>'+body+'</button>'
  const paints=shellPaints.map((color,i)=>'<button data-act="paint:'+i+'" style="--swatch:'+(color||shellColor({system:d.system}))+'" aria-label="'+msg(paintNames[i])+'" title="'+msg(paintNames[i])+'" aria-pressed="'+(d.paint===i)+'">'+(i?icon("check"):icon("restart"))+'</button>').join("")
- const preview='<div class="bench"><span class="systemTag">'+icon("games")+systems[d.system]+'</span><div id="sample">'+cart(d)+'</div><div id="dragHint"></div></div>'
+ const preview='<div class="bench"><span class="systemTag"></span><div id="sample"></div><div id="dragHint"></div></div>'
  const form='<div class="kit"><h2>'+msg("Modifier le jeu")+'</h2>'+
   '<div class="lane">'+btn("name",'<b>'+esc(d.title)+'</b>'+icon("edit"),"editTitle",msg("Renommer le jeu"))+'</div>'+
   '<div class="colorTitle">'+msg("Couleur")+'<span id="paintName"></span></div><div class="lane pigments">'+paints+'</div>'+
-  '<div class="lane artTools">'+btn("cover",icon("photo")+msg("Choisir une jaquette"))+btn("original",icon("restart"),"restoreArt",msg("Jaquette d’origine"))+'</div>'+
+  '<div class="lane targets">'+btn("cart",'<span id="cartThumb" aria-hidden="true"></span>'+msg("Cartouche"),"",msg("Cartouche"))+
+   btn("grid",'<span id="gridThumb" aria-hidden="true"></span>'+msg("Grille"),"",msg("Grille"))+'</div>'+
+  '<div class="lane">'+btn("share",'<span>'+msg("Même image pour les deux")+'<small>'+msg("Chaque vue garde son cadrage.")+'</small></span><i></i>',"shareArt")+'</div>'+
+  '<div class="lane artTools">'+btn("cover",icon("photo")+'<span id="coverAction"></span>')+btn("original",icon("restart"),"restoreArt",msg("Jaquette d’origine"))+'</div>'+
   '<div class="lane zoomTools"><output id="zoomRead"></output>'+btn("less","−","",msg("Zoom arrière"))+'<input type="range" min="100" max="300" step="1" id="artZoom" aria-label="Zoom">'+btn("more","+","",msg("Zoom avant"))+'</div>'+
   '<div class="lane frameTools">'+btn("move",icon("move")+msg("Déplacer"))+btn("center",icon("full")+msg("Recadrage initial"))+'</div>'+
   '<div class="lane finish">'+btn("cancel",msg("Annuler"))+btn("save",icon("check")+msg("Enregistrer"),"primary")+'</div></div>'
@@ -56,12 +107,12 @@ function workshop(d,initial="name"){
  })
  const sample=$("sample")
  sample.onwheel=e=>{
-  if(!d.art||!e.deltaY||e.ctrlKey)return
-  e.preventDefault();zoomArt(d,(d.frame?.z||1)-Math.sign(e.deltaY)*.1)
+  if(!d.image||!e.deltaY||e.ctrlKey)return
+  e.preventDefault();zoomArt(d,(d.crop?.z||1)-Math.sign(e.deltaY)*.1)
  }
  let drag=null
  sample.onpointerdown=e=>{
-  if(e.button!==0||!d.art)return
+  if(e.button!==0||!d.image)return
   e.preventDefault();sample.setPointerCapture(e.pointerId)
   drag={x:e.clientX,y:e.clientY};sample.classList.add("dragging")
  }
@@ -71,45 +122,50 @@ function workshop(d,initial="name"){
   drag={x:e.clientX,y:e.clientY}
  }
  sample.onlostpointercapture=()=>{drag=null;sample.classList.remove("dragging")}
- refreshWorkshop(d)
+ renderArtwork(d)
  focusOn($("workshop").querySelector('[data-act="custom:'+initial+'"]'))
 }
 function studioHints(d){
  const nudge=(cmd,arrow)=>'<button data-command="'+cmd+'">'+arrow+'</button>'
- const drag=!d.art?'<button data-command="cover">'+msg("Choisir une jaquette")+'</button>':
+ const drag=!d.image?'<button data-command="cover">'+msg("Choisir une jaquette")+'</button>':
   d.moving?nudge("left","←")+nudge("up","↑")+nudge("down","↓")+nudge("right","→"):
   padActive?hint("less","LT","","−")+hint("more","RT","","+")+hint("move",msg("Stick droit"),"",msg("Déplacer")):
   msg("Glisse l’image · Molette pour zoomer")
  $("dragHint").innerHTML=drag
- $("modalHints").innerHTML=confirmationHints()+(d.moving?"":hint("save","Y","Ctrl + S",msg("Enregistrer")))
+ const swap=hint("next","LB / RB",msg("Tab"),msg(d.grid?"Cartouche":"Grille"))
+ $("modalHints").innerHTML=confirmationHints()+(d.moving?"":swap+hint("save","Y","Ctrl + S",msg("Enregistrer")))
+}
+function updateCrop(img,frame){
+ if(!img)return
+ const f=frame||centerFrame()
+ img.classList.toggle("framed",!!frame)
+ img.style.setProperty("--scale",f.z)
+ img.style.setProperty("--cx",f.x*100+"%");img.style.setProperty("--cy",f.y*100+"%")
 }
 function refreshWorkshop(d){
- const sample=$("sample"),img=sample.querySelector("img")
- const f=d.frame||centerFrame()
- if(img){
-  img.classList.toggle("framed",!!d.frame)
-  img.style.setProperty("--scale",f.z)
-  img.style.setProperty("--cx",f.x*100+"%");img.style.setProperty("--cy",f.y*100+"%")
- }
+ const sample=$("sample"),f=d.crop||centerFrame()
+ updateCrop(sample.querySelector("img"),d.crop)
+ updateCrop($("cartThumb").querySelector("img"),d.frame)
+ updateCrop($("gridThumb").querySelector("img"),d.gridFrame)
  $("workshop").classList.toggle("adjusting",!!d.moving)
  $("workshop").style.setProperty("--paint",shellColor(d))
  $("paintName").textContent=msg(paintNames[d.paint]||"Auto")
- sample.querySelector(".cart").style.setProperty("--base",shellColor(d))
- sample.classList.toggle("editable",!!d.art)
+ $("workshop").querySelectorAll(".cart").forEach(el=>el.style.setProperty("--base",shellColor(d)))
+ sample.classList.toggle("editable",!!d.image)
  $("workshop").querySelectorAll(".pigments button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===d.paint)))
- $("workshop").querySelectorAll(".zoomTools button,.frameTools button,#artZoom").forEach(b=>b.disabled=!d.art)
- $("workshop").querySelector(".restoreArt").disabled=d.original===undefined
+ $("workshop").querySelectorAll(".zoomTools button,.frameTools button,#artZoom").forEach(b=>b.disabled=!d.image)
+ $("workshop").querySelector(".restoreArt").disabled=d.original===undefined||d.image===d.original
  $("artZoom").value=Math.round(f.z*100);$("zoomRead").textContent=Math.round(f.z*100)+"%"
  $("artZoom").style.setProperty("--progress",(f.z-1)*50+"%")
  studioHints(d)
 }
 function zoomArt(d,z){
- if(!d.art)return
- const frame=d.frame||centerFrame()
+ if(!d.image)return
+ const frame=d.crop||centerFrame()
  const next=limit(Math.round(z*100)/100,1,3)
  if(next===frame.z)return
  if(Math.round(next*10)!==Math.round(frame.z*10))uiSound("zoom",(next-1)/2)
- d.frame={...frame,z:next};refreshWorkshop(d)
+ d.crop={...frame,z:next};refreshWorkshop(d)
  if(Math.abs(next-frame.z)>.045)menuMotion.pop($("zoomRead"),.85,205)
 }
 function panArt(d,dx,dy){
@@ -117,18 +173,18 @@ function panArt(d,dx,dy){
  if(!img?.naturalWidth||(!dx&&!dy))return
  const {width:w,height:h}=img.parentElement.getBoundingClientRect()
  const factor=Math.max(w/img.naturalWidth,h/img.naturalHeight)
- if((d.frame?.z||1)===1&&(dx||dy))zoomArt(d,1.15)
- const f=d.frame||centerFrame()
+ if((d.crop?.z||1)===1&&(dx||dy))zoomArt(d,1.15)
+ const f=d.crop||centerFrame()
  const spillX=img.naturalWidth*factor*f.z-w,spillY=img.naturalHeight*factor*f.z-h
  if((!dx||spillX<1)&&(!dy||spillY<1))return
- d.frame={z:f.z,x:spillX<1?f.x:limit(f.x-dx/spillX,0,1),y:spillY<1?f.y:limit(f.y-dy/spillY,0,1)}
+ d.crop={z:f.z,x:spillX<1?f.x:limit(f.x-dx/spillX,0,1),y:spillY<1?f.y:limit(f.y-dy/spillY,0,1)}
  refreshWorkshop(d)
 }
 function moveWithStick(d,x,y){
  const now=performance.now(),dt=Math.min(40,now-(d.lastPan||now))
  d.lastPan=now
- if(!d.art||busy||Math.hypot(x,y)<.25)return
- const factor=$("sample").querySelector(".label").clientWidth*dt*.00082
+ if(!d.image||busy||Math.hypot(x,y)<.25)return
+ const factor=$("sample").querySelector(".label,.face").clientWidth*dt*.00082
  panArt(d,x*factor,y*factor)
 }
 function setPaint(d,index){
@@ -139,11 +195,12 @@ function setPaint(d,index){
 }
 function leaveWorkshop(d){
  if(d.moving){
-  d.frame=d.moving.frame;d.moving=null;refreshWorkshop(d);uiSound("back")
+  d.crop=d.moving.frame;d.moving=null;refreshWorkshop(d);uiSound("back")
   return
  }
  const g=d.g
- if(d.title===g.title&&d.paint===(g.paint||0)&&d.art===g.art&&JSON.stringify(d.frame)===JSON.stringify(g.frame)){
+ if(d.title===g.title&&d.paint===(g.paint||0)&&d.art===g.art&&d.gridArt===g.gridArt&&
+    JSON.stringify([d.frame,d.gridFrame])===JSON.stringify([g.frame,gridCrop(g)])){
   closeDialog(true,true,true);return
  }
  dialog(msg("Annuler les modifications ?"),d.title,row("close","back",msg("Retour"))+row("discard","close",msg("Annuler les modifications"),"","danger"))
@@ -158,9 +215,7 @@ async function loadWorkshopCover(file){
   const art=await picture(file)
   if(d!==modal?.studio||d.loading!==token)return
   if(d.original===undefined)d.original=d.art||""
-  d.art=art;d.frame=centerFrame();d.moving=null
-  $("sample").innerHTML=cart(d);refreshWorkshop(d)
-  menuMotion.pop($("sample"),.82,355);uiSound("success")
+  replaceArtwork(d,art,centerFrame());uiSound("success")
  }catch{
   if(d===modal?.studio)warnUser(msg(file.size>15000000?"Image trop volumineuse":"Image illisible"))
  }finally{if(d.loading===token)d.loading=null}
@@ -168,9 +223,9 @@ async function loadWorkshopCover(file){
 async function saveWorkshop(d){
  if(d.loading)return
  const g=d.g
- const changes={title:d.title,paint:d.paint,frame:d.frame}
+ const changes={title:d.title,paint:d.paint,frame:d.frame,gridFrame:d.gridFrame,gridArt:d.gridArt}
  if(d.original!==undefined||g.originalArt!==undefined||d.art){
-  changes.art=d.art;changes.originalArt=d.original
+  changes.art=d.art;changes.originalArt=d.shared&&d.original===d.art?undefined:d.original
  }
  busy=true
  try{
@@ -182,36 +237,42 @@ async function saveWorkshop(d){
 }
 function workshopAction(d,key){
  if(!d||d.loading)return
- if(d.moving&&["name","cover","original","center"].includes(key)){d.moving=null;refreshWorkshop(d)}
+ if(d.moving&&["name","cover","original","center","cart","grid","share"].includes(key)){d.moving=null;refreshWorkshop(d)}
  switch(key){
   case "name":textEditor("customName",d.title);modal.returnStudio=d;break
+  case "cart":case "grid":
+   if(d.grid===(key==="grid"))return
+   d.grid=key==="grid";renderArtwork(d)
+   if(focusNode?.disabled||focusNode?.closest(".targets"))focusOn($("workshop").querySelector('.targets [aria-pressed="true"]'))
+   menuMotion.pop($("sample"),.91,260);uiSound("tab");break
+  case "share":toggleArtwork(d);break
   case "cover":act("art");break
   case "original":
    if(d.original===undefined)return
-   d.art=d.original;d.original=undefined;d.frame=undefined
-   $("sample").innerHTML=cart(d);refreshWorkshop(d);uiSound("back")
+   replaceArtwork(d,d.original);uiSound("back")
    focusOn($("workshop").querySelector('[data-act="custom:cover"]'));break
   case "move":
-   if(!d.art)return
+   if(!d.image)return
    if(d.moving)d.moving=null
    else{
-    d.moving={frame:d.frame}
-    if(!d.frame||d.frame.z===1)zoomArt(d,1.25)
+    d.moving={frame:d.crop}
+    if(!d.crop||d.crop.z===1)zoomArt(d,1.25)
    }
    refreshWorkshop(d);uiSound("grab");break
-  case "center":d.frame=undefined;refreshWorkshop(d);menuMotion.pop($("sample"),.94);uiSound("back");break
-  case "less":case "more":zoomArt(d,(d.frame?.z||1)+(key==="more" ? .1 : -.1));break
+  case "center":d.crop=undefined;refreshWorkshop(d);menuMotion.pop($("sample"),.94);uiSound("back");break
+  case "less":case "more":zoomArt(d,(d.crop?.z||1)+(key==="more" ? .1 : -.1));break
   case "cancel":leaveWorkshop(d);break
   case "save":return saveWorkshop(d)
  }
 }
 function workshopKeys(d,e){
+ if((e&768)&&!d.moving)return workshopAction(d,d.grid?"cart":"grid")
  if(e&(2|262144)||!padActive&&(e&1024))return leaveWorkshop(d)
  if(e&1024)return act("custom:save")
- if(e&6144)return zoomArt(d,(d.frame?.z||1)+(e&2048 ? .1 : -.1))
+ if(e&6144)return zoomArt(d,(d.crop?.z||1)+(e&2048 ? .1 : -.1))
  if(d.moving){
   if(e&1)return workshopAction(d,"move")
-  const step=$("sample").querySelector(".label").clientWidth*.045
+  const step=$("sample").querySelector(".label,.face").clientWidth*.045
   return panArt(d,e&64?-step:e&128?step:0,e&16?-step:e&32?step:0)
  }
  if(e&1)return act(focusNode?.dataset.act)
@@ -224,6 +285,7 @@ function workshopKeys(d,e){
  if(next===lane){
   const button=items[(items.indexOf(focusNode)+dir+items.length)%items.length]
   focusOn(button)
+  if(lane.classList.contains("targets"))act(button.dataset.act)
   if(lane.classList.contains("pigments"))setPaint(d,Number(button.dataset.act.split(":")[1]))
  }else focusOn(next.querySelector('[aria-pressed="true"],.primary')||items[0])
 }

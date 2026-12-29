@@ -148,6 +148,7 @@ async function dispatch(s,dir){
  case "add":add();break
  case "manage":manage();break
  case "customize":openWorkshop();break
+ case "shareArt":if(modal?.returnStudio)shareArtwork(modal.returnStudio,key);break
  case "custom":await workshopAction(modal?.studio,key);break
  case "paint":if(modal?.studio)setPaint(modal.studio,n);break
  case "discard":closeDialog(true,true,true);break
