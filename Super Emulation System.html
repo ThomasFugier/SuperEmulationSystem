@@ -299,9 +299,56 @@ input:focus{border-color:var(--accent)}
 #passingFrame{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:10;pointer-events:none;image-rendering:pixelated}
 @media(prefers-reduced-motion:reduce){#hologram *,#hologram *:before,#dock,#heroCart{animation:none!important;transition:none!important}}
 @media(max-aspect-ratio:5/4){#shell:has(#dock:not([hidden])) #hints .hint:last-child:not(:nth-child(2)){display:none}}
+
+/* Startup uses the same vector mark as the permanent home button. */
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;isolation:isolate;cursor:default}
+#splash~#shell #logo,#splash:not(.ready) #startupMark,#splash:not(.ready) .splashName{visibility:hidden}
+.splashSky,.aura,.sparkle{position:absolute;inset:0;pointer-events:none}
+.splashSky{background:radial-gradient(ellipse at 50% 47%,#fff 0%,#fdfeff 27%,transparent 73%),linear-gradient(125deg,#d9f3f5,#eef5fa 39%,#ecf1fd 70%,#ffe8e5)}
+.splashSky:before{content:"";position:absolute;inset:0;background:radial-gradient(#46608227 .065rem,transparent .08rem) center/1rem 1rem;mask-image:radial-gradient(ellipse,transparent 32%,#000 87%)}
+#startupMark{position:relative;width:24rem;color:#ec3843;margin-bottom:3rem}
+#startupMark svg{width:100%;height:auto;fill:currentColor;stroke:none;overflow:visible}
+.splashName{position:absolute;top:calc(50% + 5.2rem);font:800 1.08rem/1.35 "Segoe UI",sans-serif;letter-spacing:.235em;text-indent:.235em;text-transform:uppercase;color:#223552}
+.motion #startupMark path{transform-box:fill-box;transform-origin:center;animation:powerUp .64s cubic-bezier(.17,.8,.26,1) .09s both}
+.motion #startupMark path:nth-child(2){animation-delay:.19s}
+.motion #startupMark path:nth-child(3){animation-delay:.29s}
+.motion .splashName{animation:nameIn .52s cubic-bezier(.19,.8,.25,1) .59s both}
+.motion #startupMark svg{animation:impact .52s ease-out .54s both}
+.aura,.sparkle{display:none}
+.motion .aura,.motion .sparkle{display:block}
+.aura{margin:auto;width:32rem;height:32rem;border-radius:50%;background:conic-gradient(from 25deg,#fbd27157,#ff6d823a,#fff0,#4bd7d646,#a9ddff6e,#fff0,#fbd27157);mask-image:radial-gradient(closest-side,transparent 45%,black 79%,transparent 100%);animation:pulse 1.2s cubic-bezier(.18,.67,.23,1) .43s both}
+.sparkle{margin:auto;width:0;height:0}
+.sparkle i{position:absolute;width:.44rem;height:.44rem;border-radius:50%;background:var(--tone);rotate:var(--angle);animation:spark .99s cubic-bezier(.17,.8,.24,1) .5s both}
+.sparkle i:nth-child(3n){border-radius:.13rem;width:1.55rem;height:.25rem}
+.sparkle i:nth-child(4n){background:none;border:.16rem solid var(--tone);width:.8rem;height:.8rem}
+@keyframes powerUp{
+ 0%{opacity:0;translate:0 2.4rem;scale:.67;filter:blur(.28rem)}
+ 52%{opacity:1;translate:0 -.48rem;scale:1.045;filter:blur(0)}
+ 82%{translate:0 .09rem;scale:.99}
+ 100%{opacity:1;translate:0;scale:1}
+}
+@keyframes impact{
+ 0%,100%{filter:none}
+ 32%{filter:drop-shadow(.18rem 0 #ffbc65a1) drop-shadow(-.22rem 0 #42e7ea95)}
+}
+@keyframes nameIn{from{opacity:0;translate:0 .9rem;letter-spacing:.12em}to{opacity:1;translate:0 0;letter-spacing:.235em}}
+@keyframes pulse{0%{scale:.42;opacity:0}27%{opacity:.94}100%{scale:2.1;opacity:0}}
+@keyframes spark{0%{transform:translateX(9rem) scale(0);opacity:0}22%{opacity:.95;transform:translateX(calc(var(--distance) * .75)) scale(1)}55%{opacity:.76}100%{transform:translateX(var(--distance)) scale(.36);opacity:0}}
 </style>
 </head><body>
-<div id="shell">
+<div id="splash" aria-label="Super Emulation System">
+ <div class="splashSky"></div>
+ <div class="aura"></div><div class="sparkle" aria-hidden="true"></div>
+ <div id="startupMark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 48" fill="currentColor" stroke="none" aria-hidden="true">
+ <g transform="translate(9 1) skewX(-11)">
+  <path d="M37 0H12C4 0 0 5 0 13v3c0 8 4 12 12 12h13v7H0v11h24c9 0 13-5 13-13v-3c0-8-4-12-12-12H12v-7h25Z"/>
+  <path d="M41 0h32v11H53v7h17v10H53v7h20v11H41Z"/>
+  <path transform="translate(77)" d="M37 0H12C4 0 0 5 0 13v3c0 8 4 12 12 12h13v7H0v11h24c9 0 13-5 13-13v-3c0-8-4-12-12-12H12v-7h25Z"/>
+ </g>
+</svg></div>
+ <div class="splashName">Super Emulation System</div>
+</div>
+<div id="shell" inert>
 <header>
  <button id="logo" aria-label="Home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 48" fill="currentColor" stroke="none" aria-hidden="true">
  <g transform="translate(9 1) skewX(-11)">
@@ -6500,6 +6547,116 @@ const uiSound=(()=>{
 })()
 
 ;
+// Windowed WebView2 uses its native display preference. Browsers require a
+// trusted gesture for the first fullscreen request, even on a returning visit.
+function setupDisplay(){
+ if(typeof desktop!=="undefined"&&desktop)return
+ const controller=new AbortController()
+ const stop=()=>controller.abort()
+ function enter(e){
+  if(!e.isTrusted||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+  if(e.code==="Escape"||e.code==="F11"||e.code==="KeyF"||
+     e.target.closest?.('#expand,[data-act="full"],[data-act="files"],[data-act="folder"],[data-act="art"],[data-act="import"]')){
+   stop();return
+  }
+  if(e.type==="keydown"&&!keyBit(e.code)&&e.code!=="Tab")return
+  stop()
+  if(!document.fullscreenElement&&document.fullscreenEnabled){
+   document.documentElement.requestFullscreen().catch(()=>{})
+  }
+ }
+ if(prefs.fullscreen!==false){
+  const options={capture:true,signal:controller.signal}
+  window.addEventListener("click",enter,options)
+  window.addEventListener("keydown",enter,options)
+ }
+ document.addEventListener("fullscreenchange",()=>{
+  stop()
+  if(document.hidden)return
+  prefs.fullscreen=!!document.fullscreenElement
+  remember()
+ })
+}
+
+async function startIntro(){
+ const layer=$("splash"),mark=$("startupMark"),shell=$("shell")
+ const motion=canAnimate()
+ const events=new AbortController()
+ const options={capture:true,signal:events.signal}
+ let frame,timer,skipped=false
+ try{
+  if(document.hidden)return
+  layer.classList.add("ready")
+  if(motion){
+   const palette=["#ff606b","#1bbfb9","#ffbd42","#69a8fd"]
+   for(let i=0;i<16;i++){
+    const spark=document.createElement("i")
+    spark.style.setProperty("--tone",palette[i%4])
+    spark.style.setProperty("--angle",(i*22.5+8)+"deg")
+    spark.style.setProperty("--distance",(17+(i*5)%9)+"rem")
+    layer.querySelector(".sparkle").append(spark)
+   }
+   layer.classList.add("motion")
+  }
+  await new Promise(resolve=>{
+   function skip(){
+    if(skipped)return
+    skipped=true
+    resolve()
+   }
+   function poll(){
+    const keys=input()
+    if(keys&(1|2|8|1024)){block=keys;skip()}
+    else frame=requestAnimationFrame(poll)
+   }
+   window.addEventListener("keydown",e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return
+    e.stopImmediatePropagation()
+    if(e.repeat)return
+    if(e.code==="F11"||e.code==="KeyF"){
+     e.preventDefault();fullscreen()
+    }else if(keyBit(e.code)||e.code==="Tab"){
+     e.preventDefault();skip()
+    }
+   },options)
+   layer.addEventListener("click",skip,options)
+   document.addEventListener("visibilitychange",()=>{if(document.hidden)skip()},options)
+   timer=setTimeout(resolve,motion?1510:430)
+   frame=requestAnimationFrame(poll)
+  })
+  if(document.hidden)return
+  if(!motion||skipped){
+   await layer.animate({opacity:[1,0]},{duration:115,fill:"forwards"}).finished
+   return
+  }
+  // Match the exact scaled header position at any resolution or aspect ratio.
+  const a=mark.getBoundingClientRect(),b=$("logo").querySelector("svg").getBoundingClientRect()
+  const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2
+  const flight={duration:540,easing:"cubic-bezier(.58,.01,.17,1)",fill:"forwards"}
+  const fade={duration:335,delay:125,fill:"forwards"}
+  for(const node of layer.querySelectorAll(".splashName,.sparkle")){
+   node.animate({opacity:[1,0]},{duration:195,fill:"forwards"})
+  }
+  layer.querySelector(".splashSky").animate({opacity:[1,0]},fade)
+  await mark.animate([{transform:"none"},{transform:"translate("+x+"px,"+y+"px) scale("+b.width/a.width+")"}],flight).finished
+ }finally{
+  cancelAnimationFrame(frame);clearTimeout(timer);events.abort()
+  held.clear();tapped=0;block=input()
+  layer.remove()
+  shell.inert=false
+ }
+}
+
+function revealMenu(){
+ if(!canAnimate())return
+ const appear={duration:365,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}
+ for(const id of ["tabs","system","stage","actions","hints"]){
+  const lift=id==="stage"?"1.1rem":".4rem"
+  $(id).animate({translate:["0 "+lift,"0 0"],opacity:[0,1]},appear)
+ }
+}
+
+;
 // The dock belongs to the running session, independently of the library selection.
 function drawDock(){
  const dock=$("dock")
@@ -7109,6 +7266,8 @@ function tickTime(){
 async function boot(){
  await initStore()
  applyLanguage()
+ setupDisplay()
+ await startIntro()
  $("expand").innerHTML=icon("full");$("expand").onclick=fullscreen
  $("return").innerHTML=icon("home");$("return").onclick=()=>home()
  view3D.init()
@@ -7144,7 +7303,7 @@ async function boot(){
  })
  $("search")?.blur()
  tickTime();setInterval(tickTime,15000)
- show();requestAnimationFrame(loop)
+ show();revealMenu();requestAnimationFrame(loop)
 }
-boot().catch(err=>{console.error(err);$("notice").textContent=msg("Impossible d’ouvrir la bibliothèque. Vérifie le stockage local de Chrome.")})
+boot().catch(err=>{$("splash")?.remove();console.error(err);$("notice").textContent=msg("Impossible d’ouvrir la bibliothèque. Vérifie le stockage local de Chrome.")})
 </script></body></html>
