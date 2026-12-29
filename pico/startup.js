@@ -1,34 +1,3 @@
-// Windowed WebView2 uses its native display preference. Browsers require a
-// trusted gesture for the first fullscreen request, even on a returning visit.
-function setupDisplay(){
- if(typeof desktop!=="undefined"&&desktop)return
- const controller=new AbortController()
- const stop=()=>controller.abort()
- function enter(e){
-  if(!e.isTrusted||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
-  if(e.code==="Escape"||e.code==="F11"||e.code==="KeyF"||
-     e.target.closest?.('#expand,[data-act="full"],[data-act="files"],[data-act="folder"],[data-act="art"],[data-act="import"]')){
-   stop();return
-  }
-  if(e.type==="keydown"&&!keyBit(e.code)&&e.code!=="Tab")return
-  stop()
-  if(!document.fullscreenElement&&document.fullscreenEnabled){
-   document.documentElement.requestFullscreen().catch(()=>{})
-  }
- }
- if(prefs.fullscreen!==false){
-  const options={capture:true,signal:controller.signal}
-  window.addEventListener("click",enter,options)
-  window.addEventListener("keydown",enter,options)
- }
- document.addEventListener("fullscreenchange",()=>{
-  stop()
-  if(document.hidden)return
-  prefs.fullscreen=!!document.fullscreenElement
-  remember()
- })
-}
-
 async function startIntro(){
  const layer=$("splash"),mark=$("startupMark"),shell=$("shell")
  const motion=canAnimate()

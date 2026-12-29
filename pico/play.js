@@ -5,9 +5,7 @@ function unlock(){
 }
 function fullscreen(){
  uiSound("view",true)
- if(desktop){desktop.postMessage("fullscreen");return}
- const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
- action.catch(()=>toast(msg("Utilise F11 pour le plein écran")))
+ desktop.postMessage("fullscreen")
 }
 async function createCore(g){
  const bytes=await read("rom:"+g.id)
@@ -230,7 +228,7 @@ window.addEventListener("keydown",ev=>{
   return
  }
  if(ev.target.tagName==="INPUT")return
- if(desktop&&ev.code==="F11"){ev.preventDefault();fullscreen();return}
+ if(ev.code==="F11"){ev.preventDefault();fullscreen();return}
  if(!playing&&ev.code==="Tab"){ev.preventDefault();tapped|=ev.shiftKey?256:512;return}
  if(!playing&&!modal&&page==="list"&&ev.key==="/"){ev.preventDefault();act("search");return}
  if(ev.code==="KeyV"&&playing){if(!ev.repeat)tapped|=32768;return}

@@ -1,5 +1,6 @@
-// Optional desktop transport. Only the two save record types ever leave IndexedDB.
-const desktop=location.origin==="https://ses.localhost"?window.chrome?.webview:null
+// The embedded UI communicates only with the Windows host.
+const desktop=window.chrome?.webview
+if(location.origin!=="https://ses.localhost"||!desktop)throw Error("Windows host required")
 let writes=Promise.resolve(),writeId=0
 function writeBackup(name,base64){
  const id=String(++writeId)
@@ -21,7 +22,6 @@ function writeBackup(name,base64){
  })
 }
 async function mirrorSaves(entries){
- if(!desktop)return
  const pending=[]
  for(const [key,value] of entries){
   const ram=/^sav:([a-f0-9]{64})$/.exec(key)
@@ -46,8 +46,6 @@ async function mirrorSaves(entries){
  }
  await Promise.all(pending)
 }
-if(desktop){
- desktop.addEventListener("message",event=>{
-  if(event.data==="closing")requestExit()
- })
-}
+desktop.addEventListener("message",event=>{
+ if(event.data==="closing")requestExit()
+})

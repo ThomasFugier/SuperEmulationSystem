@@ -43,16 +43,20 @@ $credits = @{
 }
 foreach ($item in $credits.Keys) { Copy-Item -LiteralPath (Join-Path $root $item) -Destination (Join-Path $licenses $credits[$item]) }
 Copy-Item -LiteralPath (Join-Path $root 'windows/Saves.txt') -Destination (Join-Path $Output 'Saves/README.txt')
-$html = Join-Path $build 'SES.html'
-& node (Join-Path $root 'pico/build.cjs') $html
-if ($LASTEXITCODE -ne 0) { throw 'Failed to build embedded application' }
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $exe = Join-Path $Output 'Super Emulation System.exe'
 $options = @('/nologo','/target:winexe','/platform:x64','/optimize+','/debug-','/codepage:65001',"/out:$exe",
-    "/resource:$html,SES.html","/win32icon:$root\SES.ico","/win32manifest:$root\windows\app.manifest",
+    "/win32icon:$root\SES.ico","/win32manifest:$root\windows\app.manifest",
     "/reference:$system\Microsoft.Web.WebView2.Core.dll","/reference:$system\Microsoft.Web.WebView2.WinForms.dll",
     "$root\windows\Launcher.cs","$root\windows\ConsoleWindow.cs")
 if ($TestBuild) { $options += @('/define:SES_TEST',"$root\tests\Desktop.cs") }
-& $csc @options
-if ($LASTEXITCODE -ne 0) { throw 'Windows compilation failed' }
+$resource = Join-Path ([IO.Path]::GetTempPath()) ('ses-' + [Guid]::NewGuid().ToString('N') + '.tmp')
+try {
+    & node (Join-Path $root 'pico/build.cjs') --embed $resource
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to build embedded interface' }
+    & $csc @options "/resource:$resource,SES.html"
+    if ($LASTEXITCODE -ne 0) { throw 'Windows compilation failed' }
+} finally {
+    if (Test-Path -LiteralPath $resource) { Remove-Item -LiteralPath $resource -Force }
+}
 Write-Output $exe

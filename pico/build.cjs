@@ -1,9 +1,7 @@
 const fs=require("fs"),path=require("path")
-const [dest,tools]=process.argv.slice(2)
 const read=f=>fs.readFileSync(path.resolve(__dirname,f))
 const str=f=>read(f).toString()
 const b64=f=>read(f).toString("base64")
-if(!dest)throw Error("Supply an output HTML path")
 const translations=Object.fromEntries(["en","es","it","de","ja"].map(code=>[code,JSON.parse(str("locales/"+code+".json"))]))
 for(const [code,dict] of Object.entries(translations)){
  for(const key of Object.keys(translations.en)){
@@ -26,5 +24,10 @@ const mark=str("ses.svg").trim()
 const icon='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128"><rect width="128" height="128" rx="31" fill="#ec3843"/><g color="white">'+mark.replace('viewBox=', 'x="8" y="41" width="112" height="46" viewBox=')+'</g></svg>'
 const favicon="data:image/svg+xml;base64,"+Buffer.from(icon).toString("base64")
 const html=str("index.html").replace("<!--MARK-->",()=>mark).replace("<!--STARTUP-->",()=>mark.replace(' id="ses-letter"','')).replace("/*ICON*/",()=>favicon).replace("/*CSS*/",()=>str("style.css")+"\n"+str("projection.css")+"\n"+str("startup.css")+"\n"+str("eject.css")).replace("/*JS*/",()=>parts.join("\n;\n").replace(/<\/script/gi,"<\\/script"))
-fs.writeFileSync(dest,html)
-if(tools)require("./icon.cjs")(tools,favicon,path.resolve(__dirname,"../SES.ico")).catch(e=>{console.error(e);process.exitCode=1})
+module.exports=html
+if(require.main===module){
+ const [mode,target]=process.argv.slice(2)
+ if(mode==="--icon")require("./icon.cjs")(target,favicon,path.resolve(__dirname,"../SES.ico")).catch(e=>{console.error(e);process.exitCode=1})
+ else if(mode==="--embed"&&target&&path.extname(target)===".tmp")fs.writeFileSync(target,html)
+ else throw Error("Build the Windows application with tools/build.ps1")
+}

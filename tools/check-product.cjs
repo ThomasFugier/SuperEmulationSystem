@@ -17,7 +17,7 @@ function list(dir){
 }
 assert.deepEqual(list(folder).sort(),expected.sort())
 const exe=fs.readFileSync(path.join(folder,expected.find(n=>n.endsWith(".exe"))))
-const html=fs.readFileSync(".build/SES.html")
+const html=Buffer.from(require("../pico/build.cjs"))
 assert.equal(exe.toString("ascii",0,2),"MZ")
 assert(exe.includes(html)&&exe.length-html.length<150000)
 assert(!exe.includes(Buffer.from("RunTests")))

@@ -1,4 +1,3 @@
-const nativeHost=typeof desktop!=="undefined"&&desktop
 let ejecting=false,exitPending=false
 function requestExit(){
  if(ejecting||modal?.eject)return
@@ -10,7 +9,7 @@ function requestExit(){
   return
  }
  if(!current){
-  if(nativeHost)writes.then(()=>nativeHost.postMessage("closed"))
+  writes.then(()=>desktop.postMessage("closed"))
   return
  }
  if(playing)home()
@@ -50,18 +49,7 @@ async function confirmExit(){
  }catch(error){console.warn(error)}
  release()
  drawDock()
- if(nativeHost){
-  nativeHost.postMessage("closed")
-  return
- }
- // A normal browser tab may only be closed by its owner.
- window.close()
- $("shutdown")?.remove()
- $("shell").classList.remove("ejecting")
- $("shell").inert=false
- busy=ejecting=false
- show()
- dialog(msg("Cartouche éjectée"),msg("Partie sauvegardée. Tu peux fermer cet onglet."),row("close","home",msg("Accueil")))
+ desktop.postMessage("closed")
 }
 
 async function ejectCartridge(){
@@ -90,12 +78,4 @@ async function ejectCartridge(){
  await lift.finished
  dock.hidden=true
  await reveal.finished
-}
-
-if(!nativeHost){
- window.addEventListener("beforeunload",event=>{
-  if(!current)return
-  event.preventDefault()
-  event.returnValue=true
- })
 }
