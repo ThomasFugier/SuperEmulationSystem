@@ -32,7 +32,7 @@ You’ll need 64-bit Windows 10 or 11, Microsoft Edge WebView2 Runtime and .NET 
 | Pause and return home | Y | Esc |
 | Switch display views during play | X | V |
 
-During play, move the mouse to reveal the white controls in the unused screen margins. When the game fills the window, the controls stay hidden. Right-click the game to go Home, or click the mouse wheel to switch views. The 3D console always faces you. Double-click it or select the magnifier to switch between the full console and its screen. Scroll up or press **+** to zoom all the way in, and scroll down or press **−** to see the whole console.
+During play, move the mouse to reveal the white controls in the unused screen margins. When the game fills the window, the controls stay hidden. Right-click the game to go Home, or click the mouse wheel to switch views. The 3D console always faces you. Double-click it or select the magnifier to cycle through the full console, the screen at 75%, and the screen at full size. Scroll or press **+** and **−** to move one step. Press **0** to return to the full console.
 
 Open **All games** above your collection to pick a system, view favorites or change the sort order. Select the magnifying glass or press **/** to search by title. Open **Settings → Controls** for the selected console. On Nintendo 64, LT acts as Z and the right stick controls the C buttons. You can turn off **Menu animations** in Settings.
 
