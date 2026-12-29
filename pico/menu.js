@@ -32,22 +32,22 @@ function hints(){
  $("device").innerHTML=icon(padActive?"pad":"keys")
  $("hints").className=padActive?"pad":""
  const browsing=inLibrary()&&library.length
- if($("shelfBar")){
-  $("shelfBar").querySelector(".prevSystem").textContent=padActive?"LT":"PgUp"
-  $("shelfBar").querySelector(".nextSystem").textContent=padActive?"RT":"PgDn"
- }
  const main=browsing&&visibleGames().length
- const viewHint=browsing?key("X","L",msg(page==="list"?"Cartouches":"Grille")):page==="home"?"":key("B",msg("Échap"),msg("Retour"))
- $("hints").innerHTML=(current?key("Y","P",msg("Reprendre")):"")+viewHint+key("A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
- $("actions").innerHTML='<button data-act="add">'+(browsing?'<kbd>'+(padActive?"☰":msg("Espace"))+'</kbd>':icon("plus"))+msg("Ajouter")+'</button>'+((main||!browsing&&selected())?'<button data-act="manage"><kbd>'+(padActive?"⧉":"M")+'</kbd>'+msg("Gérer")+'</button>':"")
- if(main){
-  const help=padActive?msg("Maintenir X"): "C"
-  $("actions").querySelector('[data-act="manage"]').insertAdjacentHTML("beforebegin",'<button data-act="customize" title="'+msg("Modifier le jeu")+' · '+help+'"><kbd class="'+(padActive?"editHold":"")+'">'+(padActive?help:"C")+'</kbd>'+msg("Modifier")+'</button>')
+ const other=page==="list"?"rack":"grid"
+ const viewHint=browsing&&!backPage?'<button class="swap" data-act="layout:'+other+'">'+key("X","L",msg(page==="list"?"Cartouches":"Grille"))+'</button>':page==="home"?"":key("B",msg("Échap"),msg("Retour"))
+ const resume=current&&!$("hologram")?key("Y","P",msg("Reprendre")):""
+ $("hints").innerHTML=resume+viewHint+key("A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
+ let actions=""
+ if(browsing){
+  actions=current?'<button data-act="eject">'+icon("eject")+msg("Éjecter")+'</button>':'<button data-act="add">'+icon("plus")+msg("Ajouter")+'</button>'
+  if(main){
+   const help=padActive?msg("Maintenir X"):"C"
+   const manage=msg("Gérer")+" · "+(padActive?"⧉":"M")
+   actions+='<button data-act="customize" title="'+msg("Modifier le jeu")+' · '+help+'"><kbd class="'+(padActive?"editHold":"")+'">'+help+'</kbd>'+msg("Modifier")+'</button>'
+   actions+='<button data-act="manage" aria-label="'+msg("Gérer")+'" title="'+manage+'">'+icon("more")+'</button>'
+  }
  }
- if(browsing&&current){
-  if(main)$("actions").querySelector('[data-act="add"]').remove()
-  $("actions").insertAdjacentHTML("afterbegin",'<button data-act="eject">'+icon("eject")+msg("Éjecter et quitter")+'</button>')
- }
+ $("actions").innerHTML=actions
  if(footerChoice&&!modal)focusOn($("actions").querySelector('[data-act="'+footerChoice+'"]'))
  if(modal?.editor)editorMode()
  if(modal?.guide)controls()
@@ -92,7 +92,7 @@ function scene(){
   return extra+'<button aria-label="'+esc(game.title)+'" class="step '+side+'" data-act="go:'+dir+'">'+icon(dir<0?"back":"next")+'</button>'+(game!==current?.g&&(games.length>2||dir>0)?'<button class="neighbor '+side+'" data-rack="'+game.id+'" data-act="go:'+dir+'">'+cart(game)+'</button>':"")
  }
  const center=paused?projection():'<button id="heroCart" data-rack="'+g.id+'" aria-label="'+msg("Insérer la cartouche")+'">'+cart(g)+'</button>'
- return '<div id="scene" class="'+(paused?"projecting":"")+'"><div id="title"><h1>'+esc(g.title)+'</h1><div class="line">'+(g.star?icon("heart"):"")+systems[g.system]+(duration(g)?'<i></i>'+duration(g):"")+(paused?'<span class="badge">'+msg("En pause")+'</span>':"")+'</div></div><div id="rack">'+(games.length>1?side(-1,"left")+side(1,"right"):"")+center+'</div><button id="receiver" data-act="launch"><span class="center">'+(current?icon("play"):"")+(paused||g.slots[0]?msg("Reprendre"):msg("Jouer"))+'</span></button></div>'
+ return '<div id="scene" class="'+(paused?"projecting":"")+'"><div id="title"><h1>'+esc(g.title)+'</h1><div class="line">'+(g.star?icon("heart"):"")+systems[g.system]+(paused?'<span class="badge">'+msg("En pause")+'</span>':"")+'</div></div><div id="rack">'+(games.length>1?side(-1,"left")+side(1,"right"):"")+center+'</div><button id="receiver" data-act="launch"><span class="center">'+(current?icon("play"):"")+(paused?msg("Reprendre"):msg("Jouer"))+'</span></button></div>'
 }
 // The rack ends inside the slot. Leave just the cartridge's top grip visible.
 function seatDistance(b){
@@ -158,7 +158,7 @@ function settings(){
  row("opt:consoleMode","pad",msg("Vue de jeu"),prefs.consoleMode?"‹　"+msg("Console 3D")+"　›":"‹　"+msg("Jeu seul")+"　›")+
  (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom sur l’écran"),"‹　"+(prefs.cameraZoom?Math.round(prefs.cameraZoom*100)+" %":msg("Console entière"))+"　›"):row("opt:sides","full",msg("Bords de l’écran"),prefs.sides?msg("Floutés"):msg("Noirs")))+
  row("opt:volume","audio",msg("Volume"),"‹　"+prefs.volume+" %　›")+row("opt:speed","play",msg("Avance rapide"),"‹　×"+prefs.speed+"　›")+row("opt:animation","games",msg("Animations du menu"),prefs.animation?msg("Oui"):msg("Non"))+row("opt:online","photo",msg("Jaquettes en ligne"),prefs.online?msg("Auto"):msg("Non"))+row("controls","pad",msg("Commandes"))+
- row("opt:uiVolume","audio",msg("Sons de l’interface"),"‹　"+msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])+"　›")+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(current?row("eject","eject",msg("Éjecter et quitter")):row("exit","close",msg("Quitter")))+'</div></section>'
+ row("opt:uiVolume","audio",msg("Sons de l’interface"),"‹　"+msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])+"　›")+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(current?row("eject","eject",msg("Éjecter")):"")+row("exit","close",msg("Quitter SES"))+'</div></section>'
 }
 function dialog(title,detail,html,callback){
  if(!modal?.guide)uiSound("confirm")
@@ -174,6 +174,9 @@ function modalHints(){
  $("modalHints").innerHTML='<kbd>'+(padActive?"B":msg("Échap"))+'</kbd> '+msg("Retour")+' <kbd>'+(padActive?"A":msg("Entrée"))+'</kbd> '+msg("Valider")
 }
 function closeDialog(restore=true,audible=restore,force=false){
+ if(restore&&!force&&modal?.sorting){
+  collectionPicker();focusOn($("sheet").querySelector('[data-act="sort"]'));return
+ }
  if(restore&&!force&&modal?.studio)return leaveWorkshop(modal.studio)
  if(restore&&!force&&modal?.returnStudio)return workshop(modal.returnStudio)
  $("sheet").removeAttribute("aria-label")
@@ -246,7 +249,7 @@ function manage(){
  if(page==="list"&&focusNode?.dataset.act?.startsWith("pick:"))selectGame(focusNode.dataset.act.slice(5))
  const g=selected()
  if(!g)return add()
- dialog(g.title,systems[g.system],row("star","heart",g.star?msg("Retirer des favoris"):msg("Ajouter aux favoris"))+row("customize","edit",msg("Modifier le jeu"))+row("tab:saves","save",msg("Sauvegardes"))+row("remove","remove",msg("Retirer de la bibliothèque"),arrow,"danger")+cancel())
+ dialog(g.title,[systems[g.system],duration(g)].filter(Boolean).join(" · "),row("star","heart",g.star?msg("Retirer des favoris"):msg("Ajouter aux favoris"))+row("customize","edit",msg("Modifier le jeu"))+row("tab:saves","save",msg("Sauvegardes"))+row("remove","remove",msg("Retirer de la bibliothèque"),arrow,"danger")+cancel())
 }
 function add(){
  dialog(msg("Ajouter des jeux"),msg("Game Boy (.gb, .gbc), Advance (.gba) et Nintendo 64 (.z64, .n64, .v64). Super Emulation System en garde une copie sur cet appareil et ignore les doublons."),row("files","games",msg("Choisir des jeux"),arrow,"primary")+row("folder","folder",msg("Importer un dossier"))+cancel())

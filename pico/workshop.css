@@ -48,7 +48,10 @@
 #workshop .kit .finish button.primary:hover{background:#087981}
 #workshop+#modalHints{justify-content:center;gap:.78rem;margin:0;padding:1.15rem 1rem 0;border-top:1px solid #d5e0e9;text-align:center}
 #workshop .kit button:disabled{cursor:default}
-#actions [data-act="customize"]{background:#fff9}
+#actions [data-act="manage"] svg{font-size:1rem;width:1.65rem;stroke-width:3.3}
+#actions [data-act="manage"]{padding-inline:.82rem}
+#hints .swap{padding:.52rem .6rem;background:transparent}
+#hints .swap:hover{background:#fff}
 #actions .editHold{min-width:3.85rem;border-radius:1rem}
 #workshop .pigments button:first-child{margin-right:.45rem}
 #workshop .pigments button:first-child svg{color:#243a55;background:#ffffffa8;border-radius:50%;padding:.08rem}
@@ -59,5 +62,3 @@
  #shell:has(#dock:not([hidden])) #actions .editHold{min-width:0;padding:0 .28rem}
 }
 #shell:has(#dock:not([hidden])) #actions button{padding-inline:.72rem}
-#shell:has(#dock:not([hidden])) #actions [data-act="manage"]{font-size:0;gap:0}
-#shell:has(#dock:not([hidden])) #actions [data-act="manage"] kbd{font-size:.92rem}

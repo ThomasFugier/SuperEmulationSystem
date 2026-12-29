@@ -55,6 +55,13 @@ sealed partial class ConsoleWindow
                 await Task.Delay(100);
             if (Directory.GetFiles(Path.Combine(root,"Saves"),"*-1.ses").Length == 0) throw new Exception("No slot on disk");
             File.AppendAllText(log, "Emulation and save to disk OK\n");
+            await view.CoreWebView2.ExecuteScriptAsync("home();act('eject')");
+            await WaitFor("modal && modal.eject && !modal.quit");
+            await view.CoreWebView2.ExecuteScriptAsync("act('eject-confirm')");
+            await WaitFor("!busy && !current && !playing && !modal && $('dock').hidden && !$('shell').inert && $('heroCart')");
+            await view.CoreWebView2.ExecuteScriptAsync("act('launch')");
+            await WaitFor("playing && !busy && current.frame > 4");
+            File.AppendAllText(log, "Eject and relaunch in the same window OK\n");
             Close();
             await WaitFor("modal && modal.eject && !playing");
             await view.CoreWebView2.ExecuteScriptAsync("act('close')");

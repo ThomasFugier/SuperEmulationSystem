@@ -1,6 +1,6 @@
 /* Keep interaction targets steady while the visible controls settle. */
-#tabs,.collections{isolation:isolate}
-#tabs .on,.collections [aria-pressed=true]{position:relative}
+#tabs{isolation:isolate}
+#tabs .on{position:relative}
 .travelInk{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:inherit;z-index:-1}
 .reward{position:fixed;z-index:13;pointer-events:none}
 .reward i{position:absolute;width:1.04rem;height:1.04rem;margin:-.52rem;clip-path:polygon(40% 0,60% 0,65% 35%,100% 40%,100% 60%,65% 65%,60% 100%,40% 100%,35% 65%,0 60%,0 40%,35% 35%);background:#00bfb1}

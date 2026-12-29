@@ -1,25 +1,26 @@
-/* Game collections and layout controls share a single shelf. */
-#shelfBar{position:relative;z-index:8;margin:0 auto;width:min(92.4vw,96rem);height:4.1rem;gap:.6rem;pointer-events:auto}
-#shelfBar :is(.collections,.browseTools,.layouts,button){display:flex;align-items:center;gap:.48rem}
-#shelfBar button{justify-content:center;white-space:nowrap;font-size:1.04rem;font-weight:650;height:2.9rem;border-radius:2rem;padding:0 1rem;color:#425671}
+/* Keep only the active collection and search beside the selected title. */
+#shelfBar{position:relative;z-index:8;margin:0 auto;width:min(92.4vw,96rem);height:4.1rem;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#shelfBar div,#shelfBar button{display:flex;align-items:center;gap:.65rem}
+#shelfBar button{pointer-events:auto;justify-content:center;white-space:nowrap;font-size:1.13rem;font-weight:650;height:2.9rem;border-radius:2rem;padding:0 1.15rem;color:#364f69;background:#ffffffa8}
 #shelfBar svg{width:1.32rem;height:1.32rem}
-#shelfBar .collections{gap:.15rem}
-.collections span{font-size:.92em;opacity:.76;font-weight:600}
-#shelfBar kbd{background:#ffffff9c;color:#34465e;min-width:2.6rem;border:1px solid #53647457;border-bottom-width:.16rem;font-size:.81rem;margin:0 .4rem}
-#shelfBar .collections kbd:first-child{margin-left:0}
-#shelfBar .layouts,#shelfBar .browseTools>button{background:#ffffffa8}
-#shelfBar .layouts{gap:.14rem;padding:.24rem;border-radius:2rem}
-#shelfBar .layouts button{width:3.5rem;height:2.58rem}
+#shelfBar [data-act="collections"] svg{rotate:90deg;width:1.05rem}
+#shelfBar [data-act="search"]{width:2.9rem;padding:0}
 #shelfBar button:hover{background:white}
-#shelfBar button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 .23rem .55rem #1729442b}
-#shelfBar .collections button[aria-pressed=true]{background:#087981}
-#shelfBar [data-act="filter:favorites"] svg,.favorite svg{fill:currentColor}
-#shelfBar .clearQuery{max-width:9rem;color:var(--accent)}
+#shelfBar .clearQuery{max-width:12rem;color:var(--accent)}
 .clearQuery span{overflow:hidden;text-overflow:ellipsis}
-#shelfBar+#scene #title{top:11.2%}
-#shelfBar+#scene #title h1{font-size:2.8rem;letter-spacing:-.1rem}
-#shelfBar+#scene #rack{--mid:54%}
-#shell:has(#dock:not([hidden])) #shelfBar+#scene #rack{--mid:51%}
+#sheet:has(.collections){width:30rem;padding:1.7rem}
+#sheet:has(.collections) p{margin:0 0 .8rem}
+#sheet .collections button{padding-block:.8rem;margin:.21rem 0}
+#sheet .collections strong{display:flex;align-items:center;gap:.55rem;font-variant-numeric:tabular-nums}
+#sheet .collections .chosen{color:var(--accent);background:#d6f4f1}
+#sheet .collections .chosen strong{color:inherit}
+#sheet .collections [data-act="sort"]{margin-top:1rem;background:white}
+#sheet .collections [data-act="filter:favorites"] svg,.favorite svg{fill:currentColor}
+#shelfBar+#scene #title{top:4.5%}
+#shelfBar:has(.clearQuery)+#scene #title h1{max-width:53vw}
+#shelfBar+#scene #title h1{max-width:min(61vw,64rem);font-size:2.8rem;letter-spacing:-.1rem}
+#shelfBar+#scene #rack{--mid:51%}
+#shell:has(#dock:not([hidden])) #shelfBar+#scene #rack{--mid:48%}
 #shelfBar+#scene .neighbor:not(.deep){z-index:1;opacity:.82}
 .neighbor.deep{opacity:.36;scale:.83}
 #shelfBar+#scene .neighbor:not(.deep):hover{opacity:1}

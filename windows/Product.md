@@ -32,7 +32,7 @@ You’ll need 64-bit Windows 10 or 11, Microsoft Edge WebView2 Runtime and .NET 
 | Pause and return home | Y | Esc |
 | Switch display views during play | X | V |
 
-Press **/** to search by title. Open **Settings → Controls** for the selected console. On Nintendo 64, LT acts as Z and the right stick controls the C buttons. You can turn off **Menu animations** in Settings.
+Open **All games** above your collection to pick a system, view favorites or change the sort order. Select the magnifying glass or press **/** to search by title. Open **Settings → Controls** for the selected console. On Nintendo 64, LT acts as Z and the right stick controls the C buttons. You can turn off **Menu animations** in Settings.
 
 ### Make a cartridge yours
 
@@ -42,7 +42,8 @@ Open **Edit** to rename a game, change the shell color or choose a PNG, JPEG or 
 
 - **Taking a break?** Press **Y** or **Esc** during play. The game freezes behind your collection. Select the inserted cartridge or the paused picture to resume.
 - **Want to replay a favorite moment?** Open **Saves** and use one of three manual slots for that game. The automatic resume point is separate.
-- **Done for today?** Choose **Eject & quit → Save & quit**. SES waits for Windows to confirm the backup before closing. If saving fails, the cartridge stays inserted so you can retry. Use the game’s own save command as well if you want an in-game save.
+- **Finished playing?** Choose **Eject → Save & eject** to close the game and return to your library. SES stays open. If saving fails, the cartridge stays inserted so you can retry.
+- **Closing the app?** Choose **Settings → Quit SES** or press **Alt + F4**. With a game loaded, confirm **Save & quit**. Use the game’s own save command as well if you want an in-game save.
 
 ## Update without losing progress
 

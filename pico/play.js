@@ -263,7 +263,7 @@ function loop(now){
   prev=keys
   if(!playing&&(oldPad!==padActive||lastPad!==padActive))hints()
   if(edge&65536)fullscreen()
-  if(busy&&flight&&(edge&1024)){
+  if(busy&&flight&&!ejecting&&(edge&1024)){
    if(playing)home()
    else if(flight.projected){
     // The pending launch still owns the timeline and will restore the game clock.

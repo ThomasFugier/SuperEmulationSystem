@@ -63,7 +63,6 @@ const menuMotion=(()=>{
  const x=r=>r.left+r.width/2,y=r=>r.top+r.height/2
  const px=n=>n.toFixed(2)+"px"
  const activeTab=()=>$("tabs").querySelector(".on")
- const activeFilter=()=>$("shelfBar")?.querySelector('.collections [aria-pressed="true"]')
  function capture(next,dir){
   const before=last
   last={page:next,filter:prefs.filter,sort:prefs.sort,query}
@@ -80,7 +79,7 @@ const menuMotion=(()=>{
   }else if(before.page==="list"){
    for(const tile of tiles())positions.set(tile.dataset.act.slice(5),box(tile))
   }
-  return {before,dir,changed,filtered,positions,tab:box(activeTab()),filter:box(activeFilter())}
+  return {before,dir,changed,filtered,positions,tab:box(activeTab())}
  }
  function indicator(button,from){
   if(!button||!from)return
@@ -160,7 +159,7 @@ const menuMotion=(()=>{
  function reveal(s){
   if(!s||!allowed())return
   if(s.changed)indicator(activeTab(),s.tab)
-  if(s.filtered)indicator(activeFilter(),s.filter)
+  if(s.filtered)pop($("shelfBar")?.firstElementChild,.89)
   if($("grid"))deal(s)
   else if($("scene"))rack(s)
   else{
@@ -171,7 +170,7 @@ const menuMotion=(()=>{
    for(const [i,b] of stage.querySelectorAll(".console,.slotgrid>.tile").entries())enter(b,dir*.75,1.1,30*i)
    enter(stage.querySelector(".stack"),dir*1.25,1.1,28)
   }
-  if(s.changed)pop($("shelfBar")?.querySelector('.layouts [aria-pressed="true"] svg'),.55)
+  if(s.changed)pop($("hints").querySelector(".swap kbd"),.64)
  }
  let closing
  function openSheet(){

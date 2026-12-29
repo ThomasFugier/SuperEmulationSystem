@@ -31,18 +31,28 @@ function switchLayout(layout){
  prefs.layout=layout
  show(libraryPage());remember()
 }
+const orders={recent:"Récents",name:"Nom",added:"Ajout"}
 function shelfBar(){
  if(!library.length)return ""
+ const picker='<button data-act="collections" aria-haspopup="dialog">'+collectionName(prefs.filter)+icon("next")+'</button>'
+ const search='<button data-act="search" aria-label="'+msg("Rechercher un jeu")+'" title="'+msg("Rechercher un jeu")+' · /">'+icon("search")+'</button>'
+ const clear=query?'<button class="clearQuery" data-act="clear" aria-label="'+msg("Effacer la recherche")+'"><span>'+esc(query)+'</span>'+icon("close")+'</button>':""
+ return '<div id="shelfBar">'+picker+'<div>'+clear+search+'</div></div>'
+}
+function collectionPicker(){
  const counts={all:library.length,favorites:0,gb:0,gbc:0,gba:0,n64:0}
  for(const g of library){counts[g.system]++;if(g.star)counts.favorites++}
- const groups=collections.map(s=>{
-  const label=collectionName(s)
-  return '<button data-act="filter:'+s+'" aria-pressed="'+(prefs.filter===s)+'" aria-label="'+label+' · '+counts[s]+'" title="'+label+'">'+(s==="favorites"?icon("heart"):s==="all"?msg("Tout"):label)+'<span>'+counts[s]+'</span></button>'
- }).join("")
- const tool=(action,symbol,label,active)=>'<button data-act="'+action+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"'+(active===undefined?"":' aria-pressed="'+active+'"')+'>'+icon(symbol)+'</button>'
- const sort=msg(({recent:"Récents",name:"Nom",added:"Ajout"})[prefs.sort])
- const search=tool("search","search",msg("Rechercher un jeu"))+(query?'<button class="clearQuery" data-act="clear" title="'+msg("Effacer la recherche")+'"><span>'+esc(query)+'</span>'+icon("close")+'</button>':"")
- return '<div id="shelfBar" class="bar"><div class="collections"><kbd class="prevSystem"></kbd>'+groups+'<kbd class="nextSystem"></kbd></div><div class="browseTools">'+search+'<button data-act="sort">'+icon("list")+sort+'</button><div class="layouts">'+tool("layout:rack","games",msg("Cartouches"),page==="home")+tool("layout:grid","grid",msg("Grille"),page==="list")+'</div></div></div>'
+ const groups=collections.map(s=>row("filter:"+s,s==="favorites"?"heart":s==="all"?"grid":"games",
+  collectionName(s),(prefs.filter===s?icon("check"):"")+counts[s],prefs.filter===s?"chosen":"")).join("")
+ dialog(msg("Bibliothèque"),"",'<div class="collections">'+groups+
+  row("sort","list",msg("Trier par"),msg(orders[prefs.sort])+arrow)+'</div>')
+ focusAt(collections.indexOf(prefs.filter))
+}
+function sortPicker(){
+ const keys=Object.keys(orders)
+ dialog(msg("Trier par"),"",keys.map(key=>row("sort:"+key,"list",msg(orders[key]),prefs.sort===key?icon("check"):"")).join("")+cancel())
+ modal.sorting=true
+ focusAt(keys.indexOf(prefs.sort))
 }
 function emptyShelf(){
  const clear=query?'clear':'filter:all'
@@ -95,7 +105,7 @@ function moveShelf(e){
  const bar=$("shelfBar")
  if(!bar)return false
  const horizontal=e&192,dir=e&80?-1:1
- if($("actions").contains(focusNode)&&page==="list"){
+ if($("actions").contains(focusNode)&&!$("receiver")){
   const buttons=[...$("actions").children]
   if(horizontal)focusOn(buttons[(buttons.indexOf(focusNode)+dir+buttons.length)%buttons.length])
   else focusAt(focusIndex)
@@ -111,15 +121,21 @@ function moveShelf(e){
  if($("tabs").contains(focusNode)){
   const buttons=[...$("tabs").children]
   if(horizontal)focusOn(buttons[(buttons.indexOf(focusNode)+dir+buttons.length)%buttons.length])
-  else focusOn(bar.querySelector('.collections [aria-pressed="true"]'))
+  else focusOn(bar.firstElementChild)
   return true
  }
  const grid=$("grid")
  if(e&16&&(!grid||focusIndex<gridColumns(grid))&&!$("actions").contains(focusNode)){
-  focusOn(bar.querySelector('.collections [aria-pressed="true"]'))
+  focusOn(bar.firstElementChild)
   return true
  }
- if(!grid)return false
+ if(!grid){
+  if(e&32&&$("stage").querySelector(".emptyShelf")&&focusIndex===candidates().length-1){
+   focusOn($("actions").firstElementChild)
+   return true
+  }
+  return false
+ }
  const count=grid.childElementCount,cols=gridColumns(grid)
  if(horizontal)focusAt((focusIndex+dir+count)%count)
  else if(dir<0)focusAt(focusIndex-cols)

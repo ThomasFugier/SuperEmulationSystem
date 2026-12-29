@@ -2,7 +2,7 @@
 function drawDock(){
  const dock=$("dock")
  dock.hidden=!current
- if(!current){dock.replaceChildren();return}
+ if(!current){dock.replaceChildren();dock.removeAttribute("aria-label");dock.removeAttribute("title");return}
  const {g}=current
  dock.innerHTML=cart(g)
  dock.setAttribute("aria-label",msg("Reprendre")+" · "+g.title)

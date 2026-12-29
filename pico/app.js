@@ -156,11 +156,13 @@ async function dispatch(s,dir){
   show(inLibrary()?page:libraryPage());remember();toast(msg("Jeu retiré"))
  });break
  case "filter":chooseCollection(key);break
- case "sort":{
-  uiSound("tick")
-  const order=["recent","name","added"]
-  prefs.sort=order[(order.indexOf(prefs.sort)+1)%3];remember();show(page);break
- }
+ case "collections":collectionPicker();break
+ case "sort":
+  if(!key){sortPicker();break}
+  if(Object.hasOwn(orders,key)){
+   uiSound("tick");prefs.sort=key;remember();show(page)
+  }
+  break
  case "slot":point(n);break
  case "load":if(n)loadPoint(n);else launch(g);break
  case "write":{
@@ -215,7 +217,8 @@ async function dispatch(s,dir){
   if(key==="online"&&prefs.online)fetchArt(library)
   break
  }
- case "exit":case "eject":requestExit();break
+ case "exit":requestExit();break
+ case "eject":requestEject();break
  case "eject-confirm":await confirmExit();break
  case "full":fullscreen();break
  case "close":closeDialog();break
