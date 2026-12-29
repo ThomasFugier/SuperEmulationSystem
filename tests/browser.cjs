@@ -53,19 +53,34 @@ require("../tools/check-assets.cjs")(html)
   await p.waitForSelector("#receiver",{timeout:5000})
   await p.locator("#receiver").click()
   await p.waitForFunction(()=>playing&&current.frame>4,null,{timeout:5000})
+  // The background stays aligned to the game, including during rapid reversals.
+  const source=await p.locator("#pixels").boundingBox()
   // A paused game remains physically docked, including while browsing other tabs.
   await p.keyboard.press("p")
   await p.waitForFunction(()=>!playing&&!flight)
   const frame=await p.evaluate(()=>current.frame)
+  const preview=await p.locator("#projection").boundingBox()
+  for(const size of ["width","height"])assert(Math.abs(preview[size]/source[size]-.94)<.001)
+  assert(Math.abs(preview.x+preview.width/2-source.x-source.width/2)<1)
+  assert(Math.abs(preview.y+preview.height/2-source.y-source.height/2)<1)
   assert.deepEqual(await p.evaluate(()=>[$("dock").hidden,!!$("heroCart"),$("projection").width,$("projection").height]),[false,false,240,160])
   await p.locator('[data-act="tab:settings"]').click()
   assert(await p.locator("#dock").isVisible())
+  assert(await p.locator("#depth").isHidden())
   await p.keyboard.press("Escape")
   await p.waitForSelector("#hologram")
   assert.equal(await p.evaluate(()=>current.frame),frame)
   await p.locator("#hologram").click()
   await p.waitForFunction(n=>playing&&!busy&&current.frame>n,frame)
-  await p.evaluate(()=>{home();return launch(selected())})
+  assert(await p.evaluate(async()=>{
+   home()
+   const timeline=flight
+   await new Promise(resolve=>requestAnimationFrame(resolve))
+   const resume=launch(selected())
+   const same=timeline===flight&&flight.enter
+   await resume
+   return same
+  }))
   assert(await p.evaluate(()=>playing&&!flight&&$("shell").hidden&&!$("passingFrame")))
   await p.emulateMedia({reducedMotion:"reduce"})
   assert(await p.evaluate(()=>{home();return !flight&&!playing&&!$("dock").hidden}))

@@ -4,7 +4,7 @@
 #dock:has(.n64){width:29rem;height:2.96rem}
 #dock .cart{flex:none}
 #dock:before,#dock:after{content:"";position:absolute;bottom:0;left:0;right:0;z-index:1;pointer-events:none}
-#dock:before{height:2.5rem;background:linear-gradient(transparent,#f3fbff7d);mask-image:linear-gradient(90deg,transparent,#000 17% 83%,transparent)}
+#dock:before{height:2.5rem;background:linear-gradient(transparent,#f3fbff70)}
 #dock:after{height:.42rem;border-radius:.65rem .65rem 0 0;background:white;box-shadow:0 -.14rem .55rem #a2ffff,0 -.2rem 1.4rem #12d6f1}
 #dock:hover:after{box-shadow:0 -.22rem 1rem #fff,0 -.44rem 1.8rem #18d0ef}
 #shell:has(.insert) #dock{translate:-50% 110%}
@@ -19,41 +19,25 @@
 #scene.insert #receiver{opacity:0}
 #shell:has(#dock:not([hidden])) #rack{--mid:48%}
 #shell:has(#dock:not([hidden])) #hints{gap:.93rem}
-#shell:has(.projecting):before{background:radial-gradient(ellipse 42% 52% at 50% 54%,#7183ab88,#97bee36b 37%,#c7e5ef33 68%,transparent)}
+/* Keep the paused game centred at 94% of the actual display rectangle.
+   Header and footer veils preserve contrast on both light and dark games. */
+#depth{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+#projection{position:absolute;display:block;width:min(94vw,94vh * var(--ratio));height:min(94vh,94vw / var(--ratio))}
+#projection.soft{opacity:.72;mask-image:radial-gradient(ellipse 66% 57%,black 40%,transparent 94%)}
+#depth .afterglow{position:absolute;left:50%;bottom:15%;width:min(47vw,68vh);height:3.5%;translate:-50%;border:1px solid #fff9;border-radius:50%;box-shadow:0 0 1.5rem #8befff80,inset 0 0 1rem #fcffff70}
 #scene.projecting #title{top:2%}
-#scene.projecting .step.left{right:calc(50% + 18.7rem)}
-#scene.projecting .step.right{left:calc(50% + 18.7rem)}
-#scene.projecting .neighbor{opacity:.35}
-#scene.projecting .neighbor:hover{opacity:.85}
-#scene.projecting .neighbor.left{right:calc(50% + 26rem)}
-#scene.projecting .neighbor.right{left:calc(50% + 26rem)}
-#hologram{position:absolute;left:50%;top:var(--mid);translate:-50% -50%;height:min(22rem,39vh);aspect-ratio:var(--ratio);isolation:isolate}
+#scene.projecting #title .line{color:#394e68}
+#scene.projecting .step.left{right:calc(50% + 24vw)}
+#scene.projecting .step.right{left:calc(50% + 24vw)}
+#scene.projecting .step{z-index:2;background:#ffffffcd}
+#scene.projecting .neighbor{opacity:.52;z-index:1}
+#scene.projecting .neighbor:hover{opacity:1}
+#scene.projecting .neighbor.left{right:calc(50% + 30vw)}
+#scene.projecting .neighbor.right{left:calc(50% + 30vw)}
+#hologram{position:absolute;left:50%;top:var(--mid);translate:-50% -50%;width:46vw;height:52vh}
 #hologram:active{transform:none}
-#hologram>*{position:absolute;pointer-events:none}
-#hologram .aura{inset:-28% -40%;background:radial-gradient(ellipse at 32% 56%,#49f5ff8a,transparent 54%),radial-gradient(ellipse at 68% 48%,#dd9aff92,transparent 58%),radial-gradient(ellipse,#4b73df96,transparent 69%);filter:blur(.85rem);animation:radiance 5.5s ease-in-out infinite alternate}
-#hologram .orbit{inset:-14% -24%;z-index:1;border-radius:50%;border:1px solid #fff9;box-shadow:0 0 1rem #fbffff66,inset 0 0 2.4rem #eeffff82,inset 0 1.15rem 2.3rem #434c953d;mask-image:linear-gradient(0deg,#000 5%,transparent 34% 72%,#000 102%)}
-#hologram .orbit:before,#hologram .orbit:after{content:"";position:absolute;inset:-4% -4%;border:1px solid #fff8;border-radius:50%}
-#hologram .orbit:after{inset:-9%;opacity:.55}
-#bloom,#hologram .signal,#projection{inset:0;width:100%;height:100%}
-#bloom{filter:blur(1.95rem) saturate(175%);opacity:.52;scale:1.07}
-#hologram .signal{overflow:hidden;mask-image:radial-gradient(ellipse 62% 64%,black 30%,#000e 48%,#0007 70%,transparent 91%),linear-gradient(90deg,transparent,#000 14% 86%,transparent),linear-gradient(transparent,#000 14% 86%,transparent);mask-composite:intersect;opacity:.87;filter:drop-shadow(-.36rem 0 .18rem #55ffff) drop-shadow(.36rem 0 .18rem #ff80ec)}
-#projection{filter:blur(.21rem) saturate(1.12) contrast(.96);display:block;transition:filter .25s}
-#hologram:hover #projection{filter:blur(.07rem) saturate(1.3)}
-#hologram .signal:before,#hologram .signal:after{content:"";position:absolute;inset:0;z-index:1}
-#hologram .signal:after{background:repeating-linear-gradient(0deg,#91f7ff27 0 .065rem,#5b4ca211 .065rem .2rem),linear-gradient(112deg,#57fff640,transparent 46%,#eeafff45)}
-#hologram .signal:before{background:linear-gradient(transparent 35%,#ccfbff33 48%,#f3ffff5e 50%,transparent 51%);animation:sweep 6.5s ease-in-out infinite}
-#hologram .beam{inset:46% -8% -33%;background:linear-gradient(99deg,#49feff78,transparent 40%,#fff8 53%,transparent 62%,#dcadff91);clip-path:polygon(0 0,100% 0,63% 100%,37% 100%);mask-image:linear-gradient(transparent,#000 76%,transparent)}
-#hologram .halo{z-index:2;left:50%;bottom:-10%;translate:-50% 0;width:79%;height:6%;border-radius:50%;background:radial-gradient(ellipse,#fff 6%,#beffffa8 28%,transparent 70%);box-shadow:0 0 1.65rem #cbffff;animation:radiance 3s ease-in-out infinite alternate}
-#hologram .halo:after{content:"";position:absolute;inset:-28% -13%;border:1px solid #fff9;border-radius:50%}
-#hologram .dust{z-index:2;inset:-8% -21%;mask-image:radial-gradient(ellipse,transparent 36%,black 62%,transparent 83%)}
-.dust i{position:absolute;top:0;width:.16rem;height:.16rem;background:white;border-radius:50%;box-shadow:0 0 .44rem .1rem #d3ffff;animation:mote 4.7s ease-in-out var(--delay) infinite}
-.dust i:nth-child(3n){width:.28rem;height:.28rem;animation-duration:6s}
-.dust i:nth-child(4n){box-shadow:0 0 .36rem .08rem #e6b7ff}
-@keyframes mote{0%{translate:0 1.4rem;opacity:0}45%{opacity:1}100%{translate:.35rem -2.35rem;opacity:0}}
-@keyframes sweep{0%,12%{translate:0 -97%}82%,100%{translate:0 95%}}
-@keyframes radiance{from{opacity:.67;scale:.98}to{opacity:1;scale:1.03}}
-#game.flying{z-index:9;pointer-events:none}
+#shell.seating :is(#receiver,.badge,#actions,#hints){visibility:hidden}
+#game.flying{z-index:8;pointer-events:none}
 #game.flying #return,#game.flying #optics{display:none}
-#passingFrame{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:10;pointer-events:none;image-rendering:pixelated}
-@media(prefers-reduced-motion:reduce){#hologram *,#hologram *:before,#dock,#heroCart{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#dock,#heroCart{animation:none!important;transition:none!important}}
 @media(max-aspect-ratio:5/4){#shell:has(#dock:not([hidden])) #hints .hint:last-child:not(:nth-child(2)){display:none}}

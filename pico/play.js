@@ -65,8 +65,9 @@ async function launch(g,n=0){
  }
  try{
   unlock()
+  if(!same)prepareProjection()
   if(!same)uiSound("insert",insert ? (art.classList.contains("released") ? .33 : .475) : 0)
-  const [core]=await Promise.all([same?current.core:prepare(g,n),new Promise(ok=>setTimeout(ok,insert?660:0))])
+  const core=same?current.core:(await Promise.all([prepare(g,n),new Promise(ok=>setTimeout(ok,insert?660:0))]))[0]
   if(!same){
    release()
    const [w,h]=g.system==="n64"?[640,480]:g.system==="gba"?[240,160]:[160,144]
@@ -88,7 +89,12 @@ async function launch(g,n=0){
   view3D.select()
   drawGame()
   if(same)uiSound("resume")
-  await flyToGame(true,same)
+  // Finish seating the cartridge in its dock before the first focus pull.
+  if(insert){
+   $("shell").classList.add("seating")
+   show("home")
+  }
+  await flyToGame(true,same||!!insert)
   if(!playing)return
   lastFrame=performance.now();clock=0;pendingKeys=0;saveAt=lastFrame+12000;block=input()
   if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
@@ -97,6 +103,7 @@ async function launch(g,n=0){
   console.warn(err)
   warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
  }finally{
+  $("shell").classList.remove("seating")
   $("scene")?.classList.remove("insert")
   art?.classList.remove("released");art?.style.removeProperty("--from")
   busy=false
@@ -107,13 +114,15 @@ function home(saves=false){
  playing=false;current.core.mute()
  uiSound("home")
  checkpoint().catch(storageError)
- settleFlight()
+ $("shell").classList.remove("seating")
+ const reversing=!saves&&flight?.projected&&flight.enter
+ if(!reversing){settleFlight();current.pausedImage=null}
  $("shell").hidden=false;$("speed").textContent=""
  $("notice").textContent=""
  prefs.selected=current.g.id
  if(!visibleGames().includes(current.g))prefs.filter="all"
  block=input()
- show(saves?"saves":"home")
+ if(!reversing)show(saves?"saves":"home")
  if(saves)$("game").hidden=true
  else flyToGame(false)
 }
@@ -248,7 +257,13 @@ function loop(now){
   prev=keys
   if(!playing&&(oldPad!==padActive||lastPad!==padActive))hints()
   if(edge&65536)fullscreen()
-  if(playing&&busy&&flight&&(edge&1024))home()
+  if(busy&&flight&&(edge&1024)){
+   if(playing)home()
+   else if(flight.projected){
+    // The pending launch still owns the timeline and will restore the game clock.
+    playing=true;uiSound("resume");flyToGame(true)
+   }
+  }
   if(!busy){
    if(playing)run(now,keys,edge)
    else if(edge){
