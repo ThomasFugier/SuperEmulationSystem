@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src data: https://raw.githubusercontent.com/libretro-thumbnails/; img-src blob: data:">
+<title>Super Emulation System · My games</title>
+<link rel="icon" type="image/svg+xml" href="/*ICON*/">
+<style>/*CSS*/</style>
+</head><body>
+<div id="shell">
+<header>
+ <button id="logo" aria-label="Home"><!--MARK--><span>Super<br>Emulation<br>System</span></button>
+ <nav id="tabs"></nav>
+ <div id="system"><button id="expand" title="Full screen (F)"></button><span id="device"></span><time id="time"></time></div>
+</header>
+<main id="stage"></main>
+<footer><div id="actions"></div><div id="hints"></div></footer>
+</div>
+<div id="game" hidden>
+ <canvas id="wash"></canvas><canvas id="pixels"></canvas><canvas id="studio" aria-label="3D console"></canvas>
+ <div id="speed"></div><button id="return" aria-label="Home"></button>
+ <div id="optics"><button id="viewMode"></button><div id="lens" hidden>
+ <button id="fit3d" title="Full console (0)" aria-label="Full console">−</button>
+ <input id="scale3d" aria-label="Screen zoom" type="range" min="0" max="100" step="1" value="0">
+ <button id="close3d" title="Console screen" aria-label="Console screen">+</button>
+ </div></div>
+</div>
+<div id="dialog" hidden><section role="dialog" aria-modal="true" id="sheet"></section></div>
+<div id="drop" hidden>Drop games here</div>
+<div id="notice" role="status"></div>
+<input hidden id="files" type="file" multiple accept=".gb,.gbc,.gba,.z64,.v64,.n64">
+<input hidden id="folder" type="file" webkitdirectory multiple>
+<input hidden id="art" type="file" accept="image/png,image/jpeg,image/webp">
+<input hidden id="save" type="file" accept=".sav,.ses,.pico">
+<script>/*JS*/</script></body></html>

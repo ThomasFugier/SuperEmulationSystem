@@ -1,0 +1,66 @@
+name: Windows product
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/product.yml']
+permissions:
+  contents: write
+concurrency: ses-windows-product
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[Codex] Publish '))
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows x64
+        run: ./tools/build.ps1
+      - name: Check distribution allowlist
+        run: node tools/check-product.cjs .build/Product
+      - name: Prepare disposable desktop test
+        run: |
+          $runtime = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe" -ErrorAction SilentlyContinue
+          if (!$runtime) {
+            $installer = Join-Path $env:RUNNER_TEMP 'WebView2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $installer
+            $sig = Get-AuthenticodeSignature -LiteralPath $installer
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notlike '*Microsoft Corporation*') { throw 'Invalid WebView2 installer signature' }
+            $setup = Start-Process -FilePath $installer -ArgumentList '/silent /install' -PassThru -Wait -WindowStyle Hidden
+            if ($setup.ExitCode -ne 0) { throw 'WebView2 installation failed' }
+          }
+          ./tools/build.ps1 -Output "$env:RUNNER_TEMP\TestSES" -TestBuild
+      - name: Launch, save, close and resume
+        run: ./tools/test-desktop.ps1 -Folder "$env:RUNNER_TEMP\TestSES"
+      - name: Publish only the validated package
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:GIT_INDEX_FILE = Join-Path $env:RUNNER_TEMP 'ses-product-index'
+          $env:GIT_DIR = (Resolve-Path .git).Path
+          $env:GIT_WORK_TREE = (Resolve-Path .build/Product).Path
+          $env:GIT_AUTHOR_NAME = $env:GIT_COMMITTER_NAME = 'github-actions[bot]'
+          $env:GIT_AUTHOR_EMAIL = $env:GIT_COMMITTER_EMAIL = '41898282+github-actions[bot]@users.noreply.github.com'
+          Set-Location -LiteralPath $env:GIT_WORK_TREE
+          git read-tree --empty
+          if ($LASTEXITCODE) { throw 'Failed to initialize the package index' }
+          git -c core.autocrlf=false add -- 'Super Emulation System.exe' System Saves/README.txt
+          if ($LASTEXITCODE) { throw 'Failed to stage package' }
+          $files = @(git ls-files)
+          if ($files.Count -ne 14) { throw 'Unexpected release file count' }
+          $tree = git write-tree
+          if ($LASTEXITCODE) { throw 'Cannot write product tree' }
+          $parent = @()
+          $ref = git ls-remote origin refs/heads/Product
+          if ($LASTEXITCODE) { throw 'Cannot check for previous release' }
+          if ($ref) {
+            git fetch --no-tags origin refs/heads/Product
+            if ($LASTEXITCODE) { throw 'Cannot fetch previous release' }
+            $parent = @('-p', (git rev-parse FETCH_HEAD))
+          }
+          $commit = git commit-tree $tree @parent -m "[Codex] Windows x64 from $env:GITHUB_SHA"
+          if ($LASTEXITCODE) { throw 'Cannot commit product' }
+          git push origin "${commit}:refs/heads/Product"
+          if ($LASTEXITCODE) { throw 'Cannot publish product' }

@@ -1,0 +1,146 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+sealed partial class ConsoleWindow : Form
+{
+    const string Home = "https://ses.localhost/";
+    readonly string root = AppDomain.CurrentDomain.BaseDirectory;
+    readonly WebView2 view = new WebView2();
+    readonly Timer closeTimer = new Timer { Interval = 6000 };
+    bool ready, closing, allowClose;
+    Rectangle windowBounds;
+    FileStream profileLock;
+
+    public ConsoleWindow()
+    {
+        Text = "Super Emulation System";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        BackColor = Color.FromArgb(23, 41, 68);
+        StartPosition = FormStartPosition.CenterScreen;
+        Size area = Screen.PrimaryScreen.WorkingArea.Size;
+        ClientSize = new Size(Math.Min(1280, area.Width * 9 / 10), Math.Min(720, area.Height * 9 / 10));
+        MinimumSize = new Size(800, 540);
+        view.Dock = DockStyle.Fill;
+        Controls.Add(view);
+        closeTimer.Tick += delegate { FinishClose(); };
+        FormClosed += delegate { closeTimer.Dispose(); view.Dispose(); if (profileLock != null) profileLock.Dispose(); };
+    }
+
+    protected override async void OnShown(EventArgs args)
+    {
+        base.OnShown(args);
+        try
+        {
+#if SES_TEST
+            ShowInTaskbar = false;
+#else
+            ToggleFullscreen();
+#endif
+            Directory.CreateDirectory(Path.Combine(root, "Data"));
+            Directory.CreateDirectory(Path.Combine(root, "Saves"));
+            profileLock = File.Open(Path.Combine(root, "Data", "session.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(root, "Data", "Profile"));
+            await view.EnsureCoreWebView2Async(env);
+            var core = view.CoreWebView2;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            core.Settings.IsStatusBarEnabled = false;
+            core.Settings.IsZoomControlEnabled = false;
+            core.Settings.AreHostObjectsAllowed = false;
+            core.AddWebResourceRequestedFilter(Home + "*", CoreWebView2WebResourceContext.All);
+            core.WebResourceRequested += delegate(object sender, CoreWebView2WebResourceRequestedEventArgs e)
+            {
+                if (e.Request.Uri == Home)
+                    e.Response = env.CreateWebResourceResponse(Assembly.GetExecutingAssembly().GetManifestResourceStream("SES.html"),
+                        200, "OK", "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store");
+                else e.Response = env.CreateWebResourceResponse(null, 404, "Not Found", "");
+            };
+            core.NavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs e) { e.Cancel = e.Uri != Home; };
+            core.NewWindowRequested += delegate(object sender, CoreWebView2NewWindowRequestedEventArgs e) { e.Handled = true; };
+            core.WebMessageReceived += Message;
+            core.NavigationCompleted += delegate(object sender, CoreWebView2NavigationCompletedEventArgs e)
+            {
+                if (!e.IsSuccess) { Launcher.Fail(new IOException(e.WebErrorStatus.ToString())); FinishClose(); return; }
+                ready = true;
+#if SES_TEST
+                RunTests();
+#else
+                view.Focus();
+#endif
+            };
+            core.Navigate(Home);
+        }
+        catch (Exception e) { Launcher.Fail(e); FinishClose(); }
+    }
+
+    void ToggleFullscreen()
+    {
+        if (FormBorderStyle == FormBorderStyle.None)
+        {
+            FormBorderStyle = FormBorderStyle.Sizable;
+            Bounds = windowBounds;
+        }
+        else
+        {
+            windowBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            Rectangle screen = Screen.FromControl(this).Bounds;
+            WindowState = FormWindowState.Normal;
+            FormBorderStyle = FormBorderStyle.None;
+            Bounds = screen;
+        }
+    }
+
+    void Message(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (e.Source != Home) return;
+        try
+        {
+            string message = e.TryGetWebMessageAsString();
+            if (message == "exit") { BeginInvoke(new Action(Close)); return; }
+            if (message == "fullscreen") { ToggleFullscreen(); return; }
+            if (message == "closed" && closing) { BeginInvoke(new Action(FinishClose)); return; }
+            if (!message.StartsWith("save|", StringComparison.Ordinal) || message.Length > 26 * 1024 * 1024) return;
+            int separator = message.IndexOf('|', 5);
+            if (separator < 0) return;
+            string name = message.Substring(5, separator - 5);
+            if (!Regex.IsMatch(name, @"\A[a-f0-9]{64}(\.sav|-[0-3]\.ses)\z")) return;
+            byte[] data = Convert.FromBase64String(message.Substring(separator + 1));
+            string target = Path.Combine(root, "Saves", name);
+            string tmp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllBytes(tmp, data);
+                if (File.Exists(target)) File.Replace(tmp, target, null);
+                else File.Move(tmp, target);
+            }
+            finally { if (File.Exists(tmp)) File.Delete(tmp); }
+        }
+        catch (Exception) { view.CoreWebView2.PostWebMessageAsString("disk-error"); }
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (!ready || allowClose || e.CloseReason == CloseReason.WindowsShutDown) return;
+        e.Cancel = true;
+        if (closing) return;
+        closing = true;
+        closeTimer.Start();
+        try { view.CoreWebView2.PostWebMessageAsString("closing"); }
+        catch (InvalidOperationException) { BeginInvoke(new Action(FinishClose)); }
+    }
+
+    void FinishClose()
+    {
+        allowClose = true;
+        closeTimer.Stop();
+        Close();
+    }
+}

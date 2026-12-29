@@ -1,0 +1,255 @@
+let current=null,playing=false,context=null,lastFrame=0,clock=0,saveAt=0,pendingKeys=0
+function unlock(){
+ if(!context)context=new AudioContext({sampleRate:48000})
+ if(context.state==="suspended")context.resume().catch(()=>{})
+}
+function fullscreen(){
+ if(desktop){desktop.postMessage("fullscreen");return}
+ const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+ action.catch(()=>toast(msg("Utilise F11 pour le plein écran")))
+}
+async function createCore(g){
+ const bytes=await read("rom:"+g.id)
+ if(!bytes)throw Error("La cartouche n’est plus disponible")
+ if(g.system==="n64")return Nintendo64.create(bytes)
+ const gba=g.system==="gba"
+ const loader=gba?createMgbaModule:Binjgb
+ const m=await loader({locateFile:()=>"data:application/wasm;base64,"+(gba?advance64:classic64)})
+ return gba?new Advance(m,bytes):new Engine(m,bytes)
+}
+async function ramLength(g){
+ if(g.system==="n64")return n64RamSize
+ if(current?.g===g)return current.core.sram().length
+ const core=await createCore(g)
+ try{return core.sram().length}finally{core.dispose()}
+}
+function release(){
+ if(!current)return
+ const c=current.core
+ c.mute();c.audio=null;c.dispose();current=null
+}
+function drawGame(mask=0){
+ const {core,ctx,ambient,w,h}=current
+ if(core.canvas){
+  ctx.drawImage(core.canvas,0,0,w,h)
+  if(prefs.sides&&!prefs.consoleMode)ambient.drawImage(ctx.canvas,0,0)
+  view3D.frame(mask)
+  return
+ }
+ if(!current.image||current.image.data.buffer!==core.pixels.buffer)current.image=new ImageData(core.pixels,w,h)
+ ctx.putImageData(current.image,0,0)
+ if(prefs.sides&&!prefs.consoleMode)ambient.putImageData(current.image,0,0)
+ view3D.frame(mask)
+}
+async function prepare(g,n){
+ const core=await createCore(g)
+ try{
+  const saved=n===-1?null:await read(stateKey(g,n))
+  const ram=saved?.ram||await read("sav:"+g.id)
+  if(ram?.length&&!core.loadSram(ram))throw Error(msg("Impossible de lire la sauvegarde"))
+  if(saved&&!core.restore(saved.data))throw Error(msg("Point de reprise incompatible"))
+  core.frame(0,true)
+  return core
+ }catch(err){core.dispose();throw err}
+}
+async function launch(g,n=0){
+ if(!g||busy||playing)return
+ busy=true
+ const same=current?.g===g&&n===0
+ const art=$("heroCart")
+ const insert=page==="home"&&prefs.animation&&art&&g===selected()&&(!same||art.classList.contains("released"))
+ if(insert){
+  art.style.setProperty("--seat",seatDistance(art)+"px")
+  $("scene").classList.add("insert")
+ }
+ try{
+  unlock()
+  const [core]=await Promise.all([same?current.core:prepare(g,n),new Promise(ok=>setTimeout(ok,insert?660:0))])
+  if(!same){
+   release()
+   const [w,h]=g.system==="n64"?[640,480]:g.system==="gba"?[240,160]:[160,144]
+   const [ctx,ambient]=["pixels","wash"].map(id=>{
+    const canvas=$(id);canvas.width=w;canvas.height=h
+    return canvas.getContext("2d",{alpha:false})
+   })
+   current={g,core,ctx,ambient,w,h,history:[],frame:0}
+   $("pixels").style.setProperty("--aspect",w/h)
+  }
+  g.last=Date.now();prefs.selected=g.id
+  saveMeta(g).catch(storageError);remember()
+  core.audio=context;core.audioUnlocked=true;core.volume=prefs.volume/100
+  playing=true
+  $("wash").hidden=!prefs.sides
+  $("shell").hidden=true;$("game").hidden=false
+  $("dialog").hidden=true;modal=null
+  $("notice").textContent=""
+  view3D.select()
+  drawGame()
+  lastFrame=performance.now();clock=0;pendingKeys=0;saveAt=lastFrame+12000;block=input()
+  if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
+  if(!same)toast(padActive?msg("Y  ·  Accueil       X  ·  Vue"):msg("Échap  ·  Accueil       V  ·  Vue"))
+ }catch(err){
+  console.warn(err)
+  toast([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
+ }finally{
+  $("scene")?.classList.remove("insert")
+  art?.classList.remove("released");art?.style.removeProperty("--from")
+  busy=false
+ }
+}
+function home(saves=false){
+ if(!playing)return
+ playing=false;current.core.mute()
+ checkpoint().catch(storageError)
+ $("game").hidden=true;$("shell").hidden=false;$("speed").textContent=""
+ $("notice").textContent=""
+ prefs.selected=current.g.id
+ if(!visibleGames().includes(current.g))prefs.filter="all"
+ block=input()
+ show(saves?"saves":"home")
+}
+function run(now,keys,edge){
+ if(edge&(1024|262144)){home();return}
+ if(edge&32768)view3D.toggle()
+ if(edge&8192)checkpoint(1).then(()=>toast(msg("Point {n} enregistré",1))).catch(storageError)
+ if(edge&16384){
+  if(current.g.slots[1]){home(true);loadPoint(1)}else toast(msg("Le point 1 est vide"))
+  return
+ }
+ const dt=Math.max(0,Math.min(83,now-lastFrame))
+ lastFrame=now
+ const n64=current.g.system==="n64"
+ const rewind=!n64&&!!(keys&4096),fast=!!(keys&2048),{history,core,g}=current
+ const speed=rewind?(history.length?"◀◀   "+msg("Retour rapide"):msg("Début du retour")):fast?"▶▶   ×"+prefs.speed:""
+ if($("speed").textContent!==speed){$("speed").textContent=speed;core.mute()}
+ const rate=core.rate||59.7275,gameMask=n64?0xff013ff:1023
+ clock+=dt*rate/1000;pendingKeys|=edge&gameMask
+ let count=Math.floor(clock)
+ if(!count)return
+ clock-=count;g.seconds=(g.seconds||0)+count/rate
+ if(rewind){
+  while(count--&&history.length){
+   const f=history.pop()
+   if(f.ram?.length)core.loadSram(f.ram)
+   if(core.restore(f.data))core.frame(0,true)
+  }
+  pendingKeys=0
+ }else{
+  count*=fast?prefs.speed:1
+  const deadline=n64?performance.now()+26:Infinity
+  while(count--){
+   if(current.frame++%6===0&&!n64){
+    history.push({data:core.snapshot(),ram:g.system==="gba"?core.sram():null})
+    if(history.length>(g.system==="gba"?90:150))history.shift()
+   }
+   core.frame((keys&gameMask)|pendingKeys,fast)
+   pendingKeys=0
+   if(n64&&performance.now()>deadline)break
+  }
+  if(now>saveAt){saveAt=now+12000;checkpoint().catch(storageError)}
+ }
+ drawGame(keys&1023)
+}
+const keyboard={KeyX:1,Enter:1,NumpadEnter:1,KeyZ:2,KeyW:2,Backspace:2,ShiftLeft:4,ShiftRight:4,Space:8,ArrowUp:16,ArrowDown:32,ArrowLeft:64,ArrowRight:128,KeyQ:256,KeyA:256,KeyE:512,Escape:1024,KeyP:1024,Tab:2048,KeyR:4096,F5:8192,F9:16384,KeyL:32768,KeyF:65536,KeyM:131072}
+const held=new Set()
+let padActive=false,prev=0,block=0,repeat=0,tapped=0,activeSlot=-1
+const padState=new Map(),buttons=[1,2,32768,1024,256,512,4096,2048,4,8,8192,16384,16,32,64,128]
+function device(isPad){
+ if(padActive===isPad)return
+ padActive=isPad
+ // Do not turn a held control from the previous device into a new press.
+ prev=0;repeat=0;block=0
+}
+function stick(value,minus,plus,old){
+ if(value < -((old&minus) ? .35 : .56))return minus
+ if(value > ((old&plus) ? .35 : .56))return plus
+ return 0
+}
+function keyBit(code){return (playing&&current.g.system==="n64"&&n64Keys[code])||keyboard[code]||0}
+function input(){
+ const n64=playing&&current.g.system==="n64"
+ if(!document.hasFocus())return 0
+ const pads=navigator.getGamepads?.()||[]
+ for(const i of padState.keys())if(!pads[i]?.connected)padState.delete(i)
+ for(let i=0;i<pads.length;i++){
+  const pad=pads[i]
+  if(!pad?.connected)continue
+  const old=padState.get(i)||0
+  let mask=0
+  for(let j=0;j<buttons.length;j++)if(pad.buttons[j]?.pressed)mask|=n64&&j>=12?1<<(j+8):buttons[j]
+  const [x,y,rx,ry]=pad.axes
+  if(playing||Math.abs(x||0)>Math.abs(y||0))mask|=stick(x,64,128,old)
+  if(playing||Math.abs(x||0)<=Math.abs(y||0))mask|=stick(y,16,32,old)
+  if(playing&&(prefs.consoleMode||n64)&&Math.hypot(rx||0,ry||0)>.35)mask|=524288
+  padState.set(i,mask)
+  if((mask&~old)&&!tapped){
+   if(!padActive||activeSlot!==i){
+    device(true);activeSlot=i;block=old&mask
+   }
+  }
+ }
+ if(!padState.has(activeSlot))device(false)
+ const pad=padActive?pads[activeSlot]:null
+ if(n64&&!pad?.buttons[8]?.pressed)view3D.setStick(0,0)
+ else view3D.setStick(pad?.axes[2]||0,pad?.axes[3]||0)
+ if(pad)return padState.get(activeSlot)&~524288
+ let keyboardMask=0
+ for(const k of held)keyboardMask|=keyBit(k)
+ return keyboardMask
+}
+window.addEventListener("keydown",ev=>{
+ if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.isComposing)return
+ if(ev.repeat){
+  if(!modal?.editor&&keyBit(ev.code))ev.preventDefault()
+  return
+ }
+ device(false)
+ if(modal?.editor){
+  if(ev.code==="Escape"||ev.code==="Enter"||ev.code==="NumpadEnter"){
+   ev.preventDefault();act(ev.code==="Escape"?"close":"textOK")
+  }else if(ev.code==="Tab")ev.preventDefault()
+  else $("name")?.focus()
+  return
+ }
+ if(ev.target.tagName==="INPUT")return
+ if(desktop&&ev.code==="F11"){ev.preventDefault();fullscreen();return}
+ if(!playing&&ev.code==="Tab"){ev.preventDefault();tapped|=ev.shiftKey?256:512;return}
+ if(!playing&&!modal&&page==="list"&&ev.key==="/"){ev.preventDefault();act("search");return}
+ if(ev.code==="KeyV"&&playing){if(!ev.repeat)tapped|=32768;return}
+ if(ev.code==="Escape"&&!playing&&!modal&&page!=="home"){ev.preventDefault();tapped|=262144;return}
+ if(keyBit(ev.code)){
+  ev.preventDefault()
+  unlock();held.add(ev.code);tapped|=keyBit(ev.code)
+ }
+})
+window.addEventListener("keyup",e=>held.delete(e.code))
+window.addEventListener("pointerdown",unlock)
+window.addEventListener("click",event=>{if(event.isTrusted)device(false)})
+window.addEventListener("blur",()=>{held.clear();tapped=0;if(playing)home()})
+window.addEventListener("pagehide",()=>{if(playing)home()})
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)home()})
+function loop(now){
+ try{
+  const oldPad=padActive
+  let keys=input()|tapped;tapped=0
+  block&=keys;keys&=~block
+  let edge=keys&~prev
+  if((keys&240)!==(prev&240))repeat=now+350
+  else if((keys&240)&&now>repeat){edge|=keys&240;repeat=now+135}
+  prev=keys
+  if(!playing&&(oldPad!==padActive||lastPad!==padActive))hints()
+  if(edge&65536)fullscreen()
+  if(!busy){
+   if(playing)run(now,keys,edge)
+   else if(edge)navigate(edge)
+  }
+ }catch(err){
+  console.warn(err)
+  if(playing&&current?.g.system==="n64"){
+   // Preserve the last working checkpoint if a cartridge traps in WebAssembly.
+   playing=false;release();$("game").hidden=true;$("shell").hidden=false;$("speed").textContent="";show()
+  }else if(playing)home()
+  toast(msg("Action indisponible"))
+ }
+ requestAnimationFrame(loop)
+}

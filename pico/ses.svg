@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 48" fill="currentColor" stroke="none" aria-hidden="true">
+ <g transform="translate(9 1) skewX(-11)">
+  <path id="ses-letter" d="M37 0H12C4 0 0 5 0 13v3c0 8 4 12 12 12h13v7H0v11h24c9 0 13-5 13-13v-3c0-8-4-12-12-12H12v-7h25Z"/>
+  <path d="M41 0h32v11H53v7h17v10H53v7h20v11H41Z"/>
+  <path transform="translate(77)" d="M37 0H12C4 0 0 5 0 13v3c0 8 4 12 12 12h13v7H0v11h24c9 0 13-5 13-13v-3c0-8-4-12-12-12H12v-7h25Z"/>
+ </g>
+</svg>

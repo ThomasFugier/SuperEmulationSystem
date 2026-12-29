@@ -1,0 +1,55 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+
+// Compiled only for a separate, disposable test installation.
+sealed partial class ConsoleWindow
+{
+    async Task WaitFor(string condition)
+    {
+        for (int i = 0; i < 80; ++i)
+        {
+            if (await view.CoreWebView2.ExecuteScriptAsync("!!(" + condition + ")") == "true") return;
+            await Task.Delay(150);
+        }
+        throw new Exception("Timed out waiting for " + condition + " " +
+            await view.CoreWebView2.ExecuteScriptAsync("document.body.innerText.slice(0,200)"));
+    }
+
+    async void RunTests()
+    {
+        try
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string log = Path.Combine(root, "test.log");
+            if (!File.Exists(log))
+            {
+                await WaitFor("document.querySelector('.welcome') && desktop && library.length === 0");
+                using (var stream = File.Create(Path.Combine(root,"welcome.png")))
+                    await view.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, stream);
+                // An in-memory blank CPU loop for CI. No game files are stored in the repository.
+                byte[] bytes = new byte[32768];
+                bytes[0] = 0xfe; bytes[1] = 0xff; bytes[2] = 0xff; bytes[3] = 0xea; bytes[178] = 0x96;
+                string payload = Convert.ToBase64String(args.Length > 1 ? File.ReadAllBytes(args[1]) : bytes);
+                await view.CoreWebView2.ExecuteScriptAsync("prefs.online=false;ingest([new File([decode('" + payload + "')],'Test.gba')])");
+                await WaitFor("!busy && library.length === 1 && selected().system === 'gba'");
+                File.WriteAllText(log, "Empty library and GBA import OK\n");
+            }
+            else
+            {
+                await WaitFor("document.querySelector('#receiver') && selected().slots[0] && selected().slots[1]");
+                File.AppendAllText(log, "Profile persistence and auto-save OK\n");
+            }
+            await view.CoreWebView2.ExecuteScriptAsync("launch(selected())");
+            await WaitFor("playing && current.core && current.frame > 4");
+            await view.CoreWebView2.ExecuteScriptAsync("checkpoint(1)");
+            await WaitFor("selected().slots[1]");
+            for (int i = 0; i < 40 && Directory.GetFiles(Path.Combine(root,"Saves"),"*-1.ses").Length == 0; ++i)
+                await Task.Delay(100);
+            if (Directory.GetFiles(Path.Combine(root,"Saves"),"*-1.ses").Length == 0) throw new Exception("No slot on disk");
+            File.AppendAllText(log, "Emulation and save to disk OK\n");
+            Close();
+        }
+        catch (Exception e) { Launcher.Fail(e); FinishClose(); }
+    }
+}

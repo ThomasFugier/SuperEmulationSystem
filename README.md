@@ -1,0 +1,43 @@
+# Super Emulation System
+
+A Windows x64 emulator for Game Boy, Game Boy Color, Game Boy Advance and Nintendo 64. Use a keyboard or an Xbox controller. The interface supports English, French, Japanese, German, Italian and Spanish.
+
+[Download the Windows ZIP](https://github.com/ThomasFugier/SuperEmulationSystem/archive/refs/heads/Product.zip)
+
+## Play
+
+1. Extract the entire ZIP into a writable folder on Windows 10 or 11. Keep the System folder beside the executable.
+2. Run **Super Emulation System.exe**. The app needs the Microsoft Edge WebView2 Runtime and .NET Framework 4.8.
+3. Select **Add games**, choose your own files or drop them into the window. Supported extensions are .gb, .gbc, .gba, .z64, .v64 and .n64. The library starts empty.
+
+Press **Esc** or **Y** to pause and go home. **V** or **X** switches between the game and the 3D view. Open **Settings → Controls** for the selected console. On N64, LT is Z and the right stick controls the C buttons. Hold View while moving the right stick to zoom. Rewind is available on the handheld systems.
+
+**Data** stores your private library, preferences and active saves. **Saves** holds .sav and .ses backups. Keep both directories when updating. To transfer an old save from the browser version, export it there and import it under **Saves** for the same game. Earlier .pico files are supported.
+
+Cover lookup is optional. Only recognized public game titles are used to request images. Disable online covers in Settings for offline use.
+
+## Build and test
+
+The main branch contains the application, Windows host, tests, notices and pinned engine binaries. The Product branch has a separate history and contains just the Windows package. Never run the package inside a release staging directory.
+
+From PowerShell on Windows x64 with Node 22 and .NET Framework 4.8 installed, run the following in a fresh checkout.
+
+```powershell
+./tools/build.ps1
+node tools/check-product.cjs .build/Product
+```
+
+The build verifies the pinned Microsoft WebView2 SDK package and uses the .NET Framework C# compiler. No ROM argument or game folder is accepted by the bundler. Use a new output directory for each build. The HTML-only build is also available with `node pico/build.cjs SES.html`.
+
+For the browser smoke test, pass a directory containing an installed playwright-core package to `node tests/browser.cjs`. For the native smoke test, use a separate empty directory.
+
+```powershell
+./tools/build.ps1 -TestBuild -Output .build/DesktopTest
+./tools/test-desktop.ps1 -Folder .build/DesktopTest
+```
+
+## Publish
+
+Run **Actions → Windows product → Run workflow** on main. The job builds the app from a clean checkout, checks the package contents and tests persistence in a separate directory before pushing Product. The download link always points to the latest successful package. There is no need to merge the two branches.
+
+See [third-party notices and source links](THIRD-PARTY.md). No games, BIOS images, personal configuration or save files are distributed.
