@@ -10,7 +10,11 @@ for(const [code,dict] of Object.entries(translations)){
  }
 }
 const version=str("../windows/app.manifest").match(/<assemblyIdentity [^>]*version="(\d+\.\d+\.\d+)\.0"/)[1]
+const consoleImages=Object.fromEntries(["gb","gbc","gba","n64"].map(system=>[
+ system,"data:image/webp;base64,"+b64("assets/consoles/"+system+".webp")
+]))
 const parts=[
+"const consoleImages="+JSON.stringify(consoleImages),
 "const appVersion="+JSON.stringify(version),
 "const translations="+JSON.stringify(translations),
 "/* Three.js r180 https://github.com/mrdoob/three.js\n"+str("../lib/THREE-LICENSE.txt")+"*/",str("../lib/pico-three.js"),

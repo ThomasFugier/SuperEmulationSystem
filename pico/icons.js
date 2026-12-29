@@ -28,9 +28,8 @@ const paths={
  audio:"M3 9h4l6-5v16l-6-5H3zM17 8q4 4 0 8m3-11q6 7 0 14"
 }
 const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[n]+'"/></svg>'
-function machine(s){
- const gb=(color,move)=>'<g transform="'+move+'"><path fill="'+color+'" d="M56 19h88q8 0 8 8v116q0 37-34 37H56q-8 0-8-8V27q0-8 8-8"/><rect x="57" y="34" width="86" height="72" rx="8" fill="#263346"/><rect x="70" y="43" width="60" height="52" rx="2" fill="'+(s==="gb"?"#a8b86c":"#87c6c1")+'"/><path fill="#fff3" d="M70 43h38L70 78Z"/><path fill="#1e2939" d="M69 119h10v11h10v9H79v11H69v-11H59v-9h10Z"/><g fill="'+(s==="gb"?"#a4255b":"#293043")+'"><circle cx="116" cy="139" r="8"/><circle cx="135" cy="128" r="8"/></g><path stroke="#45435988" stroke-width="4" d="m83 163 9-4m6 4 9-4m13-1 5 10m1-14 5 10m1-14 5 10"/></g>'
- const n64='<g transform="rotate(-8,100,100)"><path fill="#383949" d="M12 125V98l25-46q4-7 12-7h102q8 0 12 7l25 46v27l-12 17H24Z"/><path fill="#595b6b" d="m12 98 25-46q4-7 12-7h102q8 0 12 7l25 46-33 10H45Z"/><rect x="49" y="61" width="102" height="9" rx="4" fill="#171a27"/><path fill="#20222e" d="M12 113h176v18q0 17-17 17H29q-17 0-17-17Z"/>'+[30,60,140,170].map(x=>'<circle cx="'+x+'" cy="127" r="11" fill="#babac2"/><circle cx="'+x+'" cy="127" r="7" fill="#343446"/>').join("")+'<path fill="#0c101b" d="M75 100h50v51H75Z"/><path fill="#73cf61" d="M89 133v-22h7l8 11v-11h7v22h-7l-8-12v12Z"/><path fill="#f3cf36" d="m89 111 5-4h7l-5 4zm15 0 5-4h7l-5 4Z"/><path fill="#4874e3" d="m111 111 5-4v22l-5 4Z"/><circle cx="100" cy="142" r="2.6" fill="#fa6654"/></g>'
- const gba='<g transform="rotate(-8,100,100)"><rect x="5" y="46" width="190" height="108" rx="40" fill="#7064d1"/><rect x="43" y="52" width="115" height="96" rx="14" fill="#242944"/><path fill="#85c8cd" d="M51 64h99v67H51z"/><path fill="#fff3" d="M51 64h63l-63 56Z"/><g fill="#e1dfec"><path d="M20 78h8v10h10v8H28v10h-8V96H10v-8h10Z"/><circle cx="168" cy="100" r="7"/><circle cx="182" cy="89" r="7"/></g></g>'
- return '<svg class="machine" viewBox="0 0 200 200">'+(s==="all"?gb("#9dd2cb","translate(-28 8) rotate(-17 100 100)")+gb("#ffcf3d","translate(27 4) rotate(15 100 100)"):s==="n64"?n64:s==="gba"?gba:gb(s==="gbc"?"#2bb89c":"#cccad0","rotate(-9 100 100)"))+'</svg>'
+function machine(system){
+ const render=(name,className)=>'<img class="'+className+'" alt="" draggable="false" src="'+consoleImages[name]+'">'
+ if(system!=="all")return render(system,"machine")
+ return '<span class="machine machineFamily" aria-hidden="true">'+render("gb","original")+render("gbc","color")+'</span>'
 }
