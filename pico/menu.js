@@ -37,6 +37,7 @@ function hints(){
  if(modal)modalHints()
 }
 function show(next="home"){
+ settleFlight()
  closeDialog(false);focusOn(null)
  page=next;focusIndex=0
  const active=page==="list"?"home":page
@@ -45,6 +46,7 @@ function show(next="home"){
  $("tabs").innerHTML=tabs.map(([id,n,t])=>'<button class="'+(id===active?"on":"")+'" data-act="tab:'+id+'">'+icon(n)+msg(t)+'</button>').join("")
  const pages={home:scene,list:browse,systems:consoles,saves:saves,settings:settings}
  $("stage").innerHTML=pages[page]()
+ drawDock();drawProjection()
  if(page==="home"){dragCart();focusAt(0)}
  else{
   if(page==="systems")focusIndex=Math.max(0,systemFilters.indexOf(prefs.filter))
@@ -64,9 +66,10 @@ function scene(){
  $("shell").style.setProperty("--glow",g.system==="n64"?"#88aef7":g.system==="gba"?"#bbaaff":g.system==="gbc"?"#60e3c2":"#bccedf")
  const side=(dir,side)=>{
   const game=games[(index+dir+games.length)%games.length]
-  return '<button aria-label="'+esc(game.title)+'" class="step '+side+'" data-act="go:'+dir+'">'+icon(dir<0?"back":"next")+'</button>'+(games.length>2||dir>0?'<button class="neighbor '+side+'" data-act="go:'+dir+'">'+cart(game)+'</button>':"")
+  return '<button aria-label="'+esc(game.title)+'" class="step '+side+'" data-act="go:'+dir+'">'+icon(dir<0?"back":"next")+'</button>'+(game!==current?.g&&(games.length>2||dir>0)?'<button class="neighbor '+side+'" data-act="go:'+dir+'">'+cart(game)+'</button>':"")
  }
- return '<div id="scene"><div id="title"><h1>'+esc(g.title)+'</h1><div class="line">'+(g.star?icon("heart"):"")+systems[g.system]+(duration(g)?'<i></i>'+duration(g):"")+(paused?'<span class="badge">'+msg("En pause")+'</span>':"")+'</div></div><div id="rack">'+(games.length>1?side(-1,"left")+side(1,"right"):"")+'<button id="heroCart" aria-label="'+msg("Insérer la cartouche")+'">'+cart(g)+'</button></div><button id="receiver" data-act="launch"><span class="center">'+(paused||g.slots[0]?msg("Reprendre"):msg("Jouer"))+'</span></button></div>'
+ const center=paused?projection():'<button id="heroCart" aria-label="'+msg("Insérer la cartouche")+'">'+cart(g)+'</button>'
+ return '<div id="scene" class="'+(paused?"projecting":"")+'"><div id="title"><h1>'+esc(g.title)+'</h1><div class="line">'+(g.star?icon("heart"):"")+systems[g.system]+(duration(g)?'<i></i>'+duration(g):"")+(paused?'<span class="badge">'+msg("En pause")+'</span>':"")+'</div></div><div id="rack">'+(games.length>1?side(-1,"left")+side(1,"right"):"")+center+'</div><button id="receiver" data-act="launch"><span class="center">'+(current?icon("play"):"")+(paused||g.slots[0]?msg("Reprendre"):msg("Jouer"))+'</span></button></div>'
 }
 // The rack ends inside the slot. Leave just the cartridge's top grip visible.
 function seatDistance(b){
@@ -75,7 +78,7 @@ function seatDistance(b){
 }
 function dragCart(){
  const b=$("heroCart")
- if(!b){focusAt(0);return}
+ if(!b)return
  let origin=null,seat=0
  b.onpointerdown=e=>{
   if(busy||e.button!==0)return

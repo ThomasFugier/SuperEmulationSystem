@@ -21,10 +21,10 @@ str("../lib/binjgb.js"),str("../lib/mgba/mgba.js"),
 "const classic64='"+b64("../lib/binjgb.wasm")+"',advance64='"+b64("../lib/mgba/mgba.wasm")+"',catalog="+str("../lib/boxarts.json"),
 "/* N64Wasm https://github.com/nbarkhina/N64Wasm/tree/bfac222f8a27287022844b47000328531834e9c1 (dist JS/WASM, assets without fonts)\n"+str("../lib/n64/LICENSE.txt")+"\nParaLLEl N64 / Mupen64Plus · source in the same repository under code/\n"+str("../lib/n64/COPYING")+"\n"+str("../lib/n64/OFL.txt")+"*/",
 "const n64Loader="+JSON.stringify(str("../lib/n64/n64wasm.js"))+",n64Binary='"+b64("../lib/n64/n64wasm.wasm")+"',n64Font='"+b64("../lib/n64/PressStart2P.ttf")+"',n64Assets='"+b64("../lib/n64/shaders.zip")+"'",
-...["../web/engine","gba","n64","icons","storage","desktop","locale","handheld","view","play","menu","app"].map(n=>str(n+".js"))]
+...["../web/engine","gba","n64","icons","storage","desktop","locale","handheld","view","play","projection","menu","app"].map(n=>str(n+".js"))]
 const mark=str("ses.svg").trim()
 const icon='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128"><rect width="128" height="128" rx="31" fill="#ec3843"/><g color="white">'+mark.replace('viewBox=', 'x="8" y="41" width="112" height="46" viewBox=')+'</g></svg>'
 const favicon="data:image/svg+xml;base64,"+Buffer.from(icon).toString("base64")
-const html=str("index.html").replace("<!--MARK-->",()=>mark).replace("/*ICON*/",()=>favicon).replace("/*CSS*/",()=>str("style.css")).replace("/*JS*/",()=>parts.join("\n;\n").replace(/<\/script/gi,"<\\/script"))
+const html=str("index.html").replace("<!--MARK-->",()=>mark).replace("/*ICON*/",()=>favicon).replace("/*CSS*/",()=>str("style.css")+"\n"+str("projection.css")).replace("/*JS*/",()=>parts.join("\n;\n").replace(/<\/script/gi,"<\\/script"))
 fs.writeFileSync(dest,html)
 if(tools)require("./icon.cjs")(tools,favicon,path.resolve(__dirname,"../SES.ico")).catch(e=>{console.error(e);process.exitCode=1})

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/product.yml']
+    paths: ['.github/workflows/product.yml', 'pico/**', 'web/**', 'lib/**', 'windows/**', 'tools/**', 'SES.ico']
 permissions:
   contents: write
 concurrency: ses-windows-product

@@ -57,7 +57,7 @@ async function launch(g,n=0){
  busy=true
  const same=current?.g===g&&n===0
  const art=$("heroCart")
- const insert=page==="home"&&prefs.animation&&art&&g===selected()&&(!same||art.classList.contains("released"))
+ const insert=!same&&page==="home"&&canAnimate()&&art&&g===selected()
  if(insert){
   art.style.setProperty("--seat",seatDistance(art)+"px")
   $("scene").classList.add("insert")
@@ -80,11 +80,13 @@ async function launch(g,n=0){
   core.audio=context;core.audioUnlocked=true;core.volume=prefs.volume/100
   playing=true
   $("wash").hidden=!prefs.sides
-  $("shell").hidden=true;$("game").hidden=false
+  $("game").hidden=false
   $("dialog").hidden=true;modal=null
   $("notice").textContent=""
   view3D.select()
   drawGame()
+  await flyToGame(true,same)
+  if(!playing)return
   lastFrame=performance.now();clock=0;pendingKeys=0;saveAt=lastFrame+12000;block=input()
   if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
   if(!same)toast(padActive?msg("Y  ·  Accueil       X  ·  Vue"):msg("Échap  ·  Accueil       V  ·  Vue"))
@@ -101,12 +103,15 @@ function home(saves=false){
  if(!playing)return
  playing=false;current.core.mute()
  checkpoint().catch(storageError)
- $("game").hidden=true;$("shell").hidden=false;$("speed").textContent=""
+ settleFlight()
+ $("shell").hidden=false;$("speed").textContent=""
  $("notice").textContent=""
  prefs.selected=current.g.id
  if(!visibleGames().includes(current.g))prefs.filter="all"
  block=input()
  show(saves?"saves":"home")
+ if(saves)$("game").hidden=true
+ else flyToGame(false)
 }
 function run(now,keys,edge){
  if(edge&(1024|262144)){home();return}
@@ -239,6 +244,7 @@ function loop(now){
   prev=keys
   if(!playing&&(oldPad!==padActive||lastPad!==padActive))hints()
   if(edge&65536)fullscreen()
+  if(playing&&busy&&flight&&(edge&1024))home()
   if(!busy){
    if(playing)run(now,keys,edge)
    else if(edge)navigate(edge)
