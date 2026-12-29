@@ -1,7 +1,7 @@
 let focusNode=null
 function candidates(){
  const parent=modal?$("sheet"):$("stage")
- if(modal?.studio)return [...parent.querySelectorAll("#workshop button:enabled")]
+ if(modal?.studio)return [...parent.querySelectorAll("#workshop .kit button:enabled")]
  if(modal?.editor&&!padActive)return [...parent.querySelectorAll(".row")]
  if(!modal&&$("stage").querySelector(".welcome"))return [...$("stage").querySelectorAll(".welcome button")]
  if(!modal&&parent.querySelector(".emptyShelf"))return [...parent.querySelectorAll(".emptyShelf button")]
@@ -98,6 +98,28 @@ function navigate(e){
  if(page==="home"&&$("receiver"))return homeKeys(e)
  if(e&9){act(focusNode?.dataset.act);return}
  if(e&240)moveSelection(e)
+}
+// Dispatch on the original click so Windows file pickers retain user activation.
+function clickCommand(command){
+ if(busy)return
+ if(playing){
+  if(command==="home")home()
+  if(command==="view")view3D.toggle()
+  return
+ }
+ switch(command){
+ case "previous":return navigate(256)
+ case "next":return navigate(512)
+ case "resume":return act("resume")
+ case "back":return navigate(2)
+ case "confirm":
+  if(modal?.editor&&!padActive)return act("textOK")
+  return navigate(1)
+ case "save":return act("custom:save")
+ case "cover":case "move":case "less":case "more":return act("custom:"+command)
+ case "left":case "right":case "up":case "down":
+  if(modal?.studio?.moving)workshopKeys(modal.studio,{left:64,right:128,up:16,down:32}[command])
+ }
 }
 function act(s,dir=1){
  if(!s||busy||playing)return
@@ -296,8 +318,10 @@ async function boot(){
  })
  $("dialog").onclick=e=>{if(e.target===$("dialog"))act("close")}
  document.addEventListener("click",ev=>{
-  const button=ev.target.closest("button[data-act]")
-  if(button)act(button.dataset.act)
+  const button=ev.target.closest("button")
+  if(!button||button.disabled)return
+  if(button.dataset.command)return clickCommand(button.dataset.command)
+  if(button.dataset.act)act(button.dataset.act,ev.target.closest("[data-dir]")?.dataset.dir==="-1"?-1:1)
  })
  for(const id of ["folder","files","art","save"])$(id).onchange=async e=>{
   const files=Array.from(e.target.files);e.target.value=""

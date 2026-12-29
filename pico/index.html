@@ -16,8 +16,12 @@
 <div id="depth" hidden aria-hidden="true"><canvas id="projection"></canvas><span class="afterglow"></span></div>
 <header>
  <button id="logo" aria-label="Home"><!--MARK--><span>Super<br>Emulation<br>System</span></button>
- <nav id="tabs"></nav>
- <div id="system"><button id="expand" title="Full screen (F)"></button><span id="device"></span><time id="time"></time></div>
+ <div id="tabStrip">
+  <button id="prevTab" class="tabKey" data-command="previous"></button>
+  <nav id="tabs"></nav>
+  <button id="nextTab" class="tabKey" data-command="next"></button>
+ </div>
+ <div id="system"><button id="expand" title="Full screen (F)"></button><button id="device" data-act="controls"></button><time id="time"></time></div>
 </header>
 <main id="stage"></main>
 <footer><div id="actions"></div><div id="hints"></div></footer>

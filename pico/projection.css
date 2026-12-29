@@ -40,4 +40,3 @@
 #game.flying{z-index:8;pointer-events:none}
 #game.flying #return,#game.flying #optics{display:none}
 @media(prefers-reduced-motion:reduce){#dock,#heroCart{animation:none!important;transition:none!important}}
-@media(max-aspect-ratio:5/4){#shell:has(#dock:not([hidden])) #hints .hint:last-child:not(:nth-child(2)){display:none}}

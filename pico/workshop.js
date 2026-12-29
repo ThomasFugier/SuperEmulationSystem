@@ -50,7 +50,7 @@ function workshop(d,initial="name"){
  $("sheet").setAttribute("aria-label",msg("Modifier le jeu"))
  $("artZoom").oninput=e=>zoomArt(d,Number(e.target.value)/100)
  $("artZoom").onchange=e=>e.target.blur()
- $("workshop").addEventListener("pointerdown",e=>{
+ $("workshop").querySelector(".kit").addEventListener("pointerdown",e=>{
   const button=e.target.closest("button")
   if(button&&!button.disabled)focusOn(button)
  })
@@ -75,9 +75,13 @@ function workshop(d,initial="name"){
  focusOn($("workshop").querySelector('[data-act="custom:'+initial+'"]'))
 }
 function studioHints(d){
- const key=(a,b)=>'<kbd>'+esc(padActive?a:b)+'</kbd>'
- $("dragHint").innerHTML=!d.art?msg("Choisir une jaquette"):d.moving?key("✛","↑ ↓ ← →")+" "+msg("Déplacer"):padActive?key("LT / RT","")+" Zoom　"+key(msg("Stick droit"),"")+" "+msg("Déplacer"):msg("Glisse l’image · Molette pour zoomer")
- $("modalHints").innerHTML=key("B",msg("Échap"))+" "+msg("Retour")+"　  "+key("A",msg("Entrée"))+" "+msg("Valider")+(d.moving?"":"　  "+key("Y","Ctrl + S")+" "+msg("Enregistrer"))
+ const nudge=(cmd,arrow)=>'<button data-command="'+cmd+'">'+arrow+'</button>'
+ const drag=!d.art?'<button data-command="cover">'+msg("Choisir une jaquette")+'</button>':
+  d.moving?nudge("left","←")+nudge("up","↑")+nudge("down","↓")+nudge("right","→"):
+  padActive?hint("less","LT","","−")+hint("more","RT","","+")+hint("move",msg("Stick droit"),"",msg("Déplacer")):
+  msg("Glisse l’image · Molette pour zoomer")
+ $("dragHint").innerHTML=drag
+ $("modalHints").innerHTML=confirmationHints()+(d.moving?"":hint("save","Y","Ctrl + S",msg("Enregistrer")))
 }
 function refreshWorkshop(d){
  const sample=$("sample"),img=sample.querySelector("img")

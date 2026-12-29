@@ -70,7 +70,7 @@ async function startIntro(){
 function revealMenu(){
  if(!canAnimate())return
  const appear={duration:365,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}
- for(const id of ["tabs","system","stage","actions","hints"]){
+ for(const id of ["tabStrip","system","stage","actions","hints"]){
   const lift=id==="stage"?"1.1rem":".4rem"
   $(id).animate({translate:["0 "+lift,"0 0"],opacity:[0,1]},appear)
  }

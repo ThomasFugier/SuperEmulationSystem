@@ -97,7 +97,12 @@ async function launch(g,n=0){
   if(!playing)return
   lastFrame=performance.now();clock=0;pendingKeys=0;saveAt=lastFrame+12000;block=input()
   if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
-  if(!same)toast(padActive?msg("Y  ·  Accueil       X  ·  Vue"):msg("Échap  ·  Accueil       V  ·  Vue"))
+  if(!same){
+   const shortcuts=document.createElement("span")
+   shortcuts.className="playHints"
+   shortcuts.innerHTML=hint("home","Y",msg("Échap"),msg("Accueil"))+hint("view","X","V",msg("Changer de vue"))
+   toast(shortcuts)
+  }
  }catch(err){
   console.warn(err)
   warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
@@ -247,7 +252,10 @@ window.addEventListener("keydown",ev=>{
 })
 window.addEventListener("keyup",e=>held.delete(e.code))
 window.addEventListener("pointerdown",unlock)
-window.addEventListener("click",event=>{if(event.isTrusted)device(false)})
+window.addEventListener("click",event=>{
+ // Keep the displayed controller layout when its icon opens the controls guide.
+ if(event.isTrusted&&!event.target.closest("#device"))device(false)
+})
 window.addEventListener("blur",()=>{held.clear();tapped=0;if(playing)home()})
 window.addEventListener("pagehide",()=>{if(playing)home()})
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)home()})

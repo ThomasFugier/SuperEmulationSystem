@@ -8,7 +8,7 @@ const row=(action,symbol,title,value=arrow,cls="")=>'<button class="row '+cls+'"
 const pill=(action,symbol,title,cls="")=>'<button class="pill '+cls+'" data-act="'+action+'">'+icon(symbol)+title+'</button>'
 function warnUser(s){uiSound("error");toast(s)}
 function toast(s){
- $("notice").textContent=s;clearTimeout(toastTimer)
+ $("notice").replaceChildren(s);clearTimeout(toastTimer)
  menuMotion.pop($("notice"),.87,310)
  toastTimer=setTimeout(()=>$("notice").textContent="",2600)
 }
@@ -22,22 +22,36 @@ function cart(g){
  const stamp={gb:"GAME BOY",gbc:"GAME BOY COLOR",gba:"GAME BOY ADVANCE",n64:"NINTENDO 64"}[g.system]
  return '<span class="cart '+g.system+(g.paint?" painted":"")+'" style="--base:'+tone+'"><span class="stamp"><b>'+stamp+'</b></span><i class="groove"></i><span class="label">'+(g.art?'<img '+frameStyle(g.frame)+' alt="" src="'+g.art+'">':'<strong>'+esc(g.title)+'</strong>')+'</span><i class="arrow"></i></span>'
 }
+// Mouse shortcuts mirror the active selection without entering its focus loop.
+function hint(command,pad,key,label){
+ return '<button type="button" class="hint" data-command="'+command+'"><kbd>'+esc(padActive?pad:key)+'</kbd>'+esc(label)+'</button>'
+}
+function confirmationHints(){
+ return hint("back","B",msg("Échap"),msg("Retour"))+hint("confirm","A",msg("Entrée"),msg("Valider"))
+}
+function cycleValue(value){
+ return '<span class="adjust"><span data-dir="-1">‹</span>'+value+'<span data-dir="1">›</span></span>'
+}
 function hints(){
  lastPad=padActive
  const footerChoice=$("actions").contains(focusNode)?focusNode.dataset.act:null
  $("shell").classList.toggle("using-pad",padActive)
- $("tabs").dataset.prev=padActive?"LB":"Q"
- $("tabs").dataset.next=padActive?"RB":"E"
- const key=(a,b,c)=>'<span class="hint"><kbd>'+(padActive?a:b)+'</kbd>'+c+'</span>'
+ const index=tabs.findIndex(t=>t[0]===(page==="list"?"home":page))
+ $("prevTab").textContent=padActive?"LB":"Q"
+ $("nextTab").textContent=padActive?"RB":"E"
+ $("prevTab").title=msg(tabs[(index+tabs.length-1)%tabs.length][2])
+ $("nextTab").title=msg(tabs[(index+1)%tabs.length][2])
  $("device").innerHTML=icon(padActive?"pad":"keys")
+ $("device").title=msg("Commandes")
+ $("device").setAttribute("aria-label",msg("Commandes"))
  $("hints").className=padActive?"pad":""
  const browsing=inLibrary()&&library.length
  const main=browsing&&(sessionHome()||visibleGames().length)
  const shortcut=$("shelfBar")?.querySelector(".swap kbd")
  if(shortcut)shortcut.textContent=padActive?"X":"L"
- const back=page==="home"||browsing&&!backPage?"":key("B",msg("Échap"),msg("Retour"))
- const resume=current&&!$("hologram")?key("Y","P",msg("Reprendre")):""
- $("hints").innerHTML=resume+back+key("A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
+ const back=page==="home"||browsing&&!backPage?"":hint("back","B",msg("Échap"),msg("Retour"))
+ const resume=current&&!$("hologram")?hint("resume","Y","P",msg("Reprendre")):""
+ $("hints").innerHTML=resume+back+hint("confirm","A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
  let actions=""
  if(browsing){
   if(!current)actions='<button data-act="add">'+icon("plus")+msg("Ajouter")+'</button>'
@@ -164,10 +178,10 @@ function saves(){
 }
 function settings(){
  return '<section class="panel settings"><div class="bar"><h1>'+msg("Réglages")+'</h1>'+pill("full","full",msg("Plein écran"))+'</div><div class="stack">'+
- row("opt:consoleMode","pad",msg("Vue de jeu"),prefs.consoleMode?"‹　"+msg("Console 3D")+"　›":"‹　"+msg("Jeu seul")+"　›")+
- (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom sur l’écran"),"‹　"+(prefs.cameraZoom?Math.round(prefs.cameraZoom*100)+" %":msg("Console entière"))+"　›"):row("opt:sides","full",msg("Bords de l’écran"),prefs.sides?msg("Floutés"):msg("Noirs")))+
- row("opt:volume","audio",msg("Volume"),"‹　"+prefs.volume+" %　›")+row("opt:speed","play",msg("Avance rapide"),"‹　×"+prefs.speed+"　›")+row("opt:animation","games",msg("Animations du menu"),prefs.animation?msg("Oui"):msg("Non"))+row("opt:online","photo",msg("Jaquettes en ligne"),prefs.online?msg("Auto"):msg("Non"))+row("controls","pad",msg("Commandes"))+
- row("opt:uiVolume","audio",msg("Sons de l’interface"),"‹　"+msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])+"　›")+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(current?row("eject","eject",msg("Éjecter")):"")+row("exit","close",msg("Quitter SES"))+'</div></section>'
+ row("opt:consoleMode","pad",msg("Vue de jeu"),cycleValue(msg(prefs.consoleMode?"Console 3D":"Jeu seul")))+
+ (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom sur l’écran"),cycleValue(prefs.cameraZoom?Math.round(prefs.cameraZoom*100)+" %":msg("Console entière"))):row("opt:sides","full",msg("Bords de l’écran"),prefs.sides?msg("Floutés"):msg("Noirs")))+
+ row("opt:volume","audio",msg("Volume"),cycleValue(prefs.volume+" %"))+row("opt:speed","play",msg("Avance rapide"),cycleValue("×"+prefs.speed))+row("opt:animation","games",msg("Animations du menu"),prefs.animation?msg("Oui"):msg("Non"))+row("opt:online","photo",msg("Jaquettes en ligne"),prefs.online?msg("Auto"):msg("Non"))+row("controls","pad",msg("Commandes"))+
+ row("opt:uiVolume","audio",msg("Sons de l’interface"),cycleValue(msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])))+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(current?row("eject","eject",msg("Éjecter")):"")+row("exit","close",msg("Quitter SES"))+'</div></section>'
 }
 function dialog(title,detail,html,callback){
  if(!modal?.guide)uiSound("confirm")
@@ -180,7 +194,7 @@ function dialog(title,detail,html,callback){
 }
 function modalHints(){
  if(modal?.studio)return studioHints(modal.studio)
- $("modalHints").innerHTML='<kbd>'+(padActive?"B":msg("Échap"))+'</kbd> '+msg("Retour")+' <kbd>'+(padActive?"A":msg("Entrée"))+'</kbd> '+msg("Valider")
+ $("modalHints").innerHTML=confirmationHints()
 }
 function closeDialog(restore=true,audible=restore,force=false){
  if(restore&&!force&&modal?.sorting){
