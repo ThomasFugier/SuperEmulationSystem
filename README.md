@@ -6,6 +6,10 @@ A Windows x64 emulator for Game Boy, Game Boy Color, Game Boy Advance and Ninten
 
 ## Play
 
+On `main`, run **Super Emulation System.exe** directly from the repository root. No build or branch switch is needed. Close the app before pulling updates. Both branches use the same local `Data` and `Saves` folders in a shared checkout.
+
+For a standalone installation, follow these steps.
+
 1. Extract the entire ZIP into a writable folder on Windows 10 or 11. Keep the System folder beside the executable.
 2. Run **Super Emulation System.exe**. The app needs the Microsoft Edge WebView2 Runtime and .NET Framework 4.8.
 3. Select **Add games**, choose your own files or drop them into the window. Supported extensions are .gb, .gbc, .gba, .z64, .v64 and .n64. The library starts empty.
@@ -38,6 +42,6 @@ For the browser smoke test, pass a directory containing an installed playwright-
 
 ## Publish
 
-Run **Actions → Windows product → Run workflow** on main. The job builds the app from a clean checkout, checks the package contents and tests persistence in a separate directory before pushing Product. The download link always points to the latest successful package. There is no need to merge the two branches.
+Run **Actions → Windows product → Run workflow** on main. The job builds the app from a clean checkout, checks the package contents and tests persistence in a separate directory before updating both branches together. The same validated package is committed to the root of main and to Product. Local source edits only appear in the executable after a new build. The download link always points to the latest successful package.
 
 See [third-party notices and source links](THIRD-PARTY.md). No games, BIOS images, personal configuration or save files are distributed.
