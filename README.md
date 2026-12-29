@@ -47,12 +47,15 @@ Open **Edit** to rename a game, change the shell color or choose a PNG, JPEG or 
 
 ## Update without losing progress
 
-**Close SES and back up both `Data` and `Saves` before updating.** Extract the new ZIP into a fresh folder, then copy both folders from your old installation into the new one before launching it. Keep the old copy until you’ve checked your library and resumed a game.
+The version number is in **Settings** and **About Super Emulation System**. Close SES before replacing the program or backing up its data.
 
-- `Data` contains imported games, personal settings and active saves. It appears on first launch.
-- `Saves` contains backup copies. A `.sav` file holds in-game memory. Files ending in `-0.ses` hold automatic resume points and `-1.ses` through `-3.ses` hold manual slots.
+- **Updating in the same folder** — Extract the new ZIP over the program. Keep the existing `Data` folder and any `.ses-location` file. Reopen SES.
+- **Using a fresh installation** — Choose **Settings → Data folder → Change folder** and select your existing data folder, the one containing `Profile`. Confirm **Use and restart**. Libraries stay separate.
+- **Moving your library** — Choose an empty folder instead and confirm **Copy and restart**. SES saves the current game and copies your library. Keep the original until you have checked your games and saves. Future changes only go to the active folder.
 
-To restore a backup, add the same game and choose **Saves → Import save**. Keep your library and save folders private.
+Choose **Open folder** to see where your data lives. By default this is `Data` beside the program. Back up this entire folder. It holds imported games, covers, settings, active saves, and `Saves` with extra copies. Original ROM files outside SES are left alone. To recover a single save, choose **Saves → Import save** for the same game.
+
+Coming from an older SES version? Keep the old `Data` and `Saves` side by side for the first launch or reconnect the original `Data` folder. SES copies missing backup files into `Data/Saves` and leaves the originals in place. Keep your data private.
 
 ---
 
