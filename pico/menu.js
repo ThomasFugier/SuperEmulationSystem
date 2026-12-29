@@ -196,7 +196,7 @@ function settings(){
   row("opt:online","photo",msg("Jaquettes en ligne"),toggle(prefs.online,"Auto"))+
   row("language","globe",msg("Langue"),'<span>'+languages[prefs.language]+arrow+'</span>')+
   row("about","heart",msg("À propos de Super Emulation System")))
- const actions=(current?pill("eject","eject",msg("Éjecter")):"")+pill("exit","power",msg("Quitter SES"))
+ const actions=pill("data","folder",msg("Dossier de données"))+'<small>v'+appVersion+'</small>'+(current?pill("eject","eject",msg("Éjecter")):"")+pill("exit","power",msg("Quitter SES"))
  return '<section class="panel settings"><div class="bar"><h1>'+msg("Réglages")+'</h1>'+pill("full","full",msg("Plein écran"))+'</div><div class="settingsGroups">'+game+system+'</div><div class="settingsActions">'+actions+'</div></section>'
 }
 function dialog(title,detail,html,callback){

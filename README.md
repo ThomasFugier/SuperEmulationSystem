@@ -20,6 +20,12 @@ SES opens in English and also supports French, German, Italian, Japanese and Spa
 
 Already on `main`? Run **Super Emulation System.exe** at the repository root. Close SES before pulling an update. Local source edits take effect after a rebuild.
 
+## Local data and upgrades
+
+**Settings → Data folder** shows the active path. The default is `Data/` beside the executable. It contains the WebView2 `Profile/` with the IndexedDB game library, settings, artwork and save states, plus `display.txt` and `Saves/` for backup copies. Older sibling saves are copied without replacing files. An optional private `.ses-location` beside the executable points to a different folder.
+
+Close SES before backing up the entire active folder. Choose an empty location to copy the library or an existing SES data folder to reconnect it after a clean install. The original stays in place. A failed transfer keeps the previous location active.
+
 ## Inside the app
 
 | Location | Responsibility |
@@ -46,7 +52,7 @@ Use a fresh output folder for every build. Keep the release folder pristine. Lau
 
 ### Run the tests
 
-The interface suite uses Chrome and Playwright Core. Pass the directory that contains `node_modules/playwright-core`. The two Windows launches check that a saved game survives closing and reopening SES.
+The interface suite uses Chrome and Playwright Core. Pass the directory that contains `node_modules/playwright-core`. The Windows tests save a game, copy the library while a game is loaded and reconnect it from a fresh installation.
 
 ```powershell
 npm install --prefix .build/browser --no-save playwright-core
@@ -56,6 +62,8 @@ node tests/browser.cjs .build/browser
 ```
 
 ## Publish a Windows build
+
+Before a release, update the assembly identity in [windows/app.manifest](windows/app.manifest) using `Major.Minor.Patch.0`. Use a patch for fixes, a minor version for compatible features and a major version for breaking changes. The build reads this value for the Windows file version, product version and in-app display. The WebView2 SDK has a separate version.
 
 Run [Windows product](https://github.com/ThomasFugier/SuperEmulationSystem/actions/workflows/product.yml) on `main`. The workflow builds from a clean checkout, validates the file list and tests saving and resuming in a separate folder. It publishes the same executable to `main` and `Product` together.
 

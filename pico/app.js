@@ -229,7 +229,10 @@ async function dispatch(s,dir){
  case "helpSaves":
   dialog(msg("Tes sauvegardes"),msg("La reprise automatique garde ta position toutes les 12 secondes et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur."),cancel());break
  case "controls":controls();break
- case "about":dialog("Super Emulation System",msg("Tes jeux et sauvegardes restent sur cet appareil. Exporte tes parties avant de supprimer le dossier Data. Les jaquettes automatiques utilisent uniquement les titres publics reconnus. Aucun fichier de jeu n’est envoyé."),'<small>Game Boy · binjgb (MIT) — Ben Smith<br>Game Boy Advance · mGBA + wasm-gaming (MPL 2.0)<br>Nintendo 64 · N64Wasm (Neil Barkhina)  + ParaLLEl N64<br>'+msg("Catalogue")+' · Libretro / No-Intro (CC BY-SA 4.0)<br>'+msg("Images")+' · Libretro Thumbnails</small>'+cancel());break
+ case "data":dataFolder();break
+ case "data-open":case "data-pick":if(modal?.folder)desktop.postMessage(op);break
+ case "data-confirm":await changeDataFolder();break
+ case "about":dialog("Super Emulation System · v"+appVersion,msg("Tes jeux et sauvegardes restent sur cet appareil. Exporte tes parties avant de supprimer le dossier Data. Les jaquettes automatiques utilisent uniquement les titres publics reconnus. Aucun fichier de jeu n’est envoyé."),'<small>Game Boy · binjgb (MIT) — Ben Smith<br>Game Boy Advance · mGBA + wasm-gaming (MPL 2.0)<br>Nintendo 64 · N64Wasm (Neil Barkhina)  + ParaLLEl N64<br>'+msg("Catalogue")+' · Libretro / No-Intro (CC BY-SA 4.0)<br>'+msg("Images")+' · Libretro Thumbnails</small>'+cancel());break
  case "language":
   dialog(msg("Langue"),"",Object.entries(languages).map(([code,name])=>row("lang:"+code,"globe",name,prefs.language===code?icon("check"):"")).join("")+cancel())
   focusAt(Object.keys(languages).indexOf(prefs.language));break

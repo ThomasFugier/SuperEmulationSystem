@@ -15,11 +15,14 @@ sealed partial class ConsoleWindow : Form
     bool ready, allowClose;
     Rectangle windowBounds;
     bool wasMaximized;
-    string DisplayPath { get { return Path.Combine(root, "Data", "display.txt"); } }
+    readonly string dataPath;
+    string DisplayPath { get { return Path.Combine(dataPath, "display.txt"); } }
+    string SavesPath { get { return Path.Combine(dataPath, "Saves"); } }
     FileStream profileLock;
 
-    public ConsoleWindow()
+    public ConsoleWindow(string path)
     {
+        dataPath = path;
         Text = "Super Emulation System";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         view.DefaultBackgroundColor = BackColor = Color.FromArgb(241, 247, 250);
@@ -42,10 +45,10 @@ sealed partial class ConsoleWindow : Form
 #if SES_TEST
             ShowInTaskbar = false;
 #endif
-            Directory.CreateDirectory(Path.Combine(root, "Data"));
-            Directory.CreateDirectory(Path.Combine(root, "Saves"));
-            profileLock = File.Open(Path.Combine(root, "Data", "session.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(root, "Data", "Profile"));
+            Directory.CreateDirectory(dataPath);
+            profileLock = DataFolder.Lock(dataPath);
+            DataFolder.Initialize(dataPath);
+            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(dataPath, "Profile"));
             await view.EnsureCoreWebView2Async(env);
             var core = view.CoreWebView2;
             core.Settings.AreDevToolsEnabled = false;
@@ -130,6 +133,25 @@ sealed partial class ConsoleWindow : Form
         try
         {
             string message = e.TryGetWebMessageAsString();
+            if (switching) return;
+            if (message == "data-info") { view.CoreWebView2.PostWebMessageAsString("data-path|" + dataPath); return; }
+            if (message == "data-pick" || message == "data-open")
+            {
+                BeginInvoke(new Action(delegate {
+                    try
+                    {
+                        if (message == "data-pick") SelectFolder(DataFolder.Pick(this));
+                        else System.Diagnostics.Process.Start("explorer.exe", "\"" + dataPath + "\"");
+                    }
+                    catch (Exception) { view.CoreWebView2.PostWebMessageAsString("data-error"); }
+                }));
+                return;
+            }
+            if (message.StartsWith("data-apply|", StringComparison.Ordinal) && choice != null && message.Length < 256)
+            {
+                BeginInvoke(new Action(delegate { ChangeFolder(message.Substring(11)); }));
+                return;
+            }
             if (message == "fullscreen") { ToggleFullscreen(); SaveDisplay(); return; }
             if (message == "closed" && !allowClose) { BeginInvoke(new Action(FinishClose)); return; }
             if (!message.StartsWith("save|", StringComparison.Ordinal) || message.Length > 26 * 1024 * 1024) return;
@@ -142,7 +164,7 @@ sealed partial class ConsoleWindow : Form
             request = message.Substring(separator + 1, payload - separator - 1);
             if (!Regex.IsMatch(request, @"\A[0-9]{1,15}\z")) return;
             byte[] data = Convert.FromBase64String(message.Substring(payload + 1));
-            string target = Path.Combine(root, "Saves", name);
+            string target = Path.Combine(SavesPath, name);
             string tmp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
@@ -162,6 +184,7 @@ sealed partial class ConsoleWindow : Form
         base.OnFormClosing(e);
         if (!ready || allowClose || e.CloseReason == CloseReason.WindowsShutDown) return;
         e.Cancel = true;
+        if (switching) return;
         // A user prompt or a slow save must never be treated as approval to exit.
         try { view.CoreWebView2.PostWebMessageAsString("closing"); }
         catch (InvalidOperationException) { e.Cancel = false; }

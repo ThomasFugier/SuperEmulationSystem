@@ -2,7 +2,7 @@
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict")
 const folder=path.resolve(process.argv[2])
 const expected=[
- "Super Emulation System.exe","Saves/README.txt","README.md",
+ "Super Emulation System.exe","README.md",
  ...["Microsoft.Web.WebView2.Core.dll","Microsoft.Web.WebView2.WinForms.dll","WebView2Loader.dll"].map(s=>"System/"+s),
  ...["WebView2-LICENSE","WebView2-NOTICE","binjgb","mGBA","N64Wasm","ParaLLEl-N64","PressStart2P","Three","Sources"].map(s=>"System/Licenses/"+s+".txt")
 ]

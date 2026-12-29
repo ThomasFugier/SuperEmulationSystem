@@ -2,6 +2,12 @@
 /Product/
 /dist/
 /Data/
+/.ses-location*
+**/Profile/EBWebView/
+**/session.lock
+**/display.txt
+**/.ses-copying
+**/.legacy-imported
 /Saves/
 /Games/
 /Roms/

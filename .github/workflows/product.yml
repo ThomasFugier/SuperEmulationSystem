@@ -33,7 +33,7 @@ jobs:
             if ($setup.ExitCode -ne 0) { throw 'WebView2 installation failed' }
           }
           ./tools/build.ps1 -Output "$env:RUNNER_TEMP\TestSES" -TestBuild
-      - name: Launch, save, close and resume
+      - name: Launch, save, copy and reconnect the library
         run: ./tools/test-desktop.ps1 -Folder "$env:RUNNER_TEMP\TestSES"
       - name: Publish only the validated package
         run: |
@@ -46,10 +46,10 @@ jobs:
           Set-Location -LiteralPath $env:GIT_WORK_TREE
           git read-tree --empty
           if ($LASTEXITCODE) { throw 'Failed to initialize the package index' }
-          git -c core.autocrlf=false add -- 'Super Emulation System.exe' System Saves/README.txt README.md
+          git -c core.autocrlf=false add -- 'Super Emulation System.exe' System README.md
           if ($LASTEXITCODE) { throw 'Failed to stage package' }
           $files = @(git ls-files)
-          if ($files.Count -ne 15) { throw 'Unexpected release file count' }
+          if ($files.Count -ne 14) { throw 'Unexpected release file count' }
           $tree = git write-tree
           if ($LASTEXITCODE) { throw 'Cannot write product tree' }
           $parent = @()

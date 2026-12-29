@@ -6,7 +6,6 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Super Emulation System")]
 [assembly: AssemblyProduct("Super Emulation System")]
-[assembly: AssemblyVersion("1.0.0.0")]
 
 static class Launcher
 {
@@ -38,7 +37,19 @@ static class Launcher
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    static void Run() { Application.Run(new ConsoleWindow()); }
+    static void Run()
+    {
+        while (true)
+        {
+            string path = DataFolder.Active();
+            if (path == null) return;
+            using (var window = new ConsoleWindow(path))
+            {
+                Application.Run(window);
+                if (!window.Reopen || Environment.ExitCode != 0) return;
+            }
+        }
+    }
 
     public static void Fail(Exception e)
     {

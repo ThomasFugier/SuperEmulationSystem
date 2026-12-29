@@ -9,7 +9,9 @@ for(const [code,dict] of Object.entries(translations)){
   if(!dict[key]||markers(dict[key])!==markers(key))throw Error(code+" · "+key)
  }
 }
+const version=str("../windows/app.manifest").match(/<assemblyIdentity [^>]*version="(\d+\.\d+\.\d+)\.0"/)[1]
 const parts=[
+"const appVersion="+JSON.stringify(version),
 "const translations="+JSON.stringify(translations),
 "/* Three.js r180 https://github.com/mrdoob/three.js\n"+str("../lib/THREE-LICENSE.txt")+"*/",str("../lib/pico-three.js"),
 "/* binjgb https://github.com/binji/binjgb\n"+str("../lib/LICENSE.txt")+

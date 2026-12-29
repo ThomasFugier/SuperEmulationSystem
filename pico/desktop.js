@@ -49,3 +49,45 @@ async function mirrorSaves(entries){
 desktop.addEventListener("message",event=>{
  if(event.data==="closing")requestExit()
 })
+
+// Paths are returned by the native picker. Only the host retains the target to use.
+function dataFolder(){
+ dialog(msg("Dossier de données"),msg("Tes jeux importés, jaquettes, réglages et sauvegardes sont réunis ici."),
+  '<div class="dataPath"></div><p>'+msg("Choisis un dossier vide pour copier tes données ou un dossier SES existant pour retrouver tes jeux.")+'</p>'+
+  row("data-pick","folder",msg("Changer de dossier"))+row("data-open","up",msg("Ouvrir le dossier"))+cancel())
+ modal.folder=true
+ desktop.postMessage("data-info")
+}
+desktop.addEventListener("message",({data})=>{
+ if(!modal?.folder||typeof data!=="string"||busy)return
+ const path=$("sheet").querySelector(".dataPath")
+ if(data.startsWith("data-path|"))path.textContent=data.slice(10)
+ if(data==="data-error")return dialog(msg("Dossier indisponible"),msg("Choisis un dossier vide pour copier tes données ou un dossier SES existant pour retrouver tes jeux."),cancel())
+ const copy=data.startsWith("data-copy|")
+ if(!copy&&!data.startsWith("data-link|"))return
+ const detail=msg(copy?"SES va copier tes données et redémarrer avec cette copie. L’original sera conservé.":"SES va redémarrer avec les jeux et réglages de ce dossier. Les deux bibliothèques resteront séparées.")
+ dialog(msg(copy?"Copier les données ici ?":"Utiliser cette bibliothèque ?"),detail+(current?" "+msg("La partie en cours sera sauvegardée et fermée."):""),
+  '<div class="dataPath">'+esc(data.slice(10))+'</div>'+row("close","back",msg("Annuler"))+
+  row("data-confirm","folder",msg(copy?"Copier et redémarrer":"Utiliser et redémarrer"),arrow,"primary"))
+ modal.folderChange={copy}
+})
+async function changeDataFolder(){
+ if(!modal?.folderChange||busy)return
+ busy=true
+ $("sheet").inert=true
+ $("modalHints").textContent=msg("Sauvegarde en cours…")
+ try{
+  if(current)await checkpoint()
+  // Serialize behind any pending preference, library or backup writes.
+  await batch([["prefs",prefs]])
+  await writes
+  const status=msg(modal.folderChange.copy?"Copie des données…":"Ouverture de la bibliothèque…")
+  $("modalHints").textContent=status
+  desktop.postMessage("data-apply|"+status)
+ }catch(error){
+  busy=false
+  $("sheet").inert=false
+  modalHints();focusAt(0)
+  storageError(error)
+ }
+}
