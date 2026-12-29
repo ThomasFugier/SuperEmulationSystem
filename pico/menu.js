@@ -9,6 +9,7 @@ const pill=(action,symbol,title,cls="")=>'<button class="pill '+cls+'" data-act=
 function warnUser(s){uiSound("error");toast(s)}
 function toast(s){
  $("notice").textContent=s;clearTimeout(toastTimer)
+ menuMotion.pop($("notice"),.87,310)
  toastTimer=setTimeout(()=>$("notice").textContent="",2600)
 }
 function visibleGames(){
@@ -53,9 +54,10 @@ function hints(){
  if(modal)modalHints()
 }
 let lastShelf
-function show(next=libraryPage()){
+function show(next=libraryPage(),dir=0){
  if(!library.length&&next==="list")next="home"
  if(next!=="list")backPage=""
+ const transition=menuMotion.capture(next,dir)
  settleFlight()
  closeDialog(false);focusOn(null)
  page=next;focusIndex=0
@@ -73,7 +75,7 @@ function show(next=libraryPage()){
   if(page==="list"&&$("grid"))focusIndex=Math.max(0,[...$("grid").children].findIndex(x=>x.dataset.act==="pick:"+prefs.selected))
   focusAt(focusIndex)
  }
- hints()
+ hints();menuMotion.reveal(transition)
 }
 function scene(){
  const games=visibleGames()
@@ -86,10 +88,10 @@ function scene(){
  const side=(dir,side)=>{
   const game=games[(index+dir+games.length)%games.length]
   const behind=games[(index+dir*2+games.length)%games.length]
-  const extra=behind!==current?.g&&(games.length>4||games.length===4&&dir>0)?'<button class="neighbor deep '+side+'" data-act="go:'+(dir*2)+'" aria-label="'+esc(behind.title)+'">'+cart(behind)+'</button>':""
-  return extra+'<button aria-label="'+esc(game.title)+'" class="step '+side+'" data-act="go:'+dir+'">'+icon(dir<0?"back":"next")+'</button>'+(game!==current?.g&&(games.length>2||dir>0)?'<button class="neighbor '+side+'" data-act="go:'+dir+'">'+cart(game)+'</button>':"")
+  const extra=behind!==current?.g&&(games.length>4||games.length===4&&dir>0)?'<button class="neighbor deep '+side+'" data-rack="'+behind.id+'" data-act="go:'+(dir*2)+'" aria-label="'+esc(behind.title)+'">'+cart(behind)+'</button>':""
+  return extra+'<button aria-label="'+esc(game.title)+'" class="step '+side+'" data-act="go:'+dir+'">'+icon(dir<0?"back":"next")+'</button>'+(game!==current?.g&&(games.length>2||dir>0)?'<button class="neighbor '+side+'" data-rack="'+game.id+'" data-act="go:'+dir+'">'+cart(game)+'</button>':"")
  }
- const center=paused?projection():'<button id="heroCart" aria-label="'+msg("Insérer la cartouche")+'">'+cart(g)+'</button>'
+ const center=paused?projection():'<button id="heroCart" data-rack="'+g.id+'" aria-label="'+msg("Insérer la cartouche")+'">'+cart(g)+'</button>'
  return '<div id="scene" class="'+(paused?"projecting":"")+'"><div id="title"><h1>'+esc(g.title)+'</h1><div class="line">'+(g.star?icon("heart"):"")+systems[g.system]+(duration(g)?'<i></i>'+duration(g):"")+(paused?'<span class="badge">'+msg("En pause")+'</span>':"")+'</div></div><div id="rack">'+(games.length>1?side(-1,"left")+side(1,"right"):"")+center+'</div><button id="receiver" data-act="launch"><span class="center">'+(current?icon("play"):"")+(paused||g.slots[0]?msg("Reprendre"):msg("Jouer"))+'</span></button></div>'
 }
 // The rack ends inside the slot. Leave just the cartridge's top grip visible.
@@ -103,6 +105,7 @@ function dragCart(){
  let origin=null,seat=0,grabbed=false
  b.onpointerdown=e=>{
   if(busy||e.button!==0)return
+  menuMotion.stop(b.firstElementChild)
   grabbed=false;seat=seatDistance(b)
   b.setPointerCapture(e.pointerId);origin=[e.clientX,e.clientY];b.classList.add("drag")
  }
@@ -134,7 +137,7 @@ function cycle(dir){
  if(gs.length<2)return
  uiSound("cycle",dir)
  const g=gs[(gs.indexOf(selected())+gs.length+dir)%gs.length]
- selectGame(g.id);show(page)
+ selectGame(g.id);show(page,dir)
 }
 function consoles(){
  return '<section class="panel"><div class="bar"><h1>'+msg("Consoles")+'</h1>'+pill("add","plus",msg("Ajouter des jeux"))+'</div><div class="consoles">'+systemFilters.map(s=>{
@@ -154,7 +157,7 @@ function settings(){
  return '<section class="panel settings"><div class="bar"><h1>'+msg("Réglages")+'</h1>'+pill("full","full",msg("Plein écran"))+'</div><div class="stack">'+
  row("opt:consoleMode","pad",msg("Vue de jeu"),prefs.consoleMode?"‹　"+msg("Console 3D")+"　›":"‹　"+msg("Jeu seul")+"　›")+
  (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom sur l’écran"),"‹　"+(prefs.cameraZoom?Math.round(prefs.cameraZoom*100)+" %":msg("Console entière"))+"　›"):row("opt:sides","full",msg("Bords de l’écran"),prefs.sides?msg("Floutés"):msg("Noirs")))+
- row("opt:volume","audio",msg("Volume"),"‹　"+prefs.volume+" %　›")+row("opt:speed","play",msg("Avance rapide"),"‹　×"+prefs.speed+"　›")+row("opt:animation","games",msg("Animation de la cartouche"),prefs.animation?msg("Oui"):msg("Non"))+row("opt:online","photo",msg("Jaquettes en ligne"),prefs.online?msg("Auto"):msg("Non"))+row("controls","pad",msg("Commandes"))+
+ row("opt:volume","audio",msg("Volume"),"‹　"+prefs.volume+" %　›")+row("opt:speed","play",msg("Avance rapide"),"‹　×"+prefs.speed+"　›")+row("opt:animation","games",msg("Animations du menu"),prefs.animation?msg("Oui"):msg("Non"))+row("opt:online","photo",msg("Jaquettes en ligne"),prefs.online?msg("Auto"):msg("Non"))+row("controls","pad",msg("Commandes"))+
  row("opt:uiVolume","audio",msg("Sons de l’interface"),"‹　"+msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])+"　›")+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(current?row("eject","eject",msg("Éjecter et quitter")):row("exit","close",msg("Quitter")))+'</div></section>'
 }
 function dialog(title,detail,html,callback){
@@ -164,7 +167,7 @@ function dialog(title,detail,html,callback){
  $("sheet").removeAttribute("aria-label")
  $("sheet").innerHTML="<h2>"+esc(title)+"</h2><p>"+esc(detail)+"</p>"+html+'<div id="modalHints"></div>'
  modalHints()
- $("dialog").hidden=false;focusAt(0)
+ $("dialog").hidden=false;menuMotion.openSheet();focusAt(0)
 }
 function modalHints(){
  if(modal?.studio)return studioHints(modal.studio)
@@ -177,10 +180,12 @@ function closeDialog(restore=true,audible=restore,force=false){
  if(audible&&modal)uiSound("back")
  const origin=modal?.origin
  if(modal)focusIndex=modal.cursor
- modal=null;$("dialog").hidden=true;$("sheet").innerHTML=""
+ const open=!!modal
+ modal=null;menuMotion.hideSheet(restore&&open)
  if(restore&&origin){
   const previous=[...$("shell").querySelectorAll("[data-act]")].find(b=>b.dataset.act===origin)
   if(previous)focusOn(previous);else focusAt(0)
+  menuMotion.focus(focusNode)
  }
 }
 const cancel=()=>row("close","back",msg("Retour"))

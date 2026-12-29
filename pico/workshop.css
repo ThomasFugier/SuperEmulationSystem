@@ -52,10 +52,7 @@
 #actions .editHold{min-width:3.85rem;border-radius:1rem}
 #workshop .pigments button:first-child{margin-right:.45rem}
 #workshop .pigments button:first-child svg{color:#243a55;background:#ffffffa8;border-radius:50%;padding:.08rem}
-#sheet:has(#workshop){animation:editIn .25s cubic-bezier(.16,.76,.25,1)}
-@keyframes editIn{from{opacity:0;transform:translateY(1.2rem) scale(.98)}}
-@media(prefers-reduced-motion:reduce){#sheet:has(#workshop){animation:none}}
-#shell.still~#dialog #sheet:has(#workshop){animation:none}
+
 #shell:has(#dock:not([hidden])) #actions{gap:.15rem}
 @media(max-aspect-ratio:5/4){
  #shell:has(#dock:not([hidden])) #actions button{font-size:.92rem;gap:.3rem}

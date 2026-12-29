@@ -106,6 +106,7 @@ function zoomArt(d,z){
  if(next===frame.z)return
  if(Math.round(next*10)!==Math.round(frame.z*10))uiSound("zoom",(next-1)/2)
  d.frame={...frame,z:next};refreshWorkshop(d)
+ if(Math.abs(next-frame.z)>.045)menuMotion.pop($("zoomRead"),.85,205)
 }
 function panArt(d,dx,dy){
  const img=$("sample")?.querySelector("img")
@@ -130,7 +131,7 @@ function setPaint(d,index){
  if(index===d.paint)return
  d.paint=index;uiSound("adjust",index/shellPaints.length)
  refreshWorkshop(d)
- if(canAnimate())$("sample").animate([{scale:1},{scale:1.04},{scale:1}],{duration:240})
+ menuMotion.paint()
 }
 function leaveWorkshop(d){
  if(d.moving){
@@ -155,7 +156,7 @@ async function loadWorkshopCover(file){
   if(d.original===undefined)d.original=d.art||""
   d.art=art;d.frame=centerFrame();d.moving=null
   $("sample").innerHTML=cart(d);refreshWorkshop(d)
-  uiSound("success")
+  menuMotion.pop($("sample"),.82,355);uiSound("success")
  }catch{
   if(d===modal?.studio)warnUser(msg(file.size>15000000?"Image trop volumineuse":"Image illisible"))
  }finally{if(d.loading===token)d.loading=null}
@@ -172,7 +173,7 @@ async function saveWorkshop(d){
   await saveMeta({...g,...changes})
   Object.assign(g,changes)
   if(query&&!visibleGames().includes(g))query=""
-  selectGame(g.id);show(page);uiSound("success");toast(msg("Modifications enregistrées"))
+  selectGame(g.id);show(page);menuMotion.saved($("heroCart")?.firstElementChild||focusNode);uiSound("success");toast(msg("Modifications enregistrées"))
  }finally{busy=false}
 }
 function workshopAction(d,key){
@@ -194,7 +195,7 @@ function workshopAction(d,key){
     if(!d.frame||d.frame.z===1)zoomArt(d,1.25)
    }
    refreshWorkshop(d);uiSound("grab");break
-  case "center":d.frame=undefined;refreshWorkshop(d);uiSound("back");break
+  case "center":d.frame=undefined;refreshWorkshop(d);menuMotion.pop($("sample"),.94);uiSound("back");break
   case "less":case "more":zoomArt(d,(d.frame?.z||1)+(key==="more" ? .1 : -.1));break
   case "cancel":leaveWorkshop(d);break
   case "save":return saveWorkshop(d)

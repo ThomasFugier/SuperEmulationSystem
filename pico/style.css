@@ -52,10 +52,9 @@ h1{font-size:3.3rem;letter-spacing:-.15rem;font-weight:750;line-height:1.12}
 .badge{font-size:1rem;font-weight:700;color:#116854;background:#cff5e9;padding:.27rem .8rem;border-radius:2rem;gap:.4rem}
 .badge:before{content:"";width:.47rem;height:.47rem;border-radius:50%;background:#20b884}
 #rack{position:absolute;inset:0 0 var(--lip);z-index:3;overflow:clip}
-#heroCart{position:absolute;z-index:3;top:var(--mid);left:50%;width:20rem;height:22.3rem;margin:-11.15rem 0 0 -10rem;display:grid;place-items:center;touch-action:none;cursor:grab;animation:arrive .32s ease-out;transition:translate .35s,rotate .35s,scale .25s;filter:drop-shadow(.15rem .95rem .62rem #78531830)}
+#heroCart{position:absolute;z-index:3;top:var(--mid);left:50%;width:20rem;height:22.3rem;margin:-11.15rem 0 0 -10rem;display:grid;place-items:center;touch-action:none;cursor:grab;transition:translate .35s,rotate .35s,scale .25s;filter:drop-shadow(.15rem .95rem .62rem #78531830)}
 #heroCart:active{cursor:grabbing;transform:none}
 #heroCart:hover{translate:0 -.34rem}
-@keyframes arrive{from{scale:.93;opacity:.35}to{scale:1;opacity:1}}
 #heroCart.drag{transition:none;animation:none}
 #scene.insert #heroCart{animation:clip .66s cubic-bezier(.44,.05,.27,1) forwards;transition:none}
 @keyframes clip{
@@ -203,7 +202,7 @@ input:focus{border-color:var(--accent)}
 #wash{opacity:.57;filter:blur(4vw) saturate(1.45);width:114%;height:114%}
 #speed,#notice,#return{position:fixed;z-index:12;padding:.8rem 1.5rem;border-radius:2rem;background:#182840f5;color:white;font-size:1.15rem;font-weight:600;box-shadow:0 .55rem 2rem #17294421}
 #speed{top:1.2rem;right:1.2rem}
-#notice{bottom:6rem;left:50%;transform:translateX(-50%);pointer-events:none;max-width:80vw;text-align:center}
+#notice{bottom:6rem;left:50%;translate:-50% 0;pointer-events:none;max-width:80vw;text-align:center}
 #return{opacity:0;left:1.5rem;top:1.5rem;padding:1rem}
 #return:hover,#game.moving #return{opacity:1}
 #game.moving{cursor:default}

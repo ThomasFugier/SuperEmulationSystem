@@ -57,6 +57,7 @@ async function launch(g,n=0){
  const same=current?.g===g&&n===0
  const art=$("heroCart")
  const insert=!same&&page==="home"&&canAnimate()&&art&&g===selected()
+ menuMotion.clear()
  if(insert){
   art.style.setProperty("--seat",seatDistance(art)+"px")
   $("scene").classList.add("insert")

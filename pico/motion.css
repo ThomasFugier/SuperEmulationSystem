@@ -1,0 +1,32 @@
+/* Keep interaction targets steady while the visible controls settle. */
+#tabs,.collections{isolation:isolate}
+#tabs .on,.collections [aria-pressed=true]{position:relative}
+.travelInk{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:inherit;z-index:-1}
+.reward{position:fixed;z-index:13;pointer-events:none}
+.reward i{position:absolute;width:1.04rem;height:1.04rem;margin:-.52rem;clip-path:polygon(40% 0,60% 0,65% 35%,100% 40%,100% 60%,65% 65%,60% 100%,40% 100%,35% 65%,0 60%,0 40%,35% 35%);background:#00bfb1}
+.reward i:nth-child(even){background:#ffbc28;width:.76rem;height:.76rem}
+.reward i:nth-child(3n){background:#ff5865}
+#dialog[inert]{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ #shell:not(.still),#shell:not(.still)~#dialog{--bounce:cubic-bezier(.21,1.63,.37,1)}
+ #shell:not(.still) :is(.gameTile,.step,.tile,.console,.neighbor,.pill,.row,#receiver .center,#tabs button,#actions button,#shelfBar button),
+ #shell:not(.still)~#dialog :is(.row,.lane button,#letters button){
+  transition:scale .28s var(--bounce),translate .28s var(--bounce),background-color .15s,box-shadow .16s,color .15s,opacity .18s
+ }
+ #shell:not(.still) :is(.gameTile,.tile,.console):hover{scale:1.032}
+ #shell:not(.still) :is(.pill,.row,#tabs button,#actions button,#shelfBar button):hover,
+ #shell:not(.still)~#dialog :is(.row,.lane button,#letters button):enabled:hover{scale:1.025}
+ #shell:not(.still) :is(.gameTile,.tile,.console,.pill,.step,.row,#tabs button,#actions button,#shelfBar button):active,
+ #shell:not(.still)~#dialog :is(.row,.lane button,#letters button):enabled:active{
+  scale:.946;transition-duration:65ms;transition-timing-function:ease-out;transform:none
+ }
+ #shell:not(.still)~#dialog .pigments button:enabled:hover{scale:1.13}
+ #shell:not(.still)~#dialog .pigments button svg{transition:scale .27s var(--bounce)}
+ #shell:not(.still)~#dialog .pigments button[aria-pressed=false]:not(:first-child) svg{scale:.3}
+ #shell:not(.still) #receiver:after{transition:scale .33s var(--bounce),box-shadow .25s,background .2s}
+ #shell:not(.still) #heroCart:not(.drag):not(.released){transition-timing-function:var(--bounce)}
+}
+#shell.still~#dialog *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ #shell *,#shell *:before,#shell *:after,#dialog *{transition:none!important;animation:none!important}
+}

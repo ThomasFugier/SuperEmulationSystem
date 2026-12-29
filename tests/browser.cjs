@@ -63,6 +63,33 @@ require("../tools/check-assets.cjs")(html)
    window.pad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}
    navigator.getGamepads=()=>[pad]
   })
+  // A new input can reverse a slide or reopen a sheet before the exit finishes.
+  await p.emulateMedia({reducedMotion:"no-preference"})
+  assert(await p.evaluate(()=>{
+   const first=prefs.selected
+   cycle(1)
+   const sliding=$("heroCart").firstElementChild.getAnimations().some(a=>
+    a.effect.getKeyframes().some(k=>k.transform?.includes("translate")))
+   cycle(-1)
+   switchLayout("grid")
+   const moving=[...$("grid").children].filter(tile=>tile.getAnimations().length).length
+   switchLayout("rack")
+   openWorkshop();closeDialog();openWorkshop()
+   return sliding&&moving>1&&moving<library.length&&prefs.selected===first&&!!modal?.studio&&!$("dialog").inert
+  }))
+  await p.waitForTimeout(180)
+  assert(await p.evaluate(()=>!!modal?.studio&&!$("dialog").hidden&&!!$("workshop")))
+  await p.evaluate(()=>{closeDialog();show("home")})
+  for(const system of [true,false]){
+   await p.emulateMedia({reducedMotion:system?"reduce":"no-preference"})
+   assert(await p.evaluate(system=>{
+    prefs.animation=system
+    cycle(1);cycle(-1)
+    openWorkshop();closeDialog()
+    return $("dialog").hidden&&!$("heroCart").firstElementChild.getAnimations().length
+   },system))
+  }
+  await p.evaluate(()=>{prefs.animation=true;show("home")})
   const press=async key=>{
    await p.keyboard.press(key)
    await p.waitForFunction(()=>prev===0&&!tapped)

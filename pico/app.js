@@ -11,6 +11,7 @@ function candidates(){
  return [...parent.querySelectorAll("button[data-act]")]
 }
 function focusOn(node){
+ const moved=focusNode?.isConnected&&focusNode!==node
  focusNode?.classList.remove("onFocus")
  focusNode=node||null
  if(!focusNode)return
@@ -19,6 +20,7 @@ function focusOn(node){
  if(idx>=0)focusIndex=idx
  if(!modal&&node.classList.contains("gameTile"))readTile(node)
  focusNode.scrollIntoView({block:"nearest",inline:"nearest"})
+ if(moved)menuMotion.focus(node)
 }
 function focusAt(i){
  const a=candidates()
@@ -56,6 +58,7 @@ function moveSelection(e){
 }
 function navigate(e){
  if(!document.hasFocus())return
+ if(e&1)menuMotion.press(focusNode)
  if(modal){
   if(modal.studio)return workshopKeys(modal.studio,e)
   if(e&(2|1024))return closeDialog()
@@ -137,7 +140,7 @@ async function dispatch(s,dir){
  case "launch":launch(g);break
  case "restart":ask(msg("Redémarrer le jeu ?"),msg("La sauvegarde faite depuis le jeu sera conservée. La reprise automatique repartira de l’écran titre."),()=>launch(g,-1));break
  case "star":
-  g.star=!g.star;await saveMeta(g);uiSound(g.star?"success":"close");show(page);toast(g.star?msg("Ajouté aux favoris"):msg("Retiré des favoris"));break
+  g.star=!g.star;await saveMeta(g);uiSound(g.star?"success":"close");show(page);if(g.star)menuMotion.saved($("title")?.querySelector("svg")||focusNode?.querySelector(".favorite"));toast(g.star?msg("Ajouté aux favoris"):msg("Retiré des favoris"));break
  case "search":textEditor(op);break
  case "type":typeKey(n);break
  case "textOK":{
@@ -169,7 +172,7 @@ async function dispatch(s,dir){
     g.slots[n]={...g.slots[0]}
     await batch([[gameKey(g),g],[stateKey(g,n),copy]])
    }
-   show("saves");uiSound("success");toast(msg("Point {n} enregistré",n))
+   show("saves");focusAt(n);menuMotion.saved(focusNode);uiSound("success");toast(msg("Point {n} enregistré",n))
   }
   if(g.slots[n])ask(msg("Remplacer le point {n} ?",n),msg("Tu perdras le point précédent."),write)
   else await write()
@@ -208,6 +211,7 @@ async function dispatch(s,dir){
   if(typeof prefs[key]==="boolean")uiSound("switch",prefs[key])
   else uiSound("adjust",key==="volume"?prefs.volume/100:key==="uiVolume"?prefs.uiVolume/2:key==="speed"?prefs.speed/6:prefs.cameraZoom)
   remember();show("settings");focusAt(index)
+  menuMotion.liftText(focusNode?.querySelector("strong"),dir)
   if(key==="online"&&prefs.online)fetchArt(library)
   break
  }
