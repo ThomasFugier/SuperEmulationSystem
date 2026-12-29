@@ -8,7 +8,9 @@ A Windows x64 emulator for Game Boy, Game Boy Color, Game Boy Advance and Ninten
 
 On `main`, run **Super Emulation System.exe** directly from the repository root. No build or branch switch is needed. Close the app before pulling updates. Both branches use the same local `Data` and `Saves` folders in a shared checkout.
 
-For a standalone installation, follow these steps.
+You can also open **Super Emulation System.html** on main in a modern browser. It works offline and uses browser storage, separate from the Windows app. Keep the same browser profile and file location. Use the Saves menu to transfer progress between versions.
+
+For a standalone Windows installation, follow these steps.
 
 1. Extract the entire ZIP into a writable folder on Windows 10 or 11. Keep the System folder beside the executable.
 2. Run **Super Emulation System.exe**. The app needs the Microsoft Edge WebView2 Runtime and .NET Framework 4.8.

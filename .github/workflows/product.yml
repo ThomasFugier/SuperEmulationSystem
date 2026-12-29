@@ -67,6 +67,11 @@ jobs:
           if ($LASTEXITCODE) { throw 'Cannot read main tree' }
           git restore --source=$commit --staged -- @files
           if ($LASTEXITCODE) { throw 'Cannot stage the Windows package on main' }
+          # Include the same self-contained browser app on main only.
+          $html = git hash-object -w --no-filters -- "$env:GITHUB_WORKSPACE/.build/SES.html"
+          if ($LASTEXITCODE) { throw 'Cannot read the validated browser build' }
+          git update-index --add --cacheinfo 100644 $html 'Super Emulation System.html'
+          if ($LASTEXITCODE) { throw 'Cannot stage the standalone browser app' }
           $devTree = git write-tree
           if ($LASTEXITCODE) { throw 'Cannot write main tree' }
           git diff --exit-code --no-renames $commit $devTree -- @files
