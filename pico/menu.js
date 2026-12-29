@@ -7,10 +7,12 @@ const arrow=icon("next")
 const row=(action,symbol,title,value=arrow,cls="")=>'<button class="row '+cls+'" data-act="'+action+'"><span>'+icon(symbol)+title+'</span><strong>'+value+'</strong></button>'
 const pill=(action,symbol,title,cls="")=>'<button class="pill '+cls+'" data-act="'+action+'">'+icon(symbol)+title+'</button>'
 function warnUser(s){uiSound("error");toast(s)}
-function toast(s){
- $("notice").replaceChildren(s);clearTimeout(toastTimer)
- menuMotion.pop($("notice"),.87,310)
- toastTimer=setTimeout(()=>$("notice").textContent="",2600)
+function toast(s,short="!"){
+ const target=$(playing?"playNotice":"notice")
+ if(playing)target.dataset.short=short
+ target.replaceChildren(s);clearTimeout(toastTimer)
+ menuMotion.pop(target,.87,310)
+ toastTimer=setTimeout(()=>target.textContent="",2600)
 }
 function visibleGames(){
  const q=query.toLocaleLowerCase(prefs.language)
@@ -186,7 +188,7 @@ function settings(){
  const toggle=(enabled,label)=>'<span class="toggle" data-on="'+enabled+'">'+msg(enabled?label:"Non")+'</span>'
  const game=group("Jeu",
   row("opt:consoleMode","pad",msg("Vue de jeu"),cycleValue(msg(prefs.consoleMode?"Console 3D":"Jeu seul")))+
-  (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom sur l’écran"),cycleValue(prefs.cameraZoom?Math.round(prefs.cameraZoom*100)+" %":msg("Console entière"))):row("opt:sides","full",msg("Bords de l’écran"),cycleValue(msg(prefs.sides?"Floutés":"Noirs"))))+
+  (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom 3D"),cycleValue(msg(prefs.cameraZoom?"Écran de la console":"Console entière"))):row("opt:sides","full",msg("Bords de l’écran"),cycleValue(msg(prefs.sides?"Floutés":"Noirs"))))+
   row("opt:volume","audio",msg("Volume"),cycleValue(prefs.volume+" %"))+
   row("opt:speed","forward",msg("Avance rapide"),cycleValue("×"+prefs.speed))+
   row("controls",padActive?"pad":"keys",msg("Commandes")))

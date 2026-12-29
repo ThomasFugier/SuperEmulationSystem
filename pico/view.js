@@ -1,9 +1,8 @@
 // The emulator always writes the same small canvas. A camera change never resets
 // the core and its save previews never contain the surrounding console.
 const view3D=(()=>{
- let renderer,scene,camera,model,system,zoom=0,axis=0,offset=0,drag=null,spinX=0,spinY=0
- let previous=0,persistTimer=0,unsupported=false
- const clamp=v=>Math.min(1,Math.max(0,v))
+ let renderer,scene,camera,model,system,unsupported=false
+ let zoom=0,from=0,started=0,stickHeld=false
  function start(){
   const T=PicoGL
   renderer=new T.WebGLRenderer({canvas:$("studio"),alpha:true,antialias:true,powerPreference:"high-performance"})
@@ -26,6 +25,7 @@ const view3D=(()=>{
   $("game").classList.remove("in3d")
   $("wash").hidden=!prefs.sides
   updateTools()
+  playHud.flat()
   toast(msg("3D indisponible sur cet appareil · vue classique activée"))
  }
  function select(){
@@ -34,7 +34,7 @@ const view3D=(()=>{
   $("game").classList.toggle("in3d",!!prefs.consoleMode)
   $("wash").hidden=!prefs.sides||prefs.consoleMode
   updateTools()
-  if(!prefs.consoleMode)return
+  if(!prefs.consoleMode)return playHud.flat()
   try{
    if(!renderer)start()
    if(!model||current.g.system!==system){
@@ -43,100 +43,85 @@ const view3D=(()=>{
     model=modelFor(system,$("pixels"))
     scene.add(model.root)
    }
-   zoom=clamp(prefs.cameraZoom||0)
-   spinX=spinY=offset=0;drag=null
+   zoom=from=prefs.cameraZoom
    lastFrame=performance.now()
   }catch(err){fallback(err)}
  }
  function updateTools(){
   const mode=prefs.consoleMode
-  $("viewMode").innerHTML=icon(mode?"full":"pad")+"<span>"+(mode?msg("Jeu seul"):msg("Console 3D"))+"</span>"
-  $("viewMode").title=msg("Changer de vue")+" (V)"
+  playHud.buttons()
   $("lens").hidden=!mode
-  $("scale3d").value=Math.round((prefs.cameraZoom||0)*100)
+  showZoom()
+ }
+ function showZoom(){
+  const close=!!prefs.cameraZoom
+  $("lens").innerHTML=icon(close?"zoomOut":"zoomIn")
+  $("lens").setAttribute("aria-label",msg(close?"Console entière":"Écran de la console"))
+  $("lens").setAttribute("aria-keyshortcuts",close?"- 0":"+")
  }
  function toggle(){
   if(!playing)return
   prefs.consoleMode=!prefs.consoleMode
   select();remember();uiSound("view",prefs.consoleMode)
-  if(!prefs.consoleMode)drawGame()
-  else if(model)toast(padActive?(current.g.system==="n64"?msg("Vue + stick droit"):msg("Stick droit")):msg("Molette ou + / −"))
-  wakeTools()
+  drawGame()
+  playHud.wake()
  }
  function move(target){
-  if(!prefs.consoleMode||!playing)return
-  if(Math.round(prefs.cameraZoom*10)!==Math.round(clamp(target)*10))uiSound("zoom",clamp(target))
-  prefs.cameraZoom=clamp(target)
-  $("scale3d").value=Math.round(prefs.cameraZoom*100)
-  clearTimeout(persistTimer);persistTimer=setTimeout(remember,250)
+  if(!playing||busy||!prefs.consoleMode||target===prefs.cameraZoom)return
+  from=zoom;started=performance.now()
+  prefs.cameraZoom=target
+  uiSound("zoom",target)
+  showZoom();playHud.wake();remember()
+ }
+ function switchZoom(){move(prefs.cameraZoom?0:1)}
+ function setStick(y){
+  if(Math.abs(y)<.32)stickHeld=false
+  if(stickHeld||Math.abs(y)<.58)return
+  stickHeld=true
+  move(y<0?1:0)
  }
  function frame(mask){
   if(!prefs.consoleMode||!playing||!model)return
   try{
-   const now=performance.now(),dt=Math.max(1,Math.min(64,now-previous));previous=now
-   const response=1-Math.exp(-dt/69)
-   if(Math.abs(axis)>.19)move((prefs.cameraZoom||0)-Math.sign(axis)*(Math.abs(axis)-.19)*dt*.00112)
-   zoom+=(prefs.cameraZoom-zoom)*response
-   if(Math.abs(zoom-prefs.cameraZoom)<.0008)zoom=prefs.cameraZoom
+   // Only the transition interpolates. Neither input nor settings can stop midway.
+   if(zoom!==prefs.cameraZoom){
+    const t=canAnimate()?Math.min(1,(performance.now()-started)/260):1
+    zoom=t===1?prefs.cameraZoom:from+(prefs.cameraZoom-from)*t*t*(3-2*t)
+   }
    const w=Math.round(innerWidth*devicePixelRatio),h=Math.round(innerHeight*devicePixelRatio)
    if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false)
-   const {W,H,sy,sw,sh,root}=model
-   const aspect=w/h
-   // Exponential dolly. The screen is front-on and centred before cropping
-   // the outer housing. Even the final setting keeps every game pixel visible.
+   const {W,H,sy,sw,sh}=model
+   const aspect=innerWidth/innerHeight
+   // Look straight along -Z. Only the camera position changes, never the pose.
    const far=Math.max(H*1.155,W/aspect*1.225)
-   const near=Math.max(sh,sw/aspect)*1.012
-   const viewHeight=far*Math.pow(near/far,zoom)
-   const t=clamp(zoom*1.9),level=t*t*(3-2*t)
-   if(!drag){spinX*=1-response;spinY*=1-response}
-   const tilt=(1-level)
-   root.rotation.set((-.19+spinX)*tilt,(-.237+spinY+offset)*tilt,-.036*tilt)
-   const center=-sy*level
+   const near=Math.max(sh,sw/aspect)
+   const viewHeight=far*(1-zoom)+near*zoom
+   const center=-sy*zoom
    camera.position.set(0,center,1+viewHeight/(2*Math.tan(camera.fov*Math.PI/360)))
    camera.aspect=aspect;camera.updateProjectionMatrix()
    model.glass.material.opacity=1-.93*zoom
    model.update(mask)
    renderer.render(scene,camera)
+   playHud.project(model,camera)
   }catch(err){fallback(err)}
  }
- function wakeTools(){
-  $("game").classList.add("moving");clearTimeout(pointerTimer)
-  pointerTimer=setTimeout(()=>$("game").classList.remove("moving"),2000)
- }
  function init(){
-  prefs.cameraZoom=clamp(Number(prefs.cameraZoom)||0)
-  $("game").onpointermove=wakeTools
-  $("game").addEventListener("pointerdown",wakeTools)
-  $("viewMode").onclick=toggle
-  $("fit3d").onclick=()=>move(0)
-  $("close3d").onclick=()=>move(1)
-  $("scale3d").oninput=e=>{move(Number(e.target.value)/100);wakeTools()}
-  $("scale3d").onfocus=e=>e.target.blur()
+  // Snap settings saved with the previous continuous zoom to the nearest stop.
+  prefs.cameraZoom=Number(prefs.cameraZoom)>=.5?1:0
+  $("lens").onclick=switchZoom
+  $("studio").ondblclick=switchZoom
   $("game").addEventListener("wheel",e=>{
-   if(!prefs.consoleMode||e.ctrlKey)return
-   e.preventDefault();move(prefs.cameraZoom-Math.sign(e.deltaY)*Math.min(.11,Math.abs(e.deltaY)*.0015*(e.deltaMode===1?32:1)));wakeTools()
+   if(!prefs.consoleMode||e.ctrlKey||!e.deltaY)return
+   e.preventDefault();move(e.deltaY<0?1:0)
   },{passive:false})
-  const canvas=$("studio")
-  canvas.onpointerdown=e=>{
-   if(e.button!==0)return
-   drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)
-  }
-  canvas.onpointermove=e=>{
-   if(!drag)return
-   spinX=Math.max(-.34,Math.min(.34,(e.clientY-drag[1])/innerHeight*1.9))
-   spinY=Math.max(-.42,Math.min(.42,(e.clientX-drag[0])/innerHeight*1.95))
-  }
-  canvas.onlostpointercapture=()=>drag=null
-  canvas.ondblclick=()=>move(prefs.cameraZoom<.5?1:0)
   window.addEventListener("keydown",ev=>{
    if(!playing||!prefs.consoleMode||ev.ctrlKey||ev.altKey||ev.metaKey)return
    if(["NumpadAdd","Equal","NumpadSubtract","Minus","Digit0","Numpad0"].includes(ev.code)||ev.key==="-"||ev.key==="+"){
     ev.preventDefault()
-    if(ev.code.endsWith("0"))move(0)
-    else move(prefs.cameraZoom+((ev.code==="Equal"||ev.code==="NumpadAdd"||ev.key==="+") ? .1 : -.1))
+    move(ev.key==="+"||ev.code==="NumpadAdd"||ev.code==="Equal"?1:0)
    }
   })
   updateTools()
  }
- return {init,select,toggle,frame,setStick(x,y){axis=y;offset=Math.abs(x)>.2?x*.31:0}}
+ return {init,select,toggle,frame,setStick}
 })()

@@ -8,13 +8,11 @@ function applyLanguage(){
  document.documentElement.lang=prefs.language
  document.title="Super Emulation System · "+msg("Mes jeux")
  $("drop").textContent=msg("Dépose tes jeux ici")
- for(const [id,key] of Object.entries({logo:"Accueil",return:"Accueil",studio:"Console 3D",fit3d:"Console entière",scale3d:"Zoom sur l’écran",close3d:"Écran de la console"})){
+ for(const [id,key] of Object.entries({logo:"Accueil",return:"Accueil",studio:"Console 3D"})){
   $(id).setAttribute("aria-label",msg(key))
  }
  $("logo").title="Super Emulation System · "+msg("Accueil")
  $("logo").setAttribute("aria-label",$("logo").title)
  $("expand").title=msg("Plein écran")+" (F)"
- $("fit3d").title=msg("Console entière")+" (0)"
- $("close3d").title=msg("Écran de la console")
  tickTime()
 }

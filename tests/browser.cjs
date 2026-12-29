@@ -285,10 +285,66 @@ require("../tools/check-assets.cjs")(html)
   assert.equal(await p.evaluate(()=>prefs.layout),"grid")
   await press("Enter")
   await p.waitForFunction(()=>playing&&current.frame>4,null,{timeout:5000})
+  // Protect the displayed image, including while resizing a live session.
+  const checkHud=async(width,height,layout)=>{
+   await p.setViewportSize({width,height})
+   await p.waitForFunction(mode=>{
+    const hud=$("playHud")
+    if(mode==="hidden")return hud.hidden
+    return !hud.hidden&&hud.classList.contains("bottom")===(mode==="bottom")
+   },layout)
+   assert(await p.evaluate(()=>{
+    const image=$("pixels").getBoundingClientRect()
+    return [...document.querySelectorAll(".playSide,#gameFeedback,.playAction,.caption,#playHud kbd")].every(el=>{
+     const r=el.getBoundingClientRect(),css=getComputedStyle(el)
+     if(!r.width||!r.height)return true
+     return (r.right<=image.left||r.left>=image.right||r.top>=image.bottom)&&
+      css.color==="rgb(255, 255, 255)"&&css.backgroundColor==="rgba(0, 0, 0, 0)"&&
+      css.boxShadow==="none"&&css.textShadow==="none"
+    })
+   }))
+  }
+  await checkHud(1152,768,"hidden")
+  await checkHud(1024,768,"bottom")
+  await checkHud(1366,768,"sides")
+  // With the full console in view the projected LCD leaves more room than at maximum zoom.
+  await p.evaluate(()=>{
+   const project=playHud.project
+   window.frontFacing=true
+   playHud.project=(model,camera)=>{
+    const r=model.root.rotation
+    window.frontFacing&&=r.x===0&&r.y===0&&r.z===0&&camera.rotation.y===0
+    project(model,camera)
+   }
+  })
+  await p.mouse.move(80,650)
+  await shortcut("#playHud","view")
+  await p.waitForFunction(()=>prefs.consoleMode&&!$("lens").hidden)
+  const space=await p.evaluate(()=>parseFloat($("playHud").style.getPropertyValue("--space")))
+  await p.mouse.move(600,340);await p.mouse.down()
+  await p.mouse.move(850,450,{steps:5});await p.mouse.up()
+  assert(await p.evaluate(()=>frontFacing&&prefs.cameraZoom===0&&!$("scale3d")))
+  await p.locator("#lens").click()
+  await p.waitForFunction(()=>prefs.cameraZoom===1&&parseFloat($("playHud").style.getPropertyValue("--space"))<=(innerWidth-innerHeight*1.5)/2)
+  assert(await p.evaluate(before=>{
+   const lcdWidth=innerHeight*1.5
+   const gap=(innerWidth-lcdWidth)/2
+   return before>gap&&$("optics").getBoundingClientRect().left>=innerWidth-gap&&
+    $("return").getBoundingClientRect().right<=gap&&$("lens").getAttribute("aria-label")===msg("Console entière")
+  },space))
+  await p.locator("#lens").click()
+  assert.equal(await p.evaluate(()=>prefs.cameraZoom),0)
+  await p.mouse.move(680,380)
+  await p.mouse.wheel(0,-1)
+  await p.waitForFunction(()=>prefs.cameraZoom===1)
+  await p.keyboard.press("Minus")
+  assert(await p.evaluate(()=>frontFacing&&prefs.cameraZoom===0))
+  await p.mouse.click(680,380,{button:"middle"})
+  await p.waitForFunction(()=>!prefs.consoleMode)
   // The background stays aligned to the game, including during rapid reversals.
   const source=await p.locator("#pixels").boundingBox()
   // A paused game remains physically docked, including while browsing other tabs.
-  await shortcut("#notice","home")
+  await shortcut("#playHud","home")
   await p.waitForFunction(()=>!playing&&!flight)
   const frame=await p.evaluate(()=>current.frame)
   const preview=await p.locator("#projection").boundingBox()

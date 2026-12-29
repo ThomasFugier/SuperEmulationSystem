@@ -1,0 +1,45 @@
+/* Clip each group to unused space. The game image always keeps its full size. */
+#playHud{
+ --rail:min(var(--space),11rem);--foot:clamp(13px,1.9rem,4vh);
+ position:absolute;inset:0;pointer-events:none;color:white;z-index:2;
+ text-align:center;font-size:1rem;font-weight:600
+}
+.playSide,#gameFeedback{position:absolute;bottom:0;width:var(--rail);overflow:clip;container-type:inline-size}
+.playSide{
+ display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+ gap:1.1rem;padding:0 0 var(--foot);opacity:0;transition:opacity .2s
+}
+#homeTools,#gameFeedback{left:0}
+#optics{right:0}
+#game.moving .playSide,.playSide:hover{opacity:1}
+.playAction,#lens{pointer-events:auto}
+#game:not(.moving) .playSide:not(:hover) :is(.playAction,#lens){pointer-events:none}
+.playAction{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.44rem;width:100%;padding:.46rem .1rem}
+.playAction svg{width:2.08rem;height:2.08rem;stroke-width:1.85}
+.caption{white-space:nowrap;line-height:1.35;font-size:min(1rem,12cqw)}
+#playHud kbd{display:inline;background:none;box-shadow:none;padding:0;min-width:0;height:auto;color:inherit;font:inherit}
+#playHud kbd:before{content:" ("}
+#playHud kbd:after{content:")"}
+#lens{width:min(3.25rem,94cqw);height:3.25rem;display:grid;place-items:center}
+#lens svg{width:1.9rem;height:1.9rem}
+#gameFeedback{bottom:calc(var(--foot) + 7rem);overflow-wrap:anywhere;line-height:1.45}
+#gameFeedback>div:not(:empty){padding:.44rem;font-size:min(1rem,12.5cqw)}
+@container (width < 7rem){
+ .caption span,#playHud kbd:before,#playHud kbd:after{display:none}
+ .caption{font-size:min(1rem,18cqw)}
+ .playAction svg{width:min(2rem,60cqw);height:min(2rem,60cqw)}
+ #gameFeedback>div:not(:empty){font-size:0}
+ #gameFeedback>div:not(:empty):after{content:attr(data-short);font-size:min(1.25rem,24cqw)}
+}
+/* In tall windows the game uses the full width, leaving a band below it. */
+#playHud.bottom{--strip:min(var(--space),5.4rem)}
+.bottom .playSide{height:var(--strip);flex-direction:row;padding:0 1.4rem;gap:1rem}
+.bottom #homeTools{width:28%;justify-content:flex-start}
+.bottom #optics{width:42%}
+.bottom .playAction{flex-direction:row;gap:.7rem;width:auto}
+.bottom .playAction svg{width:min(1.85rem,calc(var(--strip) - 12px));height:min(1.85rem,calc(var(--strip) - 12px))}
+.bottom #lens{height:var(--strip)}
+.bottom #lens svg{width:min(1.85rem,calc(var(--strip) - 12px));height:min(1.85rem,calc(var(--strip) - 12px))}
+.bottom #gameFeedback{bottom:0;left:28%;width:30%;height:var(--strip);display:flex;align-items:center;justify-content:center;gap:.45rem}
+.bottom #gameFeedback>div:not(:empty){padding:0;font-size:min(1rem,calc(var(--strip) * .28))}
+@media(prefers-reduced-motion:reduce){.playSide{transition:none}}

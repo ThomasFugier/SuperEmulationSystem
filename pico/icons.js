@@ -1,4 +1,6 @@
 const paths={
+ zoomIn:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6m-3-3v6",
+ zoomOut:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6",
  forward:"M3 5v14l9-7ZM12 5v14l9-7Z",
  power:"M12 2v10M6.5 5a9 9 0 1 0 11 0",
  move:"M12 2v20M2 12h20M8 6l4-4 4 4M18 8l4 4-4 4M8 18l4 4 4-4M6 8l-4 4 4 4",

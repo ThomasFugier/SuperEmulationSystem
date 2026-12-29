@@ -145,6 +145,7 @@ function settleFlight(){
  $("game").classList.remove("flying")
  $("game").hidden=!playing
  $("shell").hidden=playing
+ if(playing)playHud.flat()
 }
 async function flyToGame(enter,fromSession=true){
  const game=$("game"),shell=$("shell")

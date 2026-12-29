@@ -29,12 +29,14 @@
 </div>
 <div id="game" hidden>
  <canvas id="wash"></canvas><canvas id="pixels"></canvas><canvas id="studio" aria-label="3D console"></canvas>
- <div id="speed"></div><button id="return" aria-label="Home"></button>
- <div id="optics"><button id="viewMode"></button><div id="lens" hidden>
- <button id="fit3d" title="Full console (0)" aria-label="Full console">−</button>
- <input id="scale3d" aria-label="Screen zoom" type="range" min="0" max="100" step="1" value="0">
- <button id="close3d" title="Console screen" aria-label="Console screen">+</button>
- </div></div>
+ <div id="playHud" hidden>
+  <div id="homeTools" class="playSide"><button id="return" class="playAction" data-command="home"></button></div>
+  <div id="optics" class="playSide">
+   <button id="lens" hidden></button>
+   <button id="viewMode" class="playAction" data-command="view"></button>
+  </div>
+  <div id="gameFeedback"><div id="speed"></div><div id="playNotice" role="status"></div></div>
+ </div>
 </div>
 <div id="dialog" hidden><section role="dialog" aria-modal="true" id="sheet"></section></div>
 <div id="drop" hidden>Drop games here</div>

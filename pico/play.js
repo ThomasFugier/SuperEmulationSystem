@@ -84,7 +84,7 @@ async function launch(g,n=0){
   $("wash").hidden=!prefs.sides
   $("game").hidden=false
   $("dialog").hidden=true;modal=null
-  $("notice").textContent=""
+  $("notice").textContent=$("playNotice").textContent=""
   view3D.select()
   drawGame()
   if(same)uiSound("resume")
@@ -97,12 +97,7 @@ async function launch(g,n=0){
   if(!playing)return
   lastFrame=performance.now();clock=0;pendingKeys=0;saveAt=lastFrame+12000;block=input()
   if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
-  if(!same){
-   const shortcuts=document.createElement("span")
-   shortcuts.className="playHints"
-   shortcuts.innerHTML=hint("home","Y",msg("Échap"),msg("Accueil"))+hint("view","X","V",msg("Changer de vue"))
-   toast(shortcuts)
-  }
+  playHud.flat();playHud.wake()
  }catch(err){
   console.warn(err)
   warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
@@ -133,7 +128,7 @@ function home(saves=false){
 function run(now,keys,edge){
  if(edge&(1024|262144)){home();return}
  if(edge&32768)view3D.toggle()
- if(edge&8192)checkpoint(1).then(()=>{uiSound("success");toast(msg("Point {n} enregistré",1))}).catch(storageError)
+ if(edge&8192)checkpoint(1).then(()=>{uiSound("success");toast(msg("Point {n} enregistré",1),"✓")}).catch(storageError)
  if(edge&16384){
   if(current.g.slots[1]){home(true);loadPoint(1)}else warnUser(msg("Le point 1 est vide"))
   return
@@ -143,7 +138,11 @@ function run(now,keys,edge){
  const n64=current.g.system==="n64"
  const rewind=!n64&&!!(keys&4096),fast=!!(keys&2048),{history,core,g}=current
  const speed=rewind?(history.length?"◀◀   "+msg("Retour rapide"):msg("Début du retour")):fast?"▶▶   ×"+prefs.speed:""
- if($("speed").textContent!==speed){$("speed").textContent=speed;core.mute()}
+ if($("speed").textContent!==speed){
+  $("speed").textContent=speed
+  $("speed").dataset.short=rewind?"◀◀":"×"+prefs.speed
+  core.mute()
+ }
  const rate=core.rate||59.7275,gameMask=n64?0xff013ff:1023
  clock+=dt*rate/1000;pendingKeys|=edge&gameMask
  let count=Math.floor(clock)
@@ -179,6 +178,7 @@ const padState=new Map(),buttons=[1,2,32768,1024,256,512,4096,2048,4,8,8192,1638
 function device(isPad){
  if(padActive===isPad)return
  padActive=isPad
+ if(playing)playHud.buttons()
  // Do not turn a held control from the previous device into a new press.
  prev=0;repeat=0;block=0
 }
@@ -212,8 +212,7 @@ function input(){
  }
  if(!padState.has(activeSlot))device(false)
  const pad=padActive?pads[activeSlot]:null
- if(n64&&!pad?.buttons[8]?.pressed)view3D.setStick(0,0)
- else view3D.setStick(pad?.axes[2]||0,pad?.axes[3]||0)
+ view3D.setStick(n64&&!pad?.buttons[8]?.pressed?0:pad?.axes[3]||0)
  if(pad&&modal?.studio)moveWithStick(modal.studio,pad.axes[2]||0,pad.axes[3]||0)
  if(pad)return padState.get(activeSlot)&~524288
  let keyboardMask=0
