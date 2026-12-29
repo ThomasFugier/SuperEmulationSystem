@@ -1,0 +1,66 @@
+/* Game editor */
+#sheet:has(#workshop){width:74rem;max-width:95vw;padding:0 0 1.15rem;overflow:hidden;background:#fbfcfe}
+#sheet:has(#workshop)>:is(h2,p){display:none}
+#workshop{display:grid;grid-template-columns:46% 54%;min-height:37rem}
+#workshop .bench{display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 50% 53%,white 0%,transparent 66%),linear-gradient(140deg,#d9eff6,#eff3f4 52%,#deebf5)}
+#workshop .bench:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#17294418 .065rem,transparent .08rem) center/1rem 1rem,radial-gradient(ellipse at center,color-mix(in srgb,var(--paint) 54%,transparent),transparent 74%)}
+#workshop .bench:after{content:"";position:absolute;bottom:15%;width:18rem;height:1.55rem;background:#25375035;filter:blur(.84rem);border-radius:50%;z-index:-1}
+.systemTag,#dragHint,#workshop button,#workshop .lane{display:flex;align-items:center;justify-content:center;gap:.65rem}
+.systemTag,#dragHint{position:absolute;font-weight:650;color:#354b65;max-width:98%;text-align:center}
+.systemTag{top:1.9rem;background:#ffffffba;padding:.58rem 1.1rem;border-radius:4rem;font-size:1.08rem}
+.systemTag svg{height:1.23rem;width:1.23rem}
+#dragHint{bottom:2.1rem;font-size:1.06rem}
+#sample{filter:drop-shadow(.15rem .8rem .75rem #35445229);position:relative;touch-action:none}
+#sample .cart{font-size:1.14rem}
+#sample.editable{cursor:grab}
+#sample.dragging{cursor:grabbing}
+#sample .cart .label{transition:box-shadow .18s}
+#workshop.adjusting .label,#sample.dragging .label{box-shadow:0 0 0 .11em white,0 0 0 .26em #00a198}
+#workshop.adjusting .label:after,#sample.dragging .label:after{background:linear-gradient(90deg,transparent 33%,#fff8 33% 33.6%,transparent 33.6% 66%,#fff8 66% 66.6%,transparent 66.6%),linear-gradient(transparent 33%,#fff8 33% 33.6%,transparent 33.6% 66%,#fff8 66% 66.6%,transparent 66.6%)}
+.cart.painted{--edge:color-mix(in srgb,var(--base) 73%,#162539)}
+.cart .label img.framed,.gameTile .face>img.framed{position:absolute;inset:var(--cy) auto auto var(--cx);width:calc(100% * var(--scale));height:calc(100% * var(--scale));translate:calc(-1 * var(--cx)) calc(-1 * var(--cy));object-fit:cover;object-position:var(--cx) var(--cy)}
+#workshop .kit{display:flex;flex-direction:column;justify-content:center;padding:2rem 2.45rem;gap:1.1rem}
+#workshop .kit h2{font-size:2.35rem;letter-spacing:-.085rem}
+#workshop .kit button{margin:0;min-height:3.37rem;border-radius:1.03rem;padding:.7rem 1.04rem;flex:1;font-size:1.15rem;font-weight:650;min-width:0}
+#workshop .kit button:hover:not(:disabled){background:#d9e8ef}
+#workshop .kit .editTitle{justify-content:space-between;font-size:1.28rem;background:white;border:.1rem solid #c9d6e0}
+#workshop .kit .editTitle b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#workshop .editTitle svg{color:#008b8a}
+#paintName{font-weight:500;color:#566a80;font-size:1.04rem}
+#workshop .colorTitle{display:flex;justify-content:space-between;margin:.33rem 0 -.3rem;color:#425675;font-size:1.11rem;font-weight:650}
+#workshop .pigments{justify-content:space-between;gap:0;margin-bottom:.5rem}
+#workshop .pigments button{padding:0;flex:none;width:2.45rem;min-height:2.45rem;border-radius:50%;box-shadow:inset 0 0 0 .09rem #1424411c,inset 0 -.18rem 0 #0001;background:var(--swatch)!important;transition:scale .16s}
+#workshop .pigments button[aria-pressed=true]:not(.onFocus){box-shadow:0 0 0 .17rem white,0 0 0 .33rem var(--ink)}
+#workshop .pigments button:hover{scale:1.1}
+#workshop .pigments button:not(:first-child)[aria-pressed=false] svg{visibility:hidden}
+#workshop .pigments svg{stroke-width:3;width:1.32rem;height:1.32rem;color:white;filter:drop-shadow(0 .08rem .1rem #0005)}
+#workshop .pigments :is(:first-child,:nth-child(3),:nth-child(6)) svg{color:var(--ink);filter:none}
+#workshop .kit .restoreArt,#workshop .kit .zoomTools button{flex:none;width:3.4rem}
+#workshop .zoomTools output{width:4.7rem;font-weight:700;font-size:1.19rem;font-variant-numeric:tabular-nums}
+#workshop .kit .zoomTools button{width:2.85rem;min-height:2.85rem;border-radius:50%;font-size:1.72rem;padding:0}
+#workshop .kit #artZoom{flex:1;margin:0 .4rem;min-width:0;height:.5rem;background:linear-gradient(to right,#008d90 var(--progress),#dae4ed var(--progress));border-radius:1rem;cursor:pointer}
+#artZoom::-webkit-slider-thumb{appearance:none;width:1.65rem;height:1.65rem;background:white;border:.28rem solid #008d90;border-radius:50%;box-shadow:0 .12rem .25rem #17345844}
+#artZoom:disabled{opacity:.42}
+#workshop.adjusting .kit [data-act="custom:move"]:enabled{background:#087981;color:white}
+#workshop .finish{padding-top:1.1rem;border-top:1px solid #d5e0e9;margin-top:.25rem}
+#workshop .kit .finish button{border-radius:3rem}
+#workshop .kit .finish button.primary{background:var(--ink);color:white;flex:1.4}
+#workshop .kit .finish button.primary:hover{background:#087981}
+#workshop+#modalHints{justify-content:center;gap:.78rem;margin:0;padding:1.15rem 1rem 0;border-top:1px solid #d5e0e9;text-align:center}
+#workshop .kit button:disabled{cursor:default}
+#actions [data-act="customize"]{background:#fff9}
+#actions .editHold{min-width:3.85rem;border-radius:1rem}
+#workshop .pigments button:first-child{margin-right:.45rem}
+#workshop .pigments button:first-child svg{color:#243a55;background:#ffffffa8;border-radius:50%;padding:.08rem}
+#sheet:has(#workshop){animation:editIn .25s cubic-bezier(.16,.76,.25,1)}
+@keyframes editIn{from{opacity:0;transform:translateY(1.2rem) scale(.98)}}
+@media(prefers-reduced-motion:reduce){#sheet:has(#workshop){animation:none}}
+#shell.still~#dialog #sheet:has(#workshop){animation:none}
+#shell:has(#dock:not([hidden])) #actions{gap:.15rem}
+@media(max-aspect-ratio:5/4){
+ #shell:has(#dock:not([hidden])) #actions button{font-size:.92rem;gap:.3rem}
+ #shell:has(#dock:not([hidden])) #actions .editHold{min-width:0;padding:0 .28rem}
+}
+#shell:has(#dock:not([hidden])) #actions button{padding-inline:.72rem}
+#shell:has(#dock:not([hidden])) #actions [data-act="manage"]{font-size:0;gap:0}
+#shell:has(#dock:not([hidden])) #actions [data-act="manage"] kbd{font-size:.92rem}

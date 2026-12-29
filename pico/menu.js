@@ -17,9 +17,9 @@ function visibleGames(){
  return games.sort((a,b)=>prefs.sort==="name"?a.title.localeCompare(b.title,prefs.language):prefs.sort==="added"?b.added-a.added:(b.last||0)-(a.last||0)||b.added-a.added)
 }
 function cart(g){
- const tone=g.system==="n64"?"#91939c":g.system==="gba"?"#555868":g.system==="gbc"?"#67c6b3":"#cccbd0"
+ const tone=shellColor(g)
  const stamp={gb:"GAME BOY",gbc:"GAME BOY COLOR",gba:"GAME BOY ADVANCE",n64:"NINTENDO 64"}[g.system]
- return '<span class="cart '+g.system+'" style="--base:'+tone+'"><span class="stamp"><b>'+stamp+'</b></span><i class="groove"></i><span class="label">'+(g.art?'<img alt="" src="'+g.art+'">':'<strong>'+esc(g.title)+'</strong>')+'</span><i class="arrow"></i></span>'
+ return '<span class="cart '+g.system+(g.paint?" painted":"")+'" style="--base:'+tone+'"><span class="stamp"><b>'+stamp+'</b></span><i class="groove"></i><span class="label">'+(g.art?'<img '+frameStyle(g.frame)+' alt="" src="'+g.art+'">':'<strong>'+esc(g.title)+'</strong>')+'</span><i class="arrow"></i></span>'
 }
 function hints(){
  lastPad=padActive
@@ -39,11 +39,15 @@ function hints(){
  const viewHint=browsing?key("X","L",msg(page==="list"?"Cartouches":"Grille")):page==="home"?"":key("B",msg("Échap"),msg("Retour"))
  $("hints").innerHTML=(current?key("Y","P",msg("Reprendre")):"")+viewHint+key("A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
  $("actions").innerHTML='<button data-act="add">'+(browsing?'<kbd>'+(padActive?"☰":msg("Espace"))+'</kbd>':icon("plus"))+msg("Ajouter")+'</button>'+((main||!browsing&&selected())?'<button data-act="manage"><kbd>'+(padActive?"⧉":"M")+'</kbd>'+msg("Gérer")+'</button>':"")
+ if(main){
+  const help=padActive?msg("Maintenir X"): "C"
+  $("actions").querySelector('[data-act="manage"]').insertAdjacentHTML("beforebegin",'<button data-act="customize" title="'+msg("Modifier le jeu")+' · '+help+'"><kbd class="'+(padActive?"editHold":"")+'">'+(padActive?help:"C")+'</kbd>'+msg("Modifier")+'</button>')
+ }
  if(browsing&&current){
   if(main)$("actions").querySelector('[data-act="add"]').remove()
   $("actions").insertAdjacentHTML("afterbegin",'<button data-act="eject">'+icon("eject")+msg("Éjecter et quitter")+'</button>')
  }
- if(footerChoice)focusOn($("actions").querySelector('[data-act="'+footerChoice+'"]'))
+ if(footerChoice&&!modal)focusOn($("actions").querySelector('[data-act="'+footerChoice+'"]'))
  if(modal?.editor)editorMode()
  if(modal?.guide)controls()
  if(modal)modalHints()
@@ -157,14 +161,19 @@ function dialog(title,detail,html,callback){
  if(!modal?.guide)uiSound("confirm")
  modal={callback,origin:modal?.origin||focusNode?.dataset.act,cursor:modal?.cursor??focusIndex}
  $("notice").textContent=""
+ $("sheet").removeAttribute("aria-label")
  $("sheet").innerHTML="<h2>"+esc(title)+"</h2><p>"+esc(detail)+"</p>"+html+'<div id="modalHints"></div>'
  modalHints()
  $("dialog").hidden=false;focusAt(0)
 }
 function modalHints(){
+ if(modal?.studio)return studioHints(modal.studio)
  $("modalHints").innerHTML='<kbd>'+(padActive?"B":msg("Échap"))+'</kbd> '+msg("Retour")+' <kbd>'+(padActive?"A":msg("Entrée"))+'</kbd> '+msg("Valider")
 }
-function closeDialog(restore=true,audible=restore){
+function closeDialog(restore=true,audible=restore,force=false){
+ if(restore&&!force&&modal?.studio)return leaveWorkshop(modal.studio)
+ if(restore&&!force&&modal?.returnStudio)return workshop(modal.returnStudio)
+ $("sheet").removeAttribute("aria-label")
  if(audible&&modal)uiSound("back")
  const origin=modal?.origin
  if(modal)focusIndex=modal.cursor
@@ -176,12 +185,12 @@ function closeDialog(restore=true,audible=restore){
 }
 const cancel=()=>row("close","back",msg("Retour"))
 let letters,chars
-function textEditor(kind){
+function textEditor(kind,initial){
  const alphabet=prefs.language==="fr"?"azertyuiopqsdfghjklmwxcvbnéèàç":prefs.language==="de"?"qwertzuiopasdfghjklyxcvbnmäöüß":prefs.language==="es"?"qwertyuiopasdfghjklñzxcvbnmáéí":prefs.language==="it"?"qwertyuiopasdfghjklzxcvbnmàèìò":"qwertyuiopasdfghjklzxcvbnm.,!?"
  letters=Array.from(alphabet+"1234567890")
  chars=[...letters,msg("Maj"),msg("Espace"),"−","’","⌫"]
  const search=kind==="search",title=search?msg("Rechercher un jeu"):msg("Renommer le jeu")
- dialog(title,"",'<input type="text" id="name" aria-label="'+title+'" maxlength="80" autocomplete="off" value="'+esc(search?query:selected().title)+'"><div id="letters"></div>'+row("textOK","check",search?msg("Rechercher"):msg("Enregistrer"),arrow,"primary")+cancel())
+ dialog(title,"",'<input type="text" id="name" aria-label="'+title+'" maxlength="80" autocomplete="off" value="'+esc(search?query:initial??selected().title)+'"><div id="letters"></div>'+row("textOK","check",search?msg("Rechercher"):msg("Enregistrer"),arrow,"primary")+cancel())
  $("name").oninput=e=>uiSound("key",e.inputType?.startsWith("delete")?-1:1)
  modal.editor=kind;modal.upper=false
  $("letters").innerHTML=chars.map((s,i)=>'<button data-act="type:'+i+'">'+s+'</button>').join("")
@@ -232,7 +241,7 @@ function manage(){
  if(page==="list"&&focusNode?.dataset.act?.startsWith("pick:"))selectGame(focusNode.dataset.act.slice(5))
  const g=selected()
  if(!g)return add()
- dialog(g.title,systems[g.system],row("star","heart",g.star?msg("Retirer des favoris"):msg("Ajouter aux favoris"))+row("rename","edit",msg("Renommer"))+row("art","photo",msg("Choisir une jaquette"))+row("tab:saves","save",msg("Sauvegardes"))+row("remove","remove",msg("Retirer de la bibliothèque"),arrow,"danger")+cancel())
+ dialog(g.title,systems[g.system],row("star","heart",g.star?msg("Retirer des favoris"):msg("Ajouter aux favoris"))+row("customize","edit",msg("Modifier le jeu"))+row("tab:saves","save",msg("Sauvegardes"))+row("remove","remove",msg("Retirer de la bibliothèque"),arrow,"danger")+cancel())
 }
 function add(){
  dialog(msg("Ajouter des jeux"),msg("Game Boy (.gb, .gbc), Advance (.gba) et Nintendo 64 (.z64, .n64, .v64). Super Emulation System en garde une copie sur cet appareil et ignore les doublons."),row("files","games",msg("Choisir des jeux"),arrow,"primary")+row("folder","folder",msg("Importer un dossier"))+cancel())
@@ -255,6 +264,7 @@ function controls(){
   pairs[6][1]=msg("Vue + stick droit")
   pairs.splice(10,3,[msg("Stick N64"),msg("Stick gauche"),msg("Flèches")],[msg("Croix N64"),msg("Croix"),"T F G H"],[msg("Boutons C"),msg("Stick droit"),"I J K L"],["A / B","A / B","X / Z"],["Z · L · R","LT · LB · RB","R · Q · E"],[msg("Start / Avance rapide"),"Menu / RT",msg("Espace / Tab")])
  }
+ pairs.splice(4,0,[msg("Modifier le jeu"),msg("Maintenir X"),"C"])
  dialog(msg("Commandes")+(selected()?.system==="n64"?" · Nintendo 64":""),padActive?msg("Manette Xbox"):msg("Clavier"),pairs.map(([s,a,b])=>'<div class="guide"><span>'+s+'</span><b>'+(padActive?a:b)+'</b></div>').join("")+cancel())
  modal.guide=true
 }

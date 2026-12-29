@@ -1,6 +1,7 @@
 let focusNode=null
 function candidates(){
  const parent=modal?$("sheet"):$("stage")
+ if(modal?.studio)return [...parent.querySelectorAll("#workshop button:enabled")]
  if(modal?.editor&&!padActive)return [...parent.querySelectorAll(".row")]
  if(!modal&&$("stage").querySelector(".welcome"))return [...$("stage").querySelectorAll(".welcome button")]
  if(!modal&&parent.querySelector(".emptyShelf"))return [...parent.querySelectorAll(".emptyShelf button")]
@@ -56,6 +57,7 @@ function moveSelection(e){
 function navigate(e){
  if(!document.hasFocus())return
  if(modal){
+  if(modal.studio)return workshopKeys(modal.studio,e)
   if(e&(2|1024))return closeDialog()
   if(modal.editor)return editKeys(e)
   if(e&240)focusAt(focusIndex+(e&80?-1:1))
@@ -110,6 +112,10 @@ async function dispatch(s,dir){
  case "go":cycle(n);break
  case "add":add();break
  case "manage":manage();break
+ case "customize":openWorkshop();break
+ case "custom":await workshopAction(modal?.studio,key);break
+ case "paint":if(modal?.studio)setPaint(modal.studio,n);break
+ case "discard":closeDialog(true,true,true);break
  case "files":case "folder":case "art":case "import":{
   uiSound("confirm")
   const chooser=$(op==="import"?"save":op)
@@ -132,13 +138,14 @@ async function dispatch(s,dir){
  case "restart":ask(msg("Redémarrer le jeu ?"),msg("La sauvegarde faite depuis le jeu sera conservée. La reprise automatique repartira de l’écran titre."),()=>launch(g,-1));break
  case "star":
   g.star=!g.star;await saveMeta(g);uiSound(g.star?"success":"close");show(page);toast(g.star?msg("Ajouté aux favoris"):msg("Retiré des favoris"));break
- case "rename":case "search":textEditor(op);break
+ case "search":textEditor(op);break
  case "type":typeKey(n);break
  case "textOK":{
   const v=$("name").value.trim()
   if(modal.editor==="search"){query=v;uiSound("confirm");show(page);break}
   if(!v)return warnUser(msg("Choisis un nom"))
-  g.title=v;await saveMeta(g);uiSound("success");show(page);break
+  if(modal.returnStudio){modal.returnStudio.title=v;workshop(modal.returnStudio)}
+  break
  }
  case "remove":ask(msg("Retirer ce jeu ?"),msg("Tes sauvegardes seront conservées. Tu pourras réimporter la même cartouche à tout moment."),async()=>{
   await removeGame(g);if(current?.g===g)release()
@@ -286,17 +293,17 @@ async function boot(){
   if(!files.length)return
   try{
    if(id==="art"){
-    const g=selected()
-    g.art=await picture(files[0]);await saveMeta(g);uiSound("success");show(page)
+    await loadWorkshopCover(files[0])
    }else if(id==="save")await importSave(selected(),files[0])
    else await ingest(files)
   }catch(err){warnUser(err.message)}
  }
- window.addEventListener("dragover",e=>{e.preventDefault();if(!playing)$("drop").hidden=false})
+ window.addEventListener("dragover",e=>{e.preventDefault();if(!playing&&!modal)$("drop").hidden=false})
  window.addEventListener("dragleave",e=>{if(!e.relatedTarget)$("drop").hidden=true})
  window.addEventListener("drop",e=>{
   e.preventDefault();$("drop").hidden=true
-  ingest([...e.dataTransfer.files]).catch(storageError)
+  if(modal?.studio&&e.dataTransfer.files[0])return loadWorkshopCover(e.dataTransfer.files[0])
+  if(!modal)ingest([...e.dataTransfer.files]).catch(storageError)
  })
  $("search")?.blur()
  tickTime();setInterval(tickTime,15000)

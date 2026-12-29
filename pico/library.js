@@ -50,7 +50,7 @@ function emptyShelf(){
 }
 function gameTile(g){
  const system={gb:"GB",gbc:"GBC",gba:"GBA",n64:"N64"}[g.system]
- const art=g.art?'<img decoding="async" alt="">':cart(g)
+ const art=g.art?'<img '+frameStyle(g.frame)+' decoding="async" alt="">':cart(g)
  const pause=current?.g===g?'<span class="pausedTag">'+icon("pause")+msg("En pause")+'</span>':""
  return '<button class="gameTile '+g.system+'" data-act="pick:'+g.id+'" title="'+esc(g.title)+'" aria-label="'+esc(g.title)+' · '+systems[g.system]+'"><span class="face">'+art+pause+(g.star?'<span class="favorite">'+icon("heart")+'</span>':"")+'</span><span class="tileName"><strong>'+esc(g.title)+'</strong><small>'+system+'</small></span></button>'
 }

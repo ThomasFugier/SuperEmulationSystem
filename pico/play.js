@@ -196,7 +196,7 @@ function input(){
   const [x,y,rx,ry]=pad.axes
   if(playing||Math.abs(x||0)>Math.abs(y||0))mask|=stick(x,64,128,old)
   if(playing||Math.abs(x||0)<=Math.abs(y||0))mask|=stick(y,16,32,old)
-  if(playing&&(prefs.consoleMode||n64)&&Math.hypot(rx||0,ry||0)>.35)mask|=524288
+  if((playing&&(prefs.consoleMode||n64)||modal?.studio)&&Math.hypot(rx||0,ry||0)>.35)mask|=524288
   padState.set(i,mask)
   if((mask&~old)&&!tapped){
    if(!padActive||activeSlot!==i){
@@ -208,12 +208,14 @@ function input(){
  const pad=padActive?pads[activeSlot]:null
  if(n64&&!pad?.buttons[8]?.pressed)view3D.setStick(0,0)
  else view3D.setStick(pad?.axes[2]||0,pad?.axes[3]||0)
+ if(pad&&modal?.studio)moveWithStick(modal.studio,pad.axes[2]||0,pad.axes[3]||0)
  if(pad)return padState.get(activeSlot)&~524288
  let keyboardMask=0
  for(const k of held)keyboardMask|=keyBit(k)
  return keyboardMask
 }
 window.addEventListener("keydown",ev=>{
+ if(modal?.studio&&ev.ctrlKey&&ev.code==="KeyS"){ev.preventDefault();if(!ev.repeat)act("custom:save");return}
  if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.isComposing)return
  if(ev.repeat){
   if(!modal?.editor&&keyBit(ev.code))ev.preventDefault()
@@ -227,7 +229,11 @@ window.addEventListener("keydown",ev=>{
   else $("name")?.focus()
   return
  }
- if(ev.target.tagName==="INPUT")return
+ if(ev.target.tagName==="INPUT"&&!modal?.studio)return
+ if(!playing&&!modal&&inLibrary()&&ev.code==="KeyC"){ev.preventDefault();act("customize");return}
+ if(modal?.studio&&["Minus","Equal","NumpadAdd","NumpadSubtract"].includes(ev.code)){
+  ev.preventDefault();act(ev.code==="Minus"||ev.code==="NumpadSubtract"?"custom:less":"custom:more");return
+ }
  if(ev.code==="F11"){ev.preventDefault();fullscreen();return}
  if(!playing&&ev.code==="Tab"){ev.preventDefault();tapped|=ev.shiftKey?256:512;return}
  if(!playing&&!modal&&inLibrary()&&library.length&&ev.key==="/"){ev.preventDefault();act("search");return}
@@ -250,8 +256,9 @@ function loop(now){
   let keys=input()|tapped;tapped=0
   block&=keys;keys&=~block
   let edge=keys&~prev
-  if((keys&240)!==(prev&240))repeat=now+350
-  else if((keys&240)&&now>repeat){edge|=keys&240;repeat=now+135}
+  const repeatMask=modal?.studio?(240|6144):240
+  if((keys&repeatMask)!==(prev&repeatMask))repeat=now+350
+  else if((keys&repeatMask)&&now>repeat){edge|=keys&repeatMask;repeat=now+(modal?.studio?.moving?70:135)}
   prev=keys
   if(!playing&&(oldPad!==padActive||lastPad!==padActive))hints()
   if(edge&65536)fullscreen()
@@ -262,6 +269,7 @@ function loop(now){
     playing=true;uiSound("resume");flyToGame(true)
    }
   }
+  edge=shelfButton(edge,keys,now)
   if(!busy){
    if(playing)run(now,keys,edge)
    else if(edge){
