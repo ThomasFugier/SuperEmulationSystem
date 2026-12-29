@@ -40,7 +40,7 @@ Open **Edit** to rename a game, change the shell color or choose a PNG, JPEG or 
 
 ## Leave a game for later
 
-- **Taking a break?** Press **Y** or **Esc** during play. The game freezes behind your collection. Select the inserted cartridge or the paused picture to resume.
+- **Taking a break?** Press **Y** or **Esc** during play. Home shows just the paused game and its cartridge. Select either to resume. To browse other games, choose **Grid** with **X** or **L**. Press the same button again to return to the paused game.
 - **Want to replay a favorite moment?** Open **Saves** and use one of three manual slots for that game. The automatic resume point is separate.
 - **Finished playing?** Choose **Eject → Save & eject** to close the game and return to your library. SES stays open. If saving fails, the cartridge stays inserted so you can retry.
 - **Closing the app?** Choose **Settings → Quit SES** or press **Alt + F4**. With a game loaded, confirm **Save & quit**. Use the game’s own save command as well if you want an in-game save.
