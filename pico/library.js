@@ -73,14 +73,20 @@ function gameTile(g){
  return '<button class="gameTile '+g.system+'" data-act="pick:'+g.id+'"'+(backPage?"":' aria-haspopup="dialog"')+' title="'+esc(g.title)+'" aria-label="'+esc(g.title)+' · '+systems[g.system]+'"><span class="face">'+art+pause+(g.star?'<span class="favorite">'+icon("heart")+'</span>':"")+'</span><span class="tileName"><strong>'+esc(g.title)+'</strong><small>'+system+'</small></span></button>'
 }
 function gameDetails(game){
- const detail=[systems[game.system],duration(game)].filter(Boolean).join(" · ")
  const saved=game.slots[0]
- const progress=current?.g===game?msg("En pause"):saved?msg("Reprise auto")+" · "+stamp(saved.date):""
- dialog(game.title,detail,'<div class="gameDetails"><div class="detailsCart" aria-hidden="true">'+cart(game)+'</div><div class="detailsActions">'+
-  (progress?'<small>'+esc(progress)+'</small>':"")+
-  row("play-detail","play",msg("Jouer"),arrow,"primary")+cancel()+'</div></div>')
+ const paused=current?.g===game
+ const time=duration(game)
+ const artwork=game.art?'<img class="detailsAtmosphere" alt="" src="'+esc(game.art)+'">':""
+ const status=paused?icon("pause")+msg("En pause"):saved?icon("save")+msg("Reprise auto")+" · "+stamp(saved.date):""
+ const metadata=[status,time?icon("clock")+time:""].filter(Boolean).map(item=>'<span>'+item+'</span>').join("")
+ openDialog('<div class="gameDetails '+game.system+'"><div class="detailsVisual" aria-hidden="true">'+artwork+
+  '<div class="detailsCart">'+cart(game)+'</div></div><div class="detailsContent"><div class="detailsSystem">'+
+  machine(game.system)+esc(systems[game.system])+'</div><h2>'+esc(game.title)+'</h2>'+
+  (metadata?'<div class="detailsMetadata">'+metadata+'</div>':"")+
+  '<div class="detailsActions"><button type="button" class="detailsPlay" data-act="play-detail">'+icon("play")+
+  '<span>'+msg("Jouer")+'</span><kbd></kbd></button><button type="button" class="detailsBack" data-act="close">'+
+  icon("back")+'<span>'+msg("Retour")+'</span><kbd></kbd></button></div></div></div>',{gameDetails:game})
  $("sheet").setAttribute("aria-label",game.title)
- modal.gameDetails=game
 }
 
 function insertFromGrid(game){

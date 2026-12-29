@@ -65,11 +65,63 @@
  #shelfBar .clearQuery{max-width:6rem}
  .neighbor.deep{display:none}
 }
-#sheet:has(.gameDetails){width:40rem}
-.gameDetails{display:grid;grid-template-columns:11rem minmax(0,1fr);align-items:center;gap:1.55rem}
-.detailsCart{display:grid;place-items:center;min-height:12.3rem;border-radius:1.35rem;background:#e1edf0}
-.detailsCart .cart{font-size:.41rem;rotate:-6deg;filter:drop-shadow(.15rem .42rem .38rem #1b294140)}
-.detailsActions small{display:block;margin:0 .4rem .8rem}
+#dialog:has(.gameDetails){background:#101a35a8;backdrop-filter:blur(.75rem)}
+#sheet:has(.gameDetails){
+ width:min(79rem,92vw);padding:0;background:#11182a;
+ border:1px solid #ffffff36;border-radius:2.1rem;box-shadow:0 2rem 8rem #080c24a3
+}
+.gameDetails{
+ --showcase:#756cde;--dark:#28264f;--light:#ddd8ff;
+ min-height:33rem;display:grid;grid-template-columns:1.04fr 1fr;color:#fff
+}
+.gameDetails.gb{--showcase:#cc9b52;--dark:#453552;--light:#ffebbe}
+.gameDetails.gbc{--showcase:#41aa9c;--dark:#173d49;--light:#c5f9e9}
+.gameDetails.n64{--showcase:#648cd0;--dark:#203a59;--light:#d7e8ff}
+.detailsVisual{
+ position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;
+ background:radial-gradient(ellipse at 42% 34%,var(--showcase) 0%,transparent 73%),linear-gradient(132deg,var(--dark),#181d35 94%)
+}
+.detailsAtmosphere{
+ position:absolute;inset:-12%;z-index:-1;
+ width:124%;height:124%;object-fit:cover;filter:blur(2.6rem) saturate(.85);opacity:.28
+}
+.detailsVisual::before{
+ content:"";position:absolute;inset:calc(50% - 13rem) auto auto calc(50% - 13rem);
+ width:26rem;aspect-ratio:1;border:1px solid #ffffff3d;border-radius:50%;
+ box-shadow:0 0 0 2rem #ffffff08,0 0 0 5rem #ffffff09;
+}
+.detailsVisual::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#fff1,transparent 58%,#070b1f38);pointer-events:none}
+.detailsCart{display:grid;place-items:center;position:relative;z-index:1}
+.detailsCart .cart{font-size:1.16rem;transform:perspective(65rem) rotateY(-12deg) rotateZ(-10deg);filter:drop-shadow(.8rem 1.7rem 1.35rem #090c23a0)}
+.detailsContent{padding:3rem 3.3rem;display:flex;flex-direction:column;justify-content:center;min-width:0;background:radial-gradient(ellipse at 100% -30%,var(--dark),transparent 82%)}
+.detailsSystem{display:flex;align-items:center;gap:.8rem;color:var(--light);font-size:1.05rem;font-weight:650}
+.detailsSystem .machine{width:3.05rem;height:2.25rem}
+#sheet .gameDetails h2{margin:.85rem 0 0;font-size:clamp(23px,3.55rem,4.55vw);line-height:1.04;letter-spacing:-.043em;font-weight:750;text-wrap:pretty}
+#sheet .gameDetails:lang(ja) h2{letter-spacing:0;line-height:1.22}
+.detailsMetadata{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;margin:1.3rem 0 0;color:#c3cee2;font-size:1rem}
+.detailsMetadata span{display:inline-flex;align-items:center;gap:.48rem}
+.detailsMetadata svg{width:1.22rem;height:1.22rem;color:var(--light)}
+.detailsActions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.25rem;margin-top:2.45rem}
+#sheet .detailsActions button{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:3.75rem;margin:0;padding:0 1.34rem;border-radius:3rem;font-size:1.13rem;font-weight:700;white-space:nowrap}
+#sheet .detailsActions .detailsPlay{background:var(--light);color:#182034;min-width:11.2rem}
+.detailsPlay svg{fill:currentColor}
+#sheet .detailsActions .detailsBack{background:transparent;color:#dae4f6;padding-inline:.7rem}
+#sheet .detailsActions button:hover{translate:0 -.14rem}
+#sheet .detailsActions .detailsPlay:hover{background:#fff}
+#sheet .detailsActions .detailsBack:hover{background:#ffffff16}
+#sheet .detailsActions .onFocus,#sheet .detailsActions button:focus-visible{
+ box-shadow:0 0 0 .16rem #11182a,0 0 0 .31rem var(--light)!important
+}
+.detailsActions kbd{background:#ffffff1a;box-shadow:none;color:inherit;font-size:.81rem}
+.detailsPlay kbd{background:#15213a1c}
+#shell.using-pad~#dialog .detailsActions kbd{border-radius:50%}
+@media(max-aspect-ratio:1/1){
+ .gameDetails{grid-template-columns:1fr}
+ .detailsVisual{min-height:22rem}
+ .detailsCart .cart{font-size:.77rem}
+ .detailsContent{padding:2rem 2.5rem}
+ .detailsActions{margin-top:1.5rem}
+}
 #gridInsertion{
  position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;
  background:radial-gradient(ellipse at 50% 50%,#e7f8fff0 7%,#edf6fbbc 48%,#c9dfe894 100%);

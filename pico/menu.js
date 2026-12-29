@@ -202,16 +202,24 @@ function settings(){
  return '<section class="panel settings"><div class="bar"><h1>'+msg("Réglages")+'</h1>'+pill("full","full",msg("Plein écran"))+'</div><div class="settingsGroups">'+game+system+'</div><div class="settingsActions">'+actions+'</div></section>'
 }
 function dialog(title,detail,html,callback){
+ openDialog("<h2>"+esc(title)+"</h2><p>"+esc(detail)+"</p>"+html+'<div id="modalHints"></div>',{callback})
+}
+function openDialog(html,state){
  if(!modal?.guide)uiSound("confirm")
- modal={callback,origin:modal?.origin||focusNode?.dataset.act,cursor:modal?.cursor??focusIndex}
+ modal={...state,origin:modal?.origin||focusNode?.dataset.act,cursor:modal?.cursor??focusIndex}
  $("notice").textContent=""
  $("sheet").removeAttribute("aria-label")
- $("sheet").innerHTML="<h2>"+esc(title)+"</h2><p>"+esc(detail)+"</p>"+html+'<div id="modalHints"></div>'
+ $("sheet").innerHTML=html
  modalHints()
  $("dialog").hidden=false;menuMotion.openSheet();focusAt(0)
 }
 function modalHints(){
  if(modal?.studio)return studioHints(modal.studio)
+ if(modal?.gameDetails){
+  $("sheet").querySelector(".detailsPlay kbd").textContent=padActive?"A":msg("Entrée")
+  $("sheet").querySelector(".detailsBack kbd").textContent=padActive?"B":msg("Échap")
+  return
+ }
  $("modalHints").innerHTML=confirmationHints()
 }
 function closeDialog(restore=true,audible=restore,force=false){

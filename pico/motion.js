@@ -179,6 +179,8 @@ const menuMotion=(()=>{
   stop($("dialog"))
   play($("sheet"),[{opacity:.44,transform:"translateY(1.05rem) scale(.93)"},{opacity:1,transform:"none"}],320,spring)
   if($("sample"))enter($("sample"),-.6,1,55)
+  const cartridge=$("sheet").querySelector(".detailsCart")
+  if(cartridge)enter(cartridge,-1.15,.85,55)
  }
  function hideSheet(soft){
   const dialog=$("dialog"),sheet=$("sheet")
