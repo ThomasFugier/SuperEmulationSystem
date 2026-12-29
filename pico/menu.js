@@ -39,7 +39,8 @@ function hints(){
  $("hints").innerHTML=resume+viewHint+key("A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
  let actions=""
  if(browsing){
-  actions=current?'<button data-act="eject">'+icon("eject")+msg("Éjecter")+'</button>':'<button data-act="add">'+icon("plus")+msg("Ajouter")+'</button>'
+  if(!current)actions='<button data-act="add">'+icon("plus")+msg("Ajouter")+'</button>'
+  else if(!sessionHome())actions='<button data-act="eject">'+icon("eject")+msg("Éjecter")+'</button>'
   if(main){
    const help=padActive?msg("Maintenir X"):"C"
    const manage=msg("Gérer")+" · "+(padActive?"⧉":"M")
@@ -95,7 +96,10 @@ function scene(){
   return extra+'<button aria-label="'+esc(game.title)+'" class="step '+side+'" data-act="go:'+dir+'">'+icon(dir<0?"back":"next")+'</button>'+(games.length>2||dir>0?'<button class="neighbor '+side+'" data-rack="'+game.id+'" data-act="go:'+dir+'">'+cart(game)+'</button>':"")
  }
  const center=paused?projection():'<button id="heroCart" data-rack="'+g.id+'" aria-label="'+msg("Insérer la cartouche")+'">'+cart(g)+'</button>'
- return '<div id="scene" class="'+(paused?"projecting":"")+'"><div id="title"><h1>'+esc(g.title)+'</h1><div class="line">'+(g.star?icon("heart"):"")+systems[g.system]+(paused?'<span class="badge">'+msg("En pause")+'</span>':"")+'</div></div><div id="rack">'+(games.length>1?side(-1,"left")+side(1,"right"):"")+center+'</div><button id="receiver" data-act="launch"><span class="center">'+(current?icon("play"):"")+(paused?msg("Reprendre"):msg("Jouer"))+'</span></button></div>'
+ const controls=paused
+  ?'<div id="sessionActions"><button id="receiver" class="pill" data-act="launch"><span class="center">'+icon("play")+msg("Reprendre")+'</span></button>'+pill("eject","eject",msg("Éjecter"))+'</div>'
+  :'<button id="receiver" data-act="launch"><span class="center">'+msg("Jouer")+'</span></button>'
+ return '<div id="scene" class="'+(paused?"projecting":"")+'"><div id="title"><h1>'+esc(g.title)+'</h1><div class="line">'+(g.star?icon("heart"):"")+systems[g.system]+(paused?'<span class="badge">'+msg("En pause")+'</span>':"")+'</div></div><div id="rack">'+(games.length>1?side(-1,"left")+side(1,"right"):"")+center+'</div>'+controls+'</div>'
 }
 // The rack ends inside the slot. Leave just the cartridge's top grip visible.
 function seatDistance(b){

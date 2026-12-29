@@ -8,13 +8,20 @@
 #dock:after{height:.42rem;border-radius:.65rem .65rem 0 0;background:white;box-shadow:0 -.14rem .55rem #a2ffff,0 -.2rem 1.4rem #12d6f1}
 #dock:hover:after{box-shadow:0 -.22rem 1rem #fff,0 -.44rem 1.8rem #18d0ef}
 #shell:has(.insert) #dock{translate:-50% 110%}
-#shell:has(#dock:not([hidden])) #receiver{
- bottom:calc(var(--footer) + .4rem);width:auto;min-width:10rem;padding:0 1.55rem;height:3.15rem;border-radius:3rem;
- background:#fffD;box-shadow:0 .24rem .9rem #34577c20;color:var(--ink);font-weight:700
+#sessionActions{
+ position:absolute;bottom:calc(var(--footer) + .4rem);left:50%;translate:-50% 0;z-index:4;
+ display:grid;grid-template-columns:repeat(2,minmax(10rem,1fr));gap:1rem
 }
-#shell:has(#dock:not([hidden])) #receiver.onFocus{box-shadow:0 0 0 .14rem white,0 0 0 .3rem #15abae,0 .38rem 1.4rem #318ba539!important}
-#shell:has(#dock:not([hidden])) #receiver .center{position:static;flex-direction:row;gap:.45rem;translate:0}
-#shell:has(#dock:not([hidden])) #receiver .center:after,#shell:has(#dock:not([hidden])) #receiver:before,#shell:has(#dock:not([hidden])) #receiver:after{display:none}
+#sessionActions #receiver{position:static;translate:none;width:auto;color:var(--ink)}
+#sessionActions .pill{
+ height:3.15rem;padding:0 1.4rem;background:#fffd;box-shadow:0 .24rem .9rem #34577c20;font-size:1.13rem
+}
+#sessionActions [data-act="eject"]{color:#a7293d}
+#sessionActions [data-act="eject"] svg{width:1.2rem;height:1.2rem;fill:currentColor;stroke:none}
+#sessionActions .pill:hover{background:white}
+#sessionActions .pill.onFocus{box-shadow:0 0 0 .14rem white,0 0 0 .3rem #15abae,0 .38rem 1.4rem #318ba539!important}
+#sessionActions #receiver .center{position:static;flex-direction:row;gap:.45rem;translate:0}
+#sessionActions #receiver .center:after,#sessionActions #receiver:before,#sessionActions #receiver:after{display:none}
 #receiver .center svg{width:1.2rem;height:1.2rem;fill:currentColor}
 #scene.insert #receiver{opacity:0}
 #shell:has(#dock:not([hidden])) #rack{--mid:48%}
@@ -29,7 +36,7 @@
 #scene.projecting #title .line{color:#394e68}
 #hologram{position:absolute;left:50%;top:var(--mid);translate:-50% -50%;width:46vw;height:52vh}
 #hologram:active{transform:none}
-#shell.seating :is(#receiver,.badge,#actions,#hints){visibility:hidden}
+#shell.seating :is(#sessionActions,#receiver,.badge,#actions,#hints){visibility:hidden}
 #game.flying{z-index:8;pointer-events:none}
 #game.flying #return,#game.flying #optics{display:none}
 @media(prefers-reduced-motion:reduce){#dock,#heroCart{animation:none!important;transition:none!important}}

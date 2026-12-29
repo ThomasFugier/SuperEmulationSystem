@@ -7,6 +7,7 @@ function candidates(){
  if(!modal&&parent.querySelector(".emptyShelf"))return [...parent.querySelectorAll(".emptyShelf button")]
  if(!modal&&page==="list")return [...$("grid").children]
  if(!modal&&page!=="home")return [...parent.querySelectorAll(".grid button,.console,.slotgrid button,.stack button"),...parent.querySelectorAll(".bar button")]
+ if(!modal&&$("sessionActions"))return [...$("sessionActions").children]
  if(!modal&&$("receiver"))return [$("receiver")]
  return [...parent.querySelectorAll("button[data-act]")]
 }
@@ -36,6 +37,7 @@ function homeKeys(e){
   else focusOn(e&16?tabs.querySelector(".on"):actions.querySelector("button"))
  }else if(e&192){
   const dir=e&64?-1:1
+  if(!bar&&sessionHome())return focusAt(dir>0?1:0)
   if(!bar)return cycle(dir)
   const group=[...bar.querySelectorAll("button")]
   focusOn(group[(group.indexOf(focusNode)+dir+group.length)%group.length])
