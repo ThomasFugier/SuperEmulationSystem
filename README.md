@@ -1,55 +1,64 @@
 # Super Emulation System
 
-A Windows x64 emulator for Game Boy, Game Boy Color, Game Boy Advance and Nintendo 64. Use a keyboard or an Xbox controller. The interface supports English, French, Japanese, German, Italian and Spanish.
+**Four classic systems, one controller.** SES turns a Windows PC into a console for your own Game Boy, Game Boy Color, Game Boy Advance and Nintendo 64 games.
 
-[Download the Windows ZIP](https://github.com/ThomasFugier/SuperEmulationSystem/archive/refs/heads/Product.zip)
+[**Download for Windows x64**](https://github.com/ThomasFugier/SuperEmulationSystem/archive/refs/heads/Product.zip) · [Player guide](https://github.com/ThomasFugier/SuperEmulationSystem/tree/Product#readme) · [Website](https://github.com/ThomasFugier/SuperEmulationSystem/tree/website) · [Buy me a coffee](https://buymeacoffee.com/Thomas.f.g)
 
-## Play
+![The SES cartridge rack with a Game Boy game selected](https://raw.githubusercontent.com/ThomasFugier/SuperEmulationSystem/website/assets/library.jpg)
 
-On `main`, run **Super Emulation System.exe** directly from the repository root. No build or branch switch is needed. Close the app before pulling updates. Both branches use the same local `Data` and `Saves` folders in a shared checkout.
+Browse your collection by cover or flip through cartridges. Choose the shell color and label you remember, slide a game into the slot, then press **Y** or **Esc** to pause. Your cartridge stays in place while you browse. Select it to pick up where you left off.
 
-To install from the Windows ZIP, follow these steps.
+SES opens in English and also supports French, German, Italian, Japanese and Spanish. Games and console firmware are not included.
 
-1. Extract the entire ZIP into a writable folder on Windows 10 or 11. Keep the System folder beside the executable.
-2. Run **Super Emulation System.exe**. The app needs the Microsoft Edge WebView2 Runtime and .NET Framework 4.8.
-3. Select **Add games**, choose your own files or drop them into the window. Supported extensions are .gb, .gbc, .gba, .z64, .v64 and .n64. The library starts empty.
+## Find your way around
 
-Windows opens fullscreen the first time and remembers fullscreen, windowed or maximized mode in `Data/display.txt`. Press **F** or use the fullscreen button to switch. Skip the startup animation with **Enter**, **A** on the controller, or a click.
+| Branch | What lives here |
+| --- | --- |
+| [`main`](https://github.com/ThomasFugier/SuperEmulationSystem/tree/main) | Application source, Windows host, tests and a ready-to-run copy of the latest published build. |
+| [`Product`](https://github.com/ThomasFugier/SuperEmulationSystem/tree/Product) | The Windows download and its player guide. This is the branch the website delivers. |
+| [`website`](https://github.com/ThomasFugier/SuperEmulationSystem/tree/website) | The English and French product page, screenshots and browser interactions. |
 
-In **Games**, press **L** on the keyboard or **X** on the controller to switch between cartridges and the grid. **Page Up / Page Down** or **LT / RT** cycle through systems and favorites. Each collection remembers its last selection. Use the arrows, D-pad or left stick to browse, then **Enter** or **A** to play. Press **/** to search, or **M** or **View** to manage the selected game. You can also right-click a cover in the grid.
+Already on `main`? Run **Super Emulation System.exe** at the repository root. Close SES before pulling an update. Local source edits take effect after a rebuild.
 
-Select **Edit**, press **C** or hold **X** on your controller to customize a game. Choose a shell color, rename the game or pick a PNG, JPEG or WebP cover. Drag the artwork and use the mouse wheel to zoom. On a controller, use the right stick to move the image and **LT / RT** to zoom. You can also choose **Move** and use the D-pad or left stick. Press **Y** or **Ctrl + S** to save. Changes stay with your local library.
+## Inside the app
 
-Press **Esc** or **Y** to pause and go home. The cartridge stays in the slot while you browse. The paused game stays centred behind the menu at 94% of its playing size. A WebGL shader gradually softens the picture, with a simpler blur on systems without WebGL 2. Select the picture or the inserted cartridge to resume. The game and audio remain paused during the preview. Turn off **Menu animations** in Settings or enable reduced motion in Windows to skip the menu effects and transitions. **V** or **X** switches between the game and the 3D view. Open **Settings → Controls** for the selected console. On N64, LT is Z and the right stick controls the C buttons. Hold View while moving the right stick to zoom. Rewind is available on the handheld systems.
+| Location | Responsibility |
+| --- | --- |
+| [windows/](windows/) | C# launcher, WebView2 host, window state and disk backups. |
+| [pico/](pico/) | Library, controller navigation, cartridge editor, localization, playback and menu transitions. |
+| [web/engine.js](web/engine.js) and [lib/](lib/) | Emulation code and bundled dependencies, including binjgb, mGBA and N64Wasm. |
+| [tests/](tests/) and [tools/](tools/) | Browser checks, Windows smoke tests, packaging and release validation. |
 
-With a cartridge inserted, choose **Eject & quit** on Home or in Settings. From Resume, press **Down** and **A** or **Enter**. Windows also shows the same confirmation for **Alt+F4** and the window close button. **Save & quit** writes an automatic resume point and waits for Windows to confirm the disk backup before ejecting. You can cancel or retry a failed save. Use the game's own save command first if you also want an in-game save.
+The Windows executable embeds the interface assembled by [pico/build.cjs](pico/build.cjs). The product website ships separately.
 
-**Data** stores your private library, preferences and active saves. **Saves** holds .sav and .ses backups. Keep both directories when updating. Earlier .pico files are supported.
+## Build on Windows
 
-Cover lookup is optional. Only recognized public game titles are used to request images. Disable online covers in Settings for offline use.
+Use PowerShell on 64-bit Windows 10 or 11 with Node.js 22 and .NET Framework 4.8. The app needs the Microsoft Edge WebView2 Runtime. The build downloads and verifies the pinned WebView2 SDK on first use.
 
-## Build and test
-
-The main branch contains the application, Windows host, tests, notices and pinned engine binaries. The Product branch has a separate history and contains just the Windows package. Never run the package inside a release staging directory.
-
-From PowerShell on Windows x64 with Node 22 and .NET Framework 4.8 installed, run the following in a fresh checkout.
+From a fresh checkout, build and verify the release package.
 
 ```powershell
 ./tools/build.ps1
 node tools/check-product.cjs .build/Product
 ```
 
-The build verifies the pinned Microsoft WebView2 SDK package and uses the .NET Framework C# compiler. No ROM argument or game folder is accepted by the bundler. Use a new output directory for each build.
+Use a fresh output folder for every build. Keep the release folder pristine. Launching the app there creates local data and invalidates the package check.
 
-For the embedded UI test, pass a directory containing an installed playwright-core package to `node tests/browser.cjs`. For the native smoke test, use a separate empty directory.
+### Run the tests
+
+The interface suite uses Chrome and Playwright Core. Pass the directory that contains `node_modules/playwright-core`. The two Windows launches check that a saved game survives closing and reopening SES.
 
 ```powershell
+npm install --prefix .build/browser --no-save playwright-core
+node tests/browser.cjs .build/browser
 ./tools/build.ps1 -TestBuild -Output .build/DesktopTest
 ./tools/test-desktop.ps1 -Folder .build/DesktopTest
 ```
 
-## Publish
+## Publish a Windows build
 
-Run **Actions → Windows product → Run workflow** on main. The job builds the app from a clean checkout, checks the package contents and tests persistence in a separate directory before updating both branches together. The same validated package is committed to the root of main and to Product. Local source edits only appear in the executable after a new build. The download link always points to the latest successful package.
+Run [Windows product](https://github.com/ThomasFugier/SuperEmulationSystem/actions/workflows/product.yml) on `main`. The workflow builds from a clean checkout, validates the file list and tests saving and resuming in a separate folder. It publishes the same executable to `main` and `Product` together.
 
-See [third-party notices and source links](THIRD-PARTY.md). No games, BIOS images, personal configuration or save files are distributed.
+Edit [windows/Product.md](windows/Product.md) to update the player guide bundled as `Product/README.md`. This page stays on `main`. Keep local games, `Data/` and personal saves out of commits and distribution folders.
+
+[Third-party credits and source links](THIRD-PARTY.md) · SES is independent of Nintendo.

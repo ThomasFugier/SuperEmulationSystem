@@ -42,6 +42,7 @@ $credits = @{
     'THIRD-PARTY.md'='Sources.txt'
 }
 foreach ($item in $credits.Keys) { Copy-Item -LiteralPath (Join-Path $root $item) -Destination (Join-Path $licenses $credits[$item]) }
+Copy-Item -LiteralPath (Join-Path $root 'windows/Product.md') -Destination (Join-Path $Output 'README.md')
 Copy-Item -LiteralPath (Join-Path $root 'windows/Saves.txt') -Destination (Join-Path $Output 'Saves/README.txt')
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $exe = Join-Path $Output 'Super Emulation System.exe'

@@ -2,7 +2,7 @@
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict")
 const folder=path.resolve(process.argv[2])
 const expected=[
- "Super Emulation System.exe","Saves/README.txt",
+ "Super Emulation System.exe","Saves/README.txt","README.md",
  ...["Microsoft.Web.WebView2.Core.dll","Microsoft.Web.WebView2.WinForms.dll","WebView2Loader.dll"].map(s=>"System/"+s),
  ...["WebView2-LICENSE","WebView2-NOTICE","binjgb","mGBA","N64Wasm","ParaLLEl-N64","PressStart2P","Three","Sources"].map(s=>"System/Licenses/"+s+".txt")
 ]
@@ -16,6 +16,8 @@ function list(dir){
  })
 }
 assert.deepEqual(list(folder).sort(),expected.sort())
+const guide=fs.readFileSync(path.join(__dirname,"../windows/Product.md"))
+assert(fs.readFileSync(path.join(folder,"README.md")).equals(guide),"Unexpected product guide")
 const exe=fs.readFileSync(path.join(folder,expected.find(n=>n.endsWith(".exe"))))
 const html=Buffer.from(require("../pico/build.cjs"))
 assert.equal(exe.toString("ascii",0,2),"MZ")

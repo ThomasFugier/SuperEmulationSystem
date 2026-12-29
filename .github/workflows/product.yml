@@ -46,10 +46,10 @@ jobs:
           Set-Location -LiteralPath $env:GIT_WORK_TREE
           git read-tree --empty
           if ($LASTEXITCODE) { throw 'Failed to initialize the package index' }
-          git -c core.autocrlf=false add -- 'Super Emulation System.exe' System Saves/README.txt
+          git -c core.autocrlf=false add -- 'Super Emulation System.exe' System Saves/README.txt README.md
           if ($LASTEXITCODE) { throw 'Failed to stage package' }
           $files = @(git ls-files)
-          if ($files.Count -ne 14) { throw 'Unexpected release file count' }
+          if ($files.Count -ne 15) { throw 'Unexpected release file count' }
           $tree = git write-tree
           if ($LASTEXITCODE) { throw 'Cannot write product tree' }
           $parent = @()
@@ -62,13 +62,16 @@ jobs:
           }
           $commit = git commit-tree $tree @parent -m "[Codex] Windows x64 from $env:GITHUB_SHA"
           if ($LASTEXITCODE) { throw 'Cannot commit product' }
-          # Reuse the exact validated blobs on main. Leave all source files intact.
+          # Share only the runtime files. Each branch has its own root README.
+          $files = @($files | Where-Object { $_ -ne 'README.md' })
           git read-tree $env:GITHUB_SHA
           if ($LASTEXITCODE) { throw 'Cannot read main tree' }
           git restore --source=$commit --staged -- @files
           if ($LASTEXITCODE) { throw 'Cannot stage the Windows package on main' }
           $devTree = git write-tree
           if ($LASTEXITCODE) { throw 'Cannot write main tree' }
+          git diff --exit-code --no-renames $env:GITHUB_SHA $devTree -- README.md
+          if ($LASTEXITCODE) { throw 'Main README was changed by the package sync' }
           git diff --exit-code --no-renames $commit $devTree -- @files
           if ($LASTEXITCODE) { throw 'Different binaries on main and Product' }
           $dev = git commit-tree $devTree -p $env:GITHUB_SHA -m "[Codex] Sync Windows package from $env:GITHUB_SHA"
