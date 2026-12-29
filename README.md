@@ -15,6 +15,7 @@ The one-page home of **Super Emulation System**, a Windows emulator for four cla
 Download [the website ZIP](https://github.com/ThomasFugier/SuperEmulationSystem/archive/refs/heads/website.zip), extract it and open **index.html** in a browser. The page runs directly from disk. Fonts, cartridge artwork and screenshots are bundled in [assets/](assets/).
 
 - Open the page without a section link to see the SES startup animation. It plays once per tab. Click the header logo at the top to replay it.
+- The trailer under the header plays muted and loops while it is on screen. Select **Watch with sound** to restart it with music, or drag the progress bar to seek.
 - Select a cartridge or swipe the stack. On a desktop, move the pointer over the red header to shift the holographic light.
 - Choose a moment in the **In action** gallery, enlarge the screenshot and use the arrow keys to browse. Press **Esc** to close the viewer.
 - Select **EN** to switch to French. The site remembers the language on that browser when local storage is available.
@@ -28,6 +29,10 @@ Download [the website ZIP](https://github.com/ThomasFugier/SuperEmulationSystem/
 | [site.js](site.js) | Language switching, logo flight, carousel, screenshot viewer and keyboard interactions. |
 | [assets/](assets/) | SES identity, cartridge artwork, fonts and localized captures. |
 
+### Replace the trailer
+
+The page picks one of three files, all 55 seconds long: [trailer-av1.mp4](assets/trailer-av1.mp4) (1080p), [trailer.mp4](assets/trailer.mp4) (1080p H.264 fallback) and [trailer-720.mp4](assets/trailer-720.mp4) (phones). [trailer.jpg](assets/trailer.jpg) is the still shown before playback. If the length changes, update `max` on the `.seek` input in `index.html`. The first and last frames are white so the loop is seamless.
+
 ### Keep both languages in sync
 
 English is the default text in the markup. Put the French equivalent in `data-fr` and translated accessibility labels in `data-label`. Page titles, replay hints and screenshot descriptions live in `site.js`.
@@ -36,8 +41,8 @@ Each gallery panel uses its `data-panel` value as a filename. For example, the l
 
 ## Before publishing
 
-1. Check the header, cartridge selector and screenshot viewer on a phone and a desktop in both languages.
-2. Open `#systems`, `#experience` and `#faq` directly. Section links and reduced-motion preferences should skip the startup sequence.
+1. Check the header, trailer, cartridge selector and screenshot viewer on a phone and a desktop in both languages.
+2. Open `#trailer`, `#systems`, `#experience` and `#faq` directly. Section links and reduced-motion preferences should skip the startup sequence.
 3. Check both download buttons against the [Product ZIP](https://github.com/ThomasFugier/SuperEmulationSystem/archive/refs/heads/Product.zip). The GitHub links should open [Product](https://github.com/ThomasFugier/SuperEmulationSystem/tree/Product), and the coffee buttons should open [Thomas’s support page](https://buymeacoffee.com/Thomas.f.g).
 4. Serve `index.html`, `style.css`, `site.js` and `assets/` together, preserving their relative paths. The Windows application is distributed separately.
 

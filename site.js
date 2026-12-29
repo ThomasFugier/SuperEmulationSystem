@@ -118,6 +118,63 @@ gallery.addEventListener("pointerup",e=>{
  }
  down=null
 })
+// The trailer loops silently while it is on screen. It stops as soon as it leaves
+// the view, and a manual pause is respected when it comes back.
+{
+ const section=$("#trailer"),film=section.querySelector("video"),glow=section.querySelector(".glow"),paint=glow.getContext("2d")
+ const bar=section.querySelector(".seek")
+ let held=motion.matches||Boolean(navigator.connection?.saveData),frame=0,last=0
+ film.controls=false
+ film.muted=true
+ section.classList.add("ready")
+ function start(){return film.play().catch(error=>{if(error.name!=="AbortError"){held=true;state()}})}
+ function state(){
+  section.classList.toggle("loud",!film.muted)
+  section.classList.toggle("running",!film.paused)
+ }
+ function tick(now){
+  frame=film.paused?0:requestAnimationFrame(tick)
+  bar.value=film.currentTime
+  bar.style.setProperty("--done",film.currentTime/bar.max)
+  // A 32-pixel copy of the picture, blurred in CSS, lights the page around it.
+  if((now-last>90||film.paused)&&film.readyState>1){last=now;paint.drawImage(film,0,0,32,18)}
+ }
+ function refresh(){state();if(!frame)frame=requestAnimationFrame(tick)}
+ for(const type of ["play","pause","volumechange","seeked"])film.addEventListener(type,refresh)
+ function hold(){if(film.paused){held=false;start()}else{held=true;film.pause()}}
+ section.querySelector(".hold").onclick=hold
+ film.onclick=hold
+ section.querySelector(".sound").onclick=()=>{
+  if(film.muted){film.muted=false;film.currentTime=0;held=false;start()}
+  else film.muted=true
+ }
+ bar.oninput=()=>{
+  const time=Number(bar.value)
+  bar.style.setProperty("--done",time/bar.max)
+  if(film.readyState)film.currentTime=time
+  else{film.addEventListener("loadedmetadata",()=>{film.currentTime=time},{once:true});film.load()}
+ }
+ const full=section.querySelector(".full")
+ full.hidden=!film.requestFullscreen&&!film.webkitEnterFullscreen
+ full.onclick=()=>film.requestFullscreen?film.requestFullscreen().catch(()=>{}):film.webkitEnterFullscreen()
+ document.addEventListener("fullscreenchange",()=>{film.controls=document.fullscreenElement===film})
+ if("IntersectionObserver" in window)new IntersectionObserver(([entry])=>{
+  if(!entry.isIntersecting)film.pause();else if(!held)start()
+ },{threshold:.2}).observe(section.querySelector(".player"))
+ motion.addEventListener("change",()=>{if(motion.matches){held=true;film.pause()}})
+ // It leans back under the header, then straightens up as it scrolls into view.
+ let waiting=0
+ function lean(){
+  waiting=0
+  const box=section.getBoundingClientRect(),k=(innerHeight-box.top)/Math.min(box.height+40,innerHeight)
+  section.style.setProperty("--lean",motion.matches?0:Math.min(1,Math.max(0,1-k)).toFixed(4))
+ }
+ const queue=()=>{if(!waiting)waiting=requestAnimationFrame(lean)}
+ addEventListener("scroll",queue,{passive:true})
+ addEventListener("resize",queue)
+ motion.addEventListener("change",queue)
+ lean()
+}
 // A spring brings the hologram back to rest when the pointer leaves.
 for(const section of [$(".red"),$(".experience")]){
  let frame,x=0,y=0,tx=0,ty=0

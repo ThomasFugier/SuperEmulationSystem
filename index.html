@@ -18,6 +18,11 @@
    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></symbol>
+   <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9q2.5 3 0 6M18.5 6q5 6 0 12"/></symbol>
+   <symbol id="mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 19V5L7.5 9.5zM16 9.5l5 5m0-5-5 5"/></symbol>
+   <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+   <symbol id="hold" viewBox="0 0 24 24"><path d="M8.5 5.5v13m7-13v13" stroke-width="3.6"/></symbol>
+   <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
    <symbol id="spark" viewBox="0 0 13 13"><path d="M5 0h3v3h2v2h3v3h-3v2H8v3H5v-3H3V8H0V5h3V3h2Z" fill="currentColor" stroke="none"/></symbol>
    <symbol id="heart" viewBox="0 0 13 12"><path d="M1 1h1V0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1Z" fill="currentColor" stroke="none"/></symbol>
   </svg>
@@ -38,6 +43,7 @@
    <header class="wrap">
     <a class="brand" href="#top" aria-label="Super Emulation System"><img src="assets/ses.svg" alt="SES" width="124" height="48"><span>Super<br>Emulation<br>System</span></a>
     <nav id="nav" aria-label="Menu">
+     <a href="#trailer">Trailer</a>
      <a href="#systems" data-fr="Consoles">Systems</a>
      <a href="#experience" data-fr="En images">In action</a>
      <a href="#faq">FAQ</a>
@@ -78,6 +84,22 @@
     </div>
    </main>
   </div>
+  <section id="trailer" class="wrap" aria-label="Super Emulation System trailer" data-label="Bande-annonce de Super Emulation System">
+   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+   <div class="player">
+    <video muted loop playsinline controls preload="none" width="1920" height="1080" poster="assets/trailer.jpg">
+     <source media="(max-width:700px)" src="assets/trailer-720.mp4" type="video/mp4">
+     <source src="assets/trailer-av1.mp4" type='video/mp4; codecs="av01.0.09M.08,mp4a.40.2"'>
+     <source src="assets/trailer.mp4" type="video/mp4">
+    </video>
+    <div class="playerBar">
+     <button class="sound"><svg class="off"><use href="#mute"/></svg><svg class="on"><use href="#sound"/></svg><span class="off" data-fr="Regarder avec le son">Watch with sound</span><span class="on" data-fr="Couper le son">Mute</span></button>
+     <input class="seek" type="range" min="0" max="55" step="0.1" value="0" aria-label="Playback position" data-label="Position dans la vidéo">
+     <button class="hold"><svg class="paused"><use href="#play"/></svg><svg class="playing"><use href="#hold"/></svg><span class="paused hush" data-fr="Lire la vidéo">Play video</span><span class="playing hush" data-fr="Mettre la vidéo en pause">Pause video</span></button>
+     <button class="full" aria-label="Full screen" data-label="Plein écran"><svg><use href="#expand"/></svg></button>
+    </div>
+   </div>
+  </section>
   <section id="systems" class="wrap" aria-label="Systems" data-label="Consoles">
    <div class="system"><span class="machine dmg"></span><div>Game Boy<small>.gb</small></div></div>
    <div class="system"><span class="machine color"></span><div>Game Boy Color<small>.gbc</small></div></div>
