@@ -117,7 +117,7 @@ function home(saves=false){
  if(!reversing){settleFlight();current.pausedImage=null}
  $("shell").hidden=false;$("speed").textContent=""
  $("notice").textContent=""
- prefs.selected=current.g.id
+ query="";prefs.selected=current.g.id
  if(!visibleGames().includes(current.g))prefs.filter="all"
  block=input()
  if(!reversing)show(saves?"saves":"home")
@@ -181,7 +181,7 @@ function stick(value,minus,plus,old){
  if(value > ((old&plus) ? .35 : .56))return plus
  return 0
 }
-function keyBit(code){return (playing&&current.g.system==="n64"&&n64Keys[code])||keyboard[code]||0}
+function keyBit(code){return (!playing&&(code==="PageUp"?4096:code==="PageDown"?2048:0))||(playing&&current.g.system==="n64"&&n64Keys[code])||keyboard[code]||0}
 function input(){
  const n64=playing&&current.g.system==="n64"
  if(!document.hasFocus())return 0
@@ -230,7 +230,7 @@ window.addEventListener("keydown",ev=>{
  if(ev.target.tagName==="INPUT")return
  if(ev.code==="F11"){ev.preventDefault();fullscreen();return}
  if(!playing&&ev.code==="Tab"){ev.preventDefault();tapped|=ev.shiftKey?256:512;return}
- if(!playing&&!modal&&page==="list"&&ev.key==="/"){ev.preventDefault();act("search");return}
+ if(!playing&&!modal&&inLibrary()&&library.length&&ev.key==="/"){ev.preventDefault();act("search");return}
  if(ev.code==="KeyV"&&playing){if(!ev.repeat)tapped|=32768;return}
  if(ev.code==="Escape"&&!playing&&!modal&&page!=="home"){ev.preventDefault();tapped|=262144;return}
  if(keyBit(ev.code)){

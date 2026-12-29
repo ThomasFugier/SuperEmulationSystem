@@ -3,6 +3,8 @@ function candidates(){
  const parent=modal?$("sheet"):$("stage")
  if(modal?.editor&&!padActive)return [...parent.querySelectorAll(".row")]
  if(!modal&&$("stage").querySelector(".welcome"))return [...$("stage").querySelectorAll(".welcome button")]
+ if(!modal&&parent.querySelector(".emptyShelf"))return [...parent.querySelectorAll(".emptyShelf button")]
+ if(!modal&&page==="list")return [...$("grid").children]
  if(!modal&&page!=="home")return [...parent.querySelectorAll(".grid button,.console,.slotgrid button,.stack button"),...parent.querySelectorAll(".bar button")]
  if(!modal&&$("receiver"))return [$("receiver")]
  return [...parent.querySelectorAll("button[data-act]")]
@@ -12,8 +14,9 @@ function focusOn(node){
  focusNode=node||null
  if(!focusNode)return
  focusNode.classList.add("onFocus")
- const idx=candidates().indexOf(node)
+ const idx=!modal&&$("shelfBar")?.contains(node)?-1:candidates().indexOf(node)
  if(idx>=0)focusIndex=idx
+ if(!modal&&node.classList.contains("gameTile"))readTile(node)
  focusNode.scrollIntoView({block:"nearest",inline:"nearest"})
 }
 function focusAt(i){
@@ -38,18 +41,6 @@ function homeKeys(e){
 function moveSelection(e){
  const nodes=candidates(),i=focusIndex,dir=e&80?-1:1,horizontal=e&192
  if(page==="settings"&&horizontal&&focusNode?.dataset.act.startsWith("opt:"))return act(focusNode.dataset.act,dir)
- if(page==="list"){
-  const grid=$("grid"),count=grid.querySelectorAll("button").length
-  const cols=getComputedStyle(grid).gridTemplateColumns.split(" ").length
-  if(i>=count){
-   if(horizontal)return focusAt(count+(i-count+dir+3)%3)
-   return focusAt(count?(dir>0?0:count-1):i+dir)
-  }
-  if(!horizontal){
-   if(i+cols*dir<0||i+cols*dir>=count)return focusAt(count)
-   return focusAt(i+cols*dir)
-  }
- }
  if(page==="systems"&&!horizontal)return focusAt(i===nodes.length-1?0:nodes.length-1)
  if(page==="saves"&&$("stage").querySelector(".slotgrid")){
   if(i<4){
@@ -72,19 +63,30 @@ function navigate(e){
   return
  }
  if(e&1024&&current){launch(current.g);return}
- if(e&262144&&page==="home"&&current){launch(current.g);return}
+ if(inLibrary()&&library.length){
+  if(e&6144)return chooseCollection(collections[(collections.indexOf(prefs.filter)+(e&4096?-1:1)+collections.length)%collections.length])
+  if(e&8)return add()
+  if(e&240&&moveShelf(e))return
+  if(e&1&&($("shelfBar")?.contains(focusNode)||$("tabs").contains(focusNode)))return act(focusNode.dataset.act)
+ }
  if(e&768){
   let i=tabs.findIndex(t=>t[0]===(page==="list"?"home":page))
   uiSound("tab",e&256?-1:1)
-  show(tabs[(i+(e&256?3:1))%4][0]);return
+  const target=tabs[(i+(e&256?3:1))%4][0]
+  show(target==="home"?lastShelf:target);return
  }
  if(e&(1026|262144)){
-  if(page!=="home"){uiSound("back");show("home")}
+  if(inLibrary()&&query)return act("clear")
+  if(page==="list"&&backPage){uiSound("back");show(backPage)}
+  else if(inLibrary()&&($("shelfBar")?.contains(focusNode)||$("tabs").contains(focusNode)))focusAt(focusIndex)
+  else if(page==="list"&&$("actions").contains(focusNode))focusAt(focusIndex)
+  else if(page==="list"){uiSound("back");show("home")}
+  else if(page!=="home"){uiSound("back");show(lastShelf)}
   else if($("receiver")&&focusNode!==$("receiver"))focusAt(0)
   else if(current)launch(current.g)
   return
  }
- if(e&32768){uiSound(page==="list"?"back":"tab");query="";show(page==="list"?"home":"list");return}
+ if(e&32768)return switchLayout(page==="list"?"rack":"grid")
  if(e&131072||(e&4&&padActive)){manage();return}
  if(page==="home"&&$("receiver"))return homeKeys(e)
  if(e&9){act(focusNode?.dataset.act);return}
@@ -99,9 +101,12 @@ async function dispatch(s,dir){
  switch(op){
  case "tab":
   uiSound("tab")
-  if(key==="list"||key==="home"&&page==="home"){query="";show("list")}
+  if(key==="list"){query="";backPage=page==="saves"?"saves":"";show("list")}
+  else if(key==="home"){backPage="";show(lastShelf)}
   else show(key)
   break
+ case "layout":switchLayout(key);break
+ case "clear":query="";uiSound("back");show(page);break
  case "go":cycle(n);break
  case "add":add();break
  case "manage":manage();break
@@ -119,7 +124,9 @@ async function dispatch(s,dir){
  }
  case "pick":
   uiSound("confirm")
-  prefs.selected=key;remember();show("home");break
+  selectGame(key);remember()
+  if(backPage){show(backPage);break}
+  show("home");await launch(selected());break
  case "resume":if(current)launch(current.g);break
  case "launch":launch(g);break
  case "restart":ask(msg("Redémarrer le jeu ?"),msg("La sauvegarde faite depuis le jeu sera conservée. La reprise automatique repartira de l’écran titre."),()=>launch(g,-1));break
@@ -129,25 +136,20 @@ async function dispatch(s,dir){
  case "type":typeKey(n);break
  case "textOK":{
   const v=$("name").value.trim()
-  if(modal.editor==="search"){query=v;uiSound("confirm");show("list");break}
+  if(modal.editor==="search"){query=v;uiSound("confirm");show(page);break}
   if(!v)return warnUser(msg("Choisis un nom"))
   g.title=v;await saveMeta(g);uiSound("success");show(page);break
  }
  case "remove":ask(msg("Retirer ce jeu ?"),msg("Tes sauvegardes seront conservées. Tu pourras réimporter la même cartouche à tout moment."),async()=>{
   await removeGame(g);if(current?.g===g)release()
-  prefs.filter="all";show("home");remember();toast(msg("Jeu retiré"))
+  if(!library.length){prefs.filter="all";query=""}
+  show(inLibrary()?page:libraryPage());remember();toast(msg("Jeu retiré"))
  });break
- case "filters":dialog(msg("Afficher"),msg("Choisis une collection."),["all","favorites",...Object.keys(systems)].map(s=>row("filter:"+s,s==="favorites"?"heart":"games",systems[s]||(s==="favorites"?msg("Favoris"):msg("Tous les jeux")),prefs.filter===s?icon("check"):"")).join("")+cancel());break
- case "filter":
-  uiSound("confirm")
-  prefs.filter=key;query=""
-  if(!visibleGames().includes(selected()))prefs.selected=visibleGames()[0]?.id||""
-  if(!visibleGames().length&&page==="systems"){show("home");add()}else show(page==="list"?"list":"home")
-  remember();break
+ case "filter":chooseCollection(key);break
  case "sort":{
   uiSound("tick")
   const order=["recent","name","added"]
-  prefs.sort=order[(order.indexOf(prefs.sort)+1)%3];remember();show("list");break
+  prefs.sort=order[(order.indexOf(prefs.sort)+1)%3];remember();show(page);break
  }
  case "slot":point(n);break
  case "load":if(n)loadPoint(n);else launch(g);break
@@ -212,7 +214,15 @@ async function dispatch(s,dir){
 async function fetchArt(games){
  for(const g of games){
   if(await getArt(g)&&!playing&&!modal&&!busy&&["home","list"].includes(page)&&document.activeElement?.tagName!=="INPUT"){
-   const i=focusIndex;show(page);if(page==="list")focusAt(i)
+   if(page==="list"){
+    const face=$("grid")?.querySelector('[data-act="pick:'+g.id+'"] .face')
+    if(face){
+     const img=new Image()
+     img.alt="";img.decoding="async"
+     face.firstElementChild.replaceWith(img)
+     coverObserver.observe(img)
+    }
+   }else if(!$("heroCart")?.classList.contains("drag"))show(page)
   }
  }
 }
@@ -233,8 +243,9 @@ async function ingest(files){
    }
   }
   if(added.length){
-   prefs.filter="all";prefs.selected=added[0].id;remember()
-   show("home")
+   query="";if(!added.some(g=>g.system===prefs.filter))prefs.filter="all"
+   selectGame(added.find(g=>g.system===prefs.filter)?.id||added[0].id);remember()
+   show()
    navigator.storage?.persist?.().catch(()=>{})
   }
   uiSound(added.length?"success":"error")
@@ -259,6 +270,11 @@ async function boot(){
   const next=e.target.closest("button")
   if(next&&next!==hover&&!next.disabled)uiSound("hover")
   hover=next
+ })
+ $("stage").addEventListener("contextmenu",e=>{
+  const tile=e.target.closest(".gameTile")
+  if(!tile||busy||playing||modal)return
+  e.preventDefault();focusOn(tile);manage()
  })
  $("dialog").onclick=e=>{if(e.target===$("dialog"))act("close")}
  document.addEventListener("click",ev=>{

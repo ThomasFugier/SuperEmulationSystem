@@ -1,4 +1,8 @@
 {
+ "Cartouches": "Module",
+ "Grille": "Raster",
+ "Changer de console": "Konsole wechseln",
+ "Effacer la recherche": "Suche löschen",
  "Éjecter et quitter": "Auswerfen & beenden",
  "Éjecter et quitter ?": "Auswerfen und beenden?",
  "Ta position sera sauvegardée avant la fermeture. Pour sauvegarder aussi dans le jeu, retourne d’abord à ta partie.": "Dein aktueller Stand wird vor dem Beenden automatisch gesichert. Um auch im Spiel zu speichern, kehre zuerst zum Spiel zurück.",

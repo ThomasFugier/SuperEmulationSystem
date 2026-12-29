@@ -1,4 +1,8 @@
 {
+ "Cartouches": "カートリッジ",
+ "Grille": "グリッド",
+ "Changer de console": "本体を切り替える",
+ "Effacer la recherche": "検索をクリア",
  "Éjecter et quitter": "取り出して終了",
  "Éjecter et quitter ?": "取り出して終了しますか？",
  "Ta position sera sauvegardée avant la fermeture. Pour sauvegarder aussi dans le jeu, retourne d’abord à ta partie.": "終了する前に現在の状態を自動保存します。ゲーム内でもセーブしたい場合は、ゲームに戻って先にセーブしてください。",

@@ -1,4 +1,8 @@
 {
+ "Cartouches": "Cartridges",
+ "Grille": "Grid",
+ "Changer de console": "Switch system",
+ "Effacer la recherche": "Clear search",
  "Éjecter et quitter": "Eject & quit",
  "Éjecter et quitter ?": "Eject and quit?",
  "Ta position sera sauvegardée avant la fermeture. Pour sauvegarder aussi dans le jeu, retourne d’abord à ta partie.": "We’ll save your current position before closing. For an in-game save, return to the game and save there first.",

@@ -1,0 +1,63 @@
+/* Game collections and layout controls share a single shelf. */
+#shelfBar{position:relative;z-index:8;margin:0 auto;width:min(92.4vw,96rem);height:4.1rem;gap:.6rem;pointer-events:auto}
+#shelfBar :is(.collections,.browseTools,.layouts,button){display:flex;align-items:center;gap:.48rem}
+#shelfBar button{justify-content:center;white-space:nowrap;font-size:1.04rem;font-weight:650;height:2.9rem;border-radius:2rem;padding:0 1rem;color:#425671}
+#shelfBar svg{width:1.32rem;height:1.32rem}
+#shelfBar .collections{gap:.15rem}
+.collections span{font-size:.92em;opacity:.76;font-weight:600}
+#shelfBar kbd{background:#ffffff9c;color:#34465e;min-width:2.6rem;border:1px solid #53647457;border-bottom-width:.16rem;font-size:.81rem;margin:0 .4rem}
+#shelfBar .collections kbd:first-child{margin-left:0}
+#shelfBar .layouts,#shelfBar .browseTools>button{background:#ffffffa8}
+#shelfBar .layouts{gap:.14rem;padding:.24rem;border-radius:2rem}
+#shelfBar .layouts button{width:3.5rem;height:2.58rem}
+#shelfBar button:hover{background:white}
+#shelfBar button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 .23rem .55rem #1729442b}
+#shelfBar .collections button[aria-pressed=true]{background:#087981}
+#shelfBar [data-act="filter:favorites"] svg,.favorite svg{fill:currentColor}
+#shelfBar .clearQuery{max-width:9rem;color:var(--accent)}
+.clearQuery span{overflow:hidden;text-overflow:ellipsis}
+#shelfBar+#scene #title{top:11.2%}
+#shelfBar+#scene #title h1{font-size:2.8rem;letter-spacing:-.1rem}
+#shelfBar+#scene #rack{--mid:54%}
+#shell:has(#dock:not([hidden])) #shelfBar+#scene #rack{--mid:51%}
+#shelfBar+#scene .neighbor:not(.deep){z-index:1;opacity:.82}
+.neighbor.deep{opacity:.36;scale:.83}
+#shelfBar+#scene .neighbor:not(.deep):hover{opacity:1}
+.neighbor.deep:hover{opacity:.8;scale:.88}
+.neighbor.deep.left{right:calc(50% + 33rem);transform:perspective(45rem) rotateY(44deg) rotate(-10deg)}
+.neighbor.deep.right{left:calc(50% + 33rem);transform:perspective(45rem) rotateY(-44deg) rotate(10deg)}
+.emptyShelf{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.7rem;height:calc(100% - 4.1rem)}
+.emptyShelf>svg{width:5rem;height:5rem;color:#94a9bb;stroke-width:1.4}
+.emptyShelf h1{font-size:2.2rem;letter-spacing:-.06rem}
+.mosaic{width:min(94vw,96rem);height:calc(100% - 4.1rem);margin:auto;display:flex;flex-direction:column;padding-top:.85rem}
+#grid{flex:1;min-height:0;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.15rem 1.28rem;padding:.76rem;scroll-padding:.76rem;scrollbar-width:thin;scrollbar-color:#879eae80 transparent}
+.gameTile{position:relative;min-width:0;text-align:left;border-radius:1rem;background:#fff;box-shadow:0 .24rem .58rem #32466018;transition:scale .18s,box-shadow .18s}
+.gameTile:is(:hover,.onFocus){scale:1.022;z-index:1}
+#shelfBar:has(.onFocus)~.mosaic #reading{opacity:.7}
+.gameTile:hover{box-shadow:0 0 0 .22rem #009f9b9e}
+.gameTile .face{position:relative;width:100%;aspect-ratio:1.055;display:grid;place-items:center;overflow:hidden;border-radius:1rem 1rem .15rem .15rem;background:linear-gradient(135deg,#dce5ed,#aabed1)}
+.gameTile.gbc .face{background:linear-gradient(135deg,#c8f6df,#71c6bc)}
+.gameTile.gba .face{background:linear-gradient(135deg,#e1ddfa,#a7a5d9)}
+.gameTile.n64 .face{background:linear-gradient(135deg,#d1e4ff,#82ade3)}
+.gameTile .face:has(>img):before{content:"";position:absolute;inset:-10%;background:var(--art) center/cover;filter:blur(.65rem) brightness(.77)}
+.gameTile .face>img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.gameTile img:not([src]){visibility:hidden}
+.gameTile .cart{font-size:.44rem;rotate:-6deg;filter:drop-shadow(.18rem .4rem .3rem #19294930)}
+.gameTile .tileName{display:flex;align-items:center;gap:.34rem;height:2.65rem;padding:0 .72rem}
+.tileName strong{font-size:1rem;letter-spacing:-.022em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.tileName small{font-weight:750;color:#64758a;font-size:.79rem}
+.gameTile .favorite,.pausedTag{position:absolute;display:flex;align-items:center;justify-content:center;gap:.3rem;top:.52rem;border-radius:2rem;padding:.36rem .62rem;background:#172944eb;color:white;font-size:.85rem;font-weight:650}
+.gameTile .favorite{right:.52rem;color:#f14158;background:white;padding:.44rem}
+.gameTile .pausedTag{left:.52rem}
+.gameTile :is(.favorite,.pausedTag) svg{width:1.07rem;height:1.07rem}
+#reading{display:flex;align-items:center;justify-content:center;gap:1.08rem;min-height:3.85rem;margin:0 .78rem;color:#506077}
+#reading b{font-size:1.52rem;letter-spacing:-.04em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reading span,#reading small{white-space:nowrap;font-size:1.01rem;font-weight:600}
+#reading small{margin-left:auto;font-variant-numeric:tabular-nums}
+@media(max-aspect-ratio:5/4){
+ #grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #shelfBar button{padding:0 .63rem;font-size:.96rem}
+ #shelfBar .clearQuery{max-width:6rem}
+ .neighbor.deep{display:none}
+}
+@media(prefers-reduced-motion:reduce){.gameTile{transition:none}}
