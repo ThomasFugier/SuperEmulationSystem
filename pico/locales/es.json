@@ -1,4 +1,12 @@
 {
+ "Éjecter et quitter": "Expulsar y salir",
+ "Éjecter et quitter ?": "¿Expulsar y salir?",
+ "Ta position sera sauvegardée avant la fermeture. Pour sauvegarder aussi dans le jeu, retourne d’abord à ta partie.": "Guardaremos tu posición antes de salir. Si quieres guardar también en el juego, vuelve al juego y guarda primero.",
+ "Sauvegarder et quitter": "Guardar y salir",
+ "Sauvegarde en cours…": "Guardando…",
+ "Échec de la sauvegarde. La cartouche reste insérée. Vérifie l’espace libre et réessaie.": "No se pudo guardar. El cartucho sigue insertado. Comprueba el espacio libre e inténtalo de nuevo.",
+ "Cartouche éjectée": "Cartucho expulsado",
+ "Partie sauvegardée. Tu peux fermer cet onglet.": "Partida guardada. Puedes cerrar esta pestaña.",
  "Sons de l’interface": "Sonidos de la interfaz",
  "Désactivés": "Desactivados",
  "Discrets": "Suaves",

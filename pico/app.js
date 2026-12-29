@@ -202,7 +202,8 @@ async function dispatch(s,dir){
   if(key==="online"&&prefs.online)fetchArt(library)
   break
  }
- case "exit":desktop?.postMessage("exit");break
+ case "exit":case "eject":requestExit();break
+ case "eject-confirm":await confirmExit();break
  case "full":fullscreen();break
  case "close":closeDialog();break
  case "yes":{const fn=modal.callback;closeDialog(true,false);uiSound("confirm");await fn();break}

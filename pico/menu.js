@@ -32,6 +32,10 @@ function hints(){
  $("hints").innerHTML=(current?key("Y","P",msg("Reprendre")):"")+(page==="home"?key("X","L",msg("Bibliothèque")):key("B",msg("Échap"),msg("Retour")))+key("A",msg("Entrée"),msg("Valider"))
  const main=page==="home"&&visibleGames().length
  $("actions").innerHTML='<button data-act="add">'+(main?'<kbd>'+(padActive?"☰":msg("Espace"))+'</kbd>':icon("plus"))+msg("Ajouter")+'</button>'+(library.length?'<button data-act="manage"><kbd>'+(padActive?"⧉":"M")+'</kbd>'+msg("Gérer")+'</button>':"")+(page==="home"&&current&&selected()!==current.g?'<button data-act="resume">'+icon("pause")+esc(current.g.title.slice(0,16))+'</button>':"")
+ if(main&&current){
+  if(selected()!==current.g)$("actions").querySelector('[data-act="add"]').remove()
+  $("actions").insertAdjacentHTML("afterbegin",'<button data-act="eject">'+icon("eject")+msg("Éjecter et quitter")+'</button>')
+ }
  if(footerChoice)focusOn($("actions").querySelector('[data-act="'+footerChoice+'"]'))
  if(modal?.editor)editorMode()
  if(modal?.guide)controls()
@@ -142,7 +146,7 @@ function settings(){
  row("opt:consoleMode","pad",msg("Vue de jeu"),prefs.consoleMode?"‹　"+msg("Console 3D")+"　›":"‹　"+msg("Jeu seul")+"　›")+
  (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom sur l’écran"),"‹　"+(prefs.cameraZoom?Math.round(prefs.cameraZoom*100)+" %":msg("Console entière"))+"　›"):row("opt:sides","full",msg("Bords de l’écran"),prefs.sides?msg("Floutés"):msg("Noirs")))+
  row("opt:volume","audio",msg("Volume"),"‹　"+prefs.volume+" %　›")+row("opt:speed","play",msg("Avance rapide"),"‹　×"+prefs.speed+"　›")+row("opt:animation","games",msg("Animation de la cartouche"),prefs.animation?msg("Oui"):msg("Non"))+row("opt:online","photo",msg("Jaquettes en ligne"),prefs.online?msg("Auto"):msg("Non"))+row("controls","pad",msg("Commandes"))+
- row("opt:uiVolume","audio",msg("Sons de l’interface"),"‹　"+msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])+"　›")+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(desktop?row("exit","close",msg("Quitter")):"")+'</div></section>'
+ row("opt:uiVolume","audio",msg("Sons de l’interface"),"‹　"+msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])+"　›")+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(current?row("eject","eject",msg("Éjecter et quitter")):desktop?row("exit","close",msg("Quitter")):"")+'</div></section>'
 }
 function dialog(title,detail,html,callback){
  if(!modal?.guide)uiSound("confirm")

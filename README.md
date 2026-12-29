@@ -20,6 +20,10 @@ Windows opens fullscreen the first time and remembers fullscreen, windowed or ma
 
 Press **Esc** or **Y** to pause and go home. The cartridge stays in the slot while you browse. Select its glowing preview or the inserted cartridge to resume. The game and audio remain paused during the preview. Switch off cartridge animation or enable reduced motion to skip transitions. **V** or **X** switches between the game and the 3D view. Open **Settings → Controls** for the selected console. On N64, LT is Z and the right stick controls the C buttons. Hold View while moving the right stick to zoom. Rewind is available on the handheld systems.
 
+With a cartridge inserted, choose **Eject & quit** on Home or in Settings. From Resume, press **Down** and **A** or **Enter**. Windows also shows the same confirmation for **Alt+F4** and the window close button. **Save & quit** writes an automatic resume point and waits for Windows to confirm the disk backup before ejecting. You can cancel or retry a failed save. Use the game's own save command first if you also want an in-game save.
+
+In a browser, use **Eject & quit** before closing the tab. If the browser keeps it open, wait for the saved message, then close it yourself.
+
 **Data** stores your private library, preferences and active saves. **Saves** holds .sav and .ses backups. Keep both directories when updating. To transfer an old save from the browser version, export it there and import it under **Saves** for the same game. Earlier .pico files are supported.
 
 Cover lookup is optional. Only recognized public game titles are used to request images. Disable online covers in Settings for offline use.

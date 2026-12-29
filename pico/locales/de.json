@@ -1,4 +1,12 @@
 {
+ "Éjecter et quitter": "Auswerfen & beenden",
+ "Éjecter et quitter ?": "Auswerfen und beenden?",
+ "Ta position sera sauvegardée avant la fermeture. Pour sauvegarder aussi dans le jeu, retourne d’abord à ta partie.": "Dein aktueller Stand wird vor dem Beenden automatisch gesichert. Um auch im Spiel zu speichern, kehre zuerst zum Spiel zurück.",
+ "Sauvegarder et quitter": "Speichern & beenden",
+ "Sauvegarde en cours…": "Speichervorgang läuft…",
+ "Échec de la sauvegarde. La cartouche reste insérée. Vérifie l’espace libre et réessaie.": "Speichern fehlgeschlagen. Das Modul bleibt eingesteckt. Prüfe den freien Speicherplatz und versuche es erneut.",
+ "Cartouche éjectée": "Modul ausgeworfen",
+ "Partie sauvegardée. Tu peux fermer cet onglet.": "Gespeichert. Du kannst diesen Tab schließen.",
  "Sons de l’interface": "Menütöne",
  "Désactivés": "Aus",
  "Discrets": "Leise",

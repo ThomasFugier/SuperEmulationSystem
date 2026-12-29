@@ -1,4 +1,12 @@
 {
+ "Éjecter et quitter": "Espelli ed esci",
+ "Éjecter et quitter ?": "Espellere e uscire?",
+ "Ta position sera sauvegardée avant la fermeture. Pour sauvegarder aussi dans le jeu, retourne d’abord à ta partie.": "La posizione attuale verrà salvata prima di uscire. Per salvare anche nel gioco, torna alla partita e salva prima di uscire.",
+ "Sauvegarder et quitter": "Salva ed esci",
+ "Sauvegarde en cours…": "Salvataggio…",
+ "Échec de la sauvegarde. La cartouche reste insérée. Vérifie l’espace libre et réessaie.": "Salvataggio non riuscito. La cartuccia è ancora inserita. Controlla lo spazio libero e riprova.",
+ "Cartouche éjectée": "Cartuccia espulsa",
+ "Partie sauvegardée. Tu peux fermer cet onglet.": "Partita salvata. Puoi chiudere questa scheda.",
  "Sons de l’interface": "Suoni dell’interfaccia",
  "Désactivés": "Disattivati",
  "Discrets": "Bassi",

@@ -56,6 +56,12 @@ sealed partial class ConsoleWindow
             if (Directory.GetFiles(Path.Combine(root,"Saves"),"*-1.ses").Length == 0) throw new Exception("No slot on disk");
             File.AppendAllText(log, "Emulation and save to disk OK\n");
             Close();
+            await WaitFor("modal && modal.eject && !playing");
+            await view.CoreWebView2.ExecuteScriptAsync("act('close')");
+            await WaitFor("!modal && current && !playing");
+            Close();
+            await WaitFor("modal && modal.eject");
+            await view.CoreWebView2.ExecuteScriptAsync("act('eject-confirm')");
         }
         catch (Exception e) { Launcher.Fail(e); FinishClose(); }
     }

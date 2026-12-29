@@ -1,4 +1,12 @@
 {
+ "Éjecter et quitter": "Eject & quit",
+ "Éjecter et quitter ?": "Eject and quit?",
+ "Ta position sera sauvegardée avant la fermeture. Pour sauvegarder aussi dans le jeu, retourne d’abord à ta partie.": "We’ll save your current position before closing. For an in-game save, return to the game and save there first.",
+ "Sauvegarder et quitter": "Save & quit",
+ "Sauvegarde en cours…": "Saving…",
+ "Échec de la sauvegarde. La cartouche reste insérée. Vérifie l’espace libre et réessaie.": "Couldn’t save. Your cartridge is still inserted. Check free space and try again.",
+ "Cartouche éjectée": "Cartridge ejected",
+ "Partie sauvegardée. Tu peux fermer cet onglet.": "Progress saved. You can close this tab.",
  "Sons de l’interface": "Interface sounds",
  "Désactivés": "Off",
  "Discrets": "Soft",

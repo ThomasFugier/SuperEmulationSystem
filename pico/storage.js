@@ -28,7 +28,7 @@ function read(key){
 function batch(entries){
  return new Promise((ok,no)=>{
   const tx=db.transaction("shelf","readwrite"),s=tx.objectStore("shelf")
-  tx.oncomplete=()=>{mirrorSaves(entries);ok()};tx.onabort=()=>no(tx.error)
+  tx.oncomplete=()=>ok(mirrorSaves(entries));tx.onabort=()=>no(tx.error)
   for(const [k,v] of entries)v===null?s.delete(k):s.put(v,k)
  })
 }

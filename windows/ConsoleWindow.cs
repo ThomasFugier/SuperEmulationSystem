@@ -12,8 +12,7 @@ sealed partial class ConsoleWindow : Form
     const string Home = "https://ses.localhost/";
     readonly string root = AppDomain.CurrentDomain.BaseDirectory;
     readonly WebView2 view = new WebView2();
-    readonly Timer closeTimer = new Timer { Interval = 6000 };
-    bool ready, closing, allowClose;
+    bool ready, allowClose;
     Rectangle windowBounds;
     bool wasMaximized;
     string DisplayPath { get { return Path.Combine(root, "Data", "display.txt"); } }
@@ -32,8 +31,7 @@ sealed partial class ConsoleWindow : Form
         RestoreDisplay();
         view.Dock = DockStyle.Fill;
         Controls.Add(view);
-        closeTimer.Tick += delegate { FinishClose(); };
-        FormClosed += delegate { closeTimer.Dispose(); view.Dispose(); if (profileLock != null) profileLock.Dispose(); };
+        FormClosed += delegate { view.Dispose(); if (profileLock != null) profileLock.Dispose(); };
     }
 
     protected override async void OnShown(EventArgs args)
@@ -128,18 +126,22 @@ sealed partial class ConsoleWindow : Form
     void Message(object sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         if (e.Source != Home) return;
+        string request = null;
         try
         {
             string message = e.TryGetWebMessageAsString();
-            if (message == "exit") { BeginInvoke(new Action(Close)); return; }
             if (message == "fullscreen") { ToggleFullscreen(); SaveDisplay(); return; }
-            if (message == "closed" && closing) { BeginInvoke(new Action(FinishClose)); return; }
+            if (message == "closed" && !allowClose) { BeginInvoke(new Action(FinishClose)); return; }
             if (!message.StartsWith("save|", StringComparison.Ordinal) || message.Length > 26 * 1024 * 1024) return;
             int separator = message.IndexOf('|', 5);
             if (separator < 0) return;
             string name = message.Substring(5, separator - 5);
             if (!Regex.IsMatch(name, @"\A[a-f0-9]{64}(\.sav|-[0-3]\.ses)\z")) return;
-            byte[] data = Convert.FromBase64String(message.Substring(separator + 1));
+            int payload = message.IndexOf('|', separator + 1);
+            if (payload < 0) return;
+            request = message.Substring(separator + 1, payload - separator - 1);
+            if (!Regex.IsMatch(request, @"\A[0-9]{1,15}\z")) return;
+            byte[] data = Convert.FromBase64String(message.Substring(payload + 1));
             string target = Path.Combine(root, "Saves", name);
             string tmp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
@@ -149,27 +151,25 @@ sealed partial class ConsoleWindow : Form
                 else File.Move(tmp, target);
             }
             finally { if (File.Exists(tmp)) File.Delete(tmp); }
+            view.CoreWebView2.PostWebMessageAsString("saved|" + request);
         }
-        catch (Exception) { view.CoreWebView2.PostWebMessageAsString("disk-error"); }
+        catch (Exception) { view.CoreWebView2.PostWebMessageAsString("disk-error|" + request); }
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (!closing) SaveDisplay();
+        SaveDisplay();
         base.OnFormClosing(e);
         if (!ready || allowClose || e.CloseReason == CloseReason.WindowsShutDown) return;
         e.Cancel = true;
-        if (closing) return;
-        closing = true;
-        closeTimer.Start();
+        // A user prompt or a slow save must never be treated as approval to exit.
         try { view.CoreWebView2.PostWebMessageAsString("closing"); }
-        catch (InvalidOperationException) { BeginInvoke(new Action(FinishClose)); }
+        catch (InvalidOperationException) { e.Cancel = false; }
     }
 
     void FinishClose()
     {
         allowClose = true;
-        closeTimer.Stop();
         Close();
     }
 }

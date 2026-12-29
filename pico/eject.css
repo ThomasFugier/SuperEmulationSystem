@@ -1,0 +1,14 @@
+#actions button[data-act="eject"]{color:#a7293d;background:#fff9}
+#actions button[data-act="eject"] svg{width:1.28rem;height:1.28rem;fill:currentColor;stroke:none}
+#actions:has([data-act="eject"]){gap:.25rem}
+#actions:has([data-act="eject"]) button{padding-inline:.75rem}
+#actions:has([data-act="eject"]) button[data-act="resume"]{max-width:10rem}
+.exitGame{display:flex;gap:.48rem;align-items:center;color:#007c87;font-weight:700;font-size:1.06rem;margin-bottom:.6rem;overflow-wrap:anywhere}
+.exitGame:before{content:"";flex:none;width:.65rem;height:.65rem;border-radius:50%;background:#12bba5;box-shadow:0 0 .65rem #30d2ce88}
+#sheet:has(.exitGame) button.primary svg{fill:currentColor;stroke:none}
+#sheet[inert] button{opacity:.5}
+#shutdown{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:radial-gradient(ellipse at center,#fff 15%,#f0f7fb 65%,#dcebf7)}
+#shutdown svg{width:13rem;height:auto;color:#ec3843;fill:currentColor;stroke:none}
+#shell.ejecting #dock{overflow:visible}
+#shell.ejecting #dock:before,#shell.ejecting #dock:after{animation:sealSlot .45s .26s both}
+@keyframes sealSlot{to{scale:0 1;opacity:0}}

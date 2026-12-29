@@ -99,6 +99,11 @@ const uiSound=(()=>{
    case "success":hit("success",.27,1.13);break
    case "error":hit("error",.31,.87);break
    case "grab":hit("pick",.24,.84);break
+   case "eject":
+    hit("snap",.4,.84)
+    hit("body",.38,1.14,.075)
+    if(value)hit("air",.26,.81,.16)
+    break
    case "insert":
     // Match the first contact in clip (72%) or dropCart (50%) over 660 ms.
     if(value)hit("swipe",.24,.78,value-.18)
