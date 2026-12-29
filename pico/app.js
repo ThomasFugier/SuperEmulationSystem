@@ -75,15 +75,16 @@ function navigate(e){
  if(e&262144&&page==="home"&&current){launch(current.g);return}
  if(e&768){
   let i=tabs.findIndex(t=>t[0]===(page==="list"?"home":page))
+  uiSound("tab",e&256?-1:1)
   show(tabs[(i+(e&256?3:1))%4][0]);return
  }
  if(e&(1026|262144)){
-  if(page!=="home")show("home")
+  if(page!=="home"){uiSound("back");show("home")}
   else if($("receiver")&&focusNode!==$("receiver"))focusAt(0)
   else if(current)launch(current.g)
   return
  }
- if(e&32768){query="";show(page==="list"?"home":"list");return}
+ if(e&32768){uiSound(page==="list"?"back":"tab");query="";show(page==="list"?"home":"list");return}
  if(e&131072||(e&4&&padActive)){manage();return}
  if(page==="home"&&$("receiver"))return homeKeys(e)
  if(e&9){act(focusNode?.dataset.act);return}
@@ -91,12 +92,13 @@ function navigate(e){
 }
 function act(s,dir=1){
  if(!s||busy||playing)return
- dispatch(s,dir).catch(err=>{console.warn(err);toast(msg("Impossible de terminer cette action"))})
+ dispatch(s,dir).catch(err=>{console.warn(err);warnUser(msg("Impossible de terminer cette action"))})
 }
 async function dispatch(s,dir){
  const [op,key]=s.split(":"),g=selected(),n=Number(key)
  switch(op){
  case "tab":
+  uiSound("tab")
   if(key==="list"||key==="home"&&page==="home"){query="";show("list")}
   else show(key)
   break
@@ -104,6 +106,7 @@ async function dispatch(s,dir){
  case "add":add();break
  case "manage":manage();break
  case "files":case "folder":case "art":case "import":{
+  uiSound("confirm")
   const chooser=$(op==="import"?"save":op)
   try{
    if(chooser.showPicker)chooser.showPicker()
@@ -115,19 +118,20 @@ async function dispatch(s,dir){
   break
  }
  case "pick":
+  uiSound("confirm")
   prefs.selected=key;remember();show("home");break
  case "resume":if(current)launch(current.g);break
  case "launch":launch(g);break
  case "restart":ask(msg("Redémarrer le jeu ?"),msg("La sauvegarde faite depuis le jeu sera conservée. La reprise automatique repartira de l’écran titre."),()=>launch(g,-1));break
  case "star":
-  g.star=!g.star;await saveMeta(g);show(page);toast(g.star?msg("Ajouté aux favoris"):msg("Retiré des favoris"));break
+  g.star=!g.star;await saveMeta(g);uiSound(g.star?"success":"close");show(page);toast(g.star?msg("Ajouté aux favoris"):msg("Retiré des favoris"));break
  case "rename":case "search":textEditor(op);break
  case "type":typeKey(n);break
  case "textOK":{
   const v=$("name").value.trim()
-  if(modal.editor==="search"){query=v;show("list");break}
-  if(!v)return toast(msg("Choisis un nom"))
-  g.title=v;await saveMeta(g);show(page);break
+  if(modal.editor==="search"){query=v;uiSound("confirm");show("list");break}
+  if(!v)return warnUser(msg("Choisis un nom"))
+  g.title=v;await saveMeta(g);uiSound("success");show(page);break
  }
  case "remove":ask(msg("Retirer ce jeu ?"),msg("Tes sauvegardes seront conservées. Tu pourras réimporter la même cartouche à tout moment."),async()=>{
   await removeGame(g);if(current?.g===g)release()
@@ -135,11 +139,13 @@ async function dispatch(s,dir){
  });break
  case "filters":dialog(msg("Afficher"),msg("Choisis une collection."),["all","favorites",...Object.keys(systems)].map(s=>row("filter:"+s,s==="favorites"?"heart":"games",systems[s]||(s==="favorites"?msg("Favoris"):msg("Tous les jeux")),prefs.filter===s?icon("check"):"")).join("")+cancel());break
  case "filter":
+  uiSound("confirm")
   prefs.filter=key;query=""
   if(!visibleGames().includes(selected()))prefs.selected=visibleGames()[0]?.id||""
   if(!visibleGames().length&&page==="systems"){show("home");add()}else show(page==="list"?"list":"home")
   remember();break
  case "sort":{
+  uiSound("tick")
   const order=["recent","name","added"]
   prefs.sort=order[(order.indexOf(prefs.sort)+1)%3];remember();show("list");break
  }
@@ -154,7 +160,7 @@ async function dispatch(s,dir){
     g.slots[n]={...g.slots[0]}
     await batch([[gameKey(g),g],[stateKey(g,n),copy]])
    }
-   show("saves");toast(msg("Point {n} enregistré",n))
+   show("saves");uiSound("success");toast(msg("Point {n} enregistré",n))
   }
   if(g.slots[n])ask(msg("Remplacer le point {n} ?",n),msg("Tu perdras le point précédent."),write)
   else await write()
@@ -166,11 +172,11 @@ async function dispatch(s,dir){
   if(!n&&current?.g===g)release()
   show("saves")
  });break
- case "export":await exportSlot(g,n);break
+ case "export":await exportSlot(g,n);uiSound("confirm");break
  case "exportRam":{
   const data=await read("sav:"+g.id)
-  if(!data)return toast(msg("Utilise d’abord la sauvegarde dans le jeu."))
-  saveFile(g.title+".sav",data);break
+  if(!data)return warnUser(msg("Utilise d’abord la sauvegarde dans le jeu."))
+  saveFile(g.title+".sav",data);uiSound("confirm");break
  }
  case "helpSaves":
   dialog(msg("Tes sauvegardes"),msg("La reprise automatique garde ta position toutes les 12 secondes et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur."),cancel());break
@@ -181,14 +187,17 @@ async function dispatch(s,dir){
   focusAt(Object.keys(languages).indexOf(prefs.language));break
  case "lang":
   if(!Object.hasOwn(languages,key))break
-  prefs.language=key;applyLanguage();remember();show("settings")
+  uiSound("confirm");prefs.language=key;applyLanguage();remember();show("settings")
   focusOn($("stage").querySelector('[data-act="language"]'));break
  case "opt":{
   const index=candidates().findIndex(button=>button.dataset.act===s)
   if(key==="volume")prefs.volume=(prefs.volume+dir*10+110)%110
+  else if(key==="uiVolume")prefs.uiVolume=(prefs.uiVolume+dir+3)%3
   else if(key==="cameraZoom")prefs.cameraZoom=((Math.round(prefs.cameraZoom*10)+dir+11)%11)/10
   else if(key==="speed")prefs.speed=[2,3,4,6][([2,3,4,6].indexOf(prefs.speed)+dir+4)%4]
   else prefs[key]=!prefs[key]
+  if(typeof prefs[key]==="boolean")uiSound("switch",prefs[key])
+  else uiSound("adjust",key==="volume"?prefs.volume/100:key==="uiVolume"?prefs.uiVolume/2:key==="speed"?prefs.speed/6:prefs.cameraZoom)
   remember();show("settings");focusAt(index)
   if(key==="online"&&prefs.online)fetchArt(library)
   break
@@ -196,7 +205,7 @@ async function dispatch(s,dir){
  case "exit":desktop?.postMessage("exit");break
  case "full":fullscreen();break
  case "close":closeDialog();break
- case "yes":{const fn=modal.callback;closeDialog();await fn();break}
+ case "yes":{const fn=modal.callback;closeDialog(true,false);uiSound("confirm");await fn();break}
  }
 }
 async function fetchArt(games){
@@ -227,6 +236,7 @@ async function ingest(files){
    show("home")
    navigator.storage?.persist?.().catch(()=>{})
   }
+  uiSound(added.length?"success":"error")
   toast([added.length?msg(added.length===1?"{n} jeu ajouté":"{n} jeux ajoutés",added.length):"",duplicates?msg(duplicates===1?"{n} déjà présent":"{n} déjà présents",duplicates):"",invalid?msg(invalid===1?"{n} incompatible":"{n} incompatibles",invalid):""].filter(Boolean).join(" · ")||msg("Choisis un jeu Game Boy, Advance ou Nintendo 64"))
  }finally{busy=false}
  fetchArt(added)
@@ -240,7 +250,14 @@ async function boot(){
  $("expand").innerHTML=icon("full");$("expand").onclick=fullscreen
  $("return").innerHTML=icon("home");$("return").onclick=()=>home()
  view3D.init()
- $("logo").onclick=()=>show()
+ $("logo").onclick=()=>{uiSound("back");show()}
+ let hover=null
+ document.addEventListener("pointermove",e=>{
+  if(playing||busy||e.buttons||e.pointerType!=="mouse"||(!e.movementX&&!e.movementY))return
+  const next=e.target.closest("button")
+  if(next&&next!==hover&&!next.disabled)uiSound("hover")
+  hover=next
+ })
  $("dialog").onclick=e=>{if(e.target===$("dialog"))act("close")}
  document.addEventListener("click",ev=>{
   const button=ev.target.closest("button[data-act]")
@@ -252,10 +269,10 @@ async function boot(){
   try{
    if(id==="art"){
     const g=selected()
-    g.art=await picture(files[0]);await saveMeta(g);show(page)
+    g.art=await picture(files[0]);await saveMeta(g);uiSound("success");show(page)
    }else if(id==="save")await importSave(selected(),files[0])
    else await ingest(files)
-  }catch(err){toast(err.message)}
+  }catch(err){warnUser(err.message)}
  }
  window.addEventListener("dragover",e=>{e.preventDefault();if(!playing)$("drop").hidden=false})
  window.addEventListener("dragleave",e=>{if(!e.relatedTarget)$("drop").hidden=true})

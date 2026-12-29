@@ -6,6 +6,7 @@ const selected=()=>library.find(g=>g.id===prefs.selected)||visibleGames()[0]||li
 const arrow=icon("next")
 const row=(action,symbol,title,value=arrow,cls="")=>'<button class="row '+cls+'" data-act="'+action+'"><span>'+icon(symbol)+title+'</span><strong>'+value+'</strong></button>'
 const pill=(action,symbol,title,cls="")=>'<button class="pill '+cls+'" data-act="'+action+'">'+icon(symbol)+title+'</button>'
+function warnUser(s){uiSound("error");toast(s)}
 function toast(s){
  $("notice").textContent=s;clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>$("notice").textContent="",2600)
@@ -79,16 +80,17 @@ function seatDistance(b){
 function dragCart(){
  const b=$("heroCart")
  if(!b)return
- let origin=null,seat=0
+ let origin=null,seat=0,grabbed=false
  b.onpointerdown=e=>{
   if(busy||e.button!==0)return
-  seat=seatDistance(b)
+  grabbed=false;seat=seatDistance(b)
   b.setPointerCapture(e.pointerId);origin=[e.clientX,e.clientY];b.classList.add("drag")
  }
  b.onpointermove=e=>{
   if(!origin)return
   const dy=Math.max(-25,Math.min(seat,e.clientY-origin[1]))
   const dx=(e.clientX-origin[0])*.48*Math.max(0,1-Math.max(0,dy)/(innerHeight*.09))
+  if(!grabbed&&Math.hypot(dx,dy)>6){grabbed=true;uiSound("grab")}
   $("scene").classList.toggle("near",dy>innerHeight*.06)
   b.style.translate=dx+"px "+dy+"px"
  }
@@ -104,12 +106,13 @@ function dragCart(){
     b.style.setProperty("--from",Math.min(seat,dy)+"px")
    }
    launch(selected())
-  }
+  }else if(grabbed)uiSound("close")
  }
 }
 function cycle(dir){
  const gs=visibleGames()
  if(gs.length<2)return
+ uiSound("cycle",dir)
  const g=gs[(gs.indexOf(selected())+gs.length+dir)%gs.length]
  prefs.selected=g.id;remember();show(page)
 }
@@ -138,9 +141,11 @@ function settings(){
  return '<section class="panel settings"><div class="bar"><h1>'+msg("Réglages")+'</h1>'+pill("full","full",msg("Plein écran"))+'</div><div class="stack">'+
  row("opt:consoleMode","pad",msg("Vue de jeu"),prefs.consoleMode?"‹　"+msg("Console 3D")+"　›":"‹　"+msg("Jeu seul")+"　›")+
  (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom sur l’écran"),"‹　"+(prefs.cameraZoom?Math.round(prefs.cameraZoom*100)+" %":msg("Console entière"))+"　›"):row("opt:sides","full",msg("Bords de l’écran"),prefs.sides?msg("Floutés"):msg("Noirs")))+
- row("opt:volume","audio",msg("Volume"),"‹　"+prefs.volume+" %　›")+row("opt:speed","play",msg("Avance rapide"),"‹　×"+prefs.speed+"　›")+row("opt:animation","games",msg("Animation de la cartouche"),prefs.animation?msg("Oui"):msg("Non"))+row("opt:online","photo",msg("Jaquettes en ligne"),prefs.online?msg("Auto"):msg("Non"))+row("controls","pad",msg("Commandes"))+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(desktop?row("exit","close",msg("Quitter")):"")+'</div></section>'
+ row("opt:volume","audio",msg("Volume"),"‹　"+prefs.volume+" %　›")+row("opt:speed","play",msg("Avance rapide"),"‹　×"+prefs.speed+"　›")+row("opt:animation","games",msg("Animation de la cartouche"),prefs.animation?msg("Oui"):msg("Non"))+row("opt:online","photo",msg("Jaquettes en ligne"),prefs.online?msg("Auto"):msg("Non"))+row("controls","pad",msg("Commandes"))+
+ row("opt:uiVolume","audio",msg("Sons de l’interface"),"‹　"+msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])+"　›")+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(desktop?row("exit","close",msg("Quitter")):"")+'</div></section>'
 }
 function dialog(title,detail,html,callback){
+ if(!modal?.guide)uiSound("confirm")
  modal={callback,origin:modal?.origin||focusNode?.dataset.act}
  $("notice").textContent=""
  $("sheet").innerHTML="<h2>"+esc(title)+"</h2><p>"+esc(detail)+"</p>"+html+'<div id="modalHints"></div>'
@@ -150,7 +155,8 @@ function dialog(title,detail,html,callback){
 function modalHints(){
  $("modalHints").innerHTML='<kbd>'+(padActive?"B":msg("Échap"))+'</kbd> '+msg("Retour")+' <kbd>'+(padActive?"A":msg("Entrée"))+'</kbd> '+msg("Valider")
 }
-function closeDialog(restore=true){
+function closeDialog(restore=true,audible=restore){
+ if(audible&&modal)uiSound("back")
  const origin=modal?.origin
  modal=null;$("dialog").hidden=true;$("sheet").innerHTML=""
  if(restore&&origin){
@@ -166,6 +172,7 @@ function textEditor(kind){
  chars=[...letters,msg("Maj"),msg("Espace"),"−","’","⌫"]
  const search=kind==="search",title=search?msg("Rechercher un jeu"):msg("Renommer le jeu")
  dialog(title,"",'<input type="text" id="name" aria-label="'+title+'" maxlength="80" autocomplete="off" value="'+esc(search?query:selected().title)+'"><div id="letters"></div>'+row("textOK","check",search?msg("Rechercher"):msg("Enregistrer"),arrow,"primary")+cancel())
+ $("name").oninput=e=>uiSound("key",e.inputType?.startsWith("delete")?-1:1)
  modal.editor=kind;modal.upper=false
  $("letters").innerHTML=chars.map((s,i)=>'<button data-act="type:'+i+'">'+s+'</button>').join("")
  editorMode();$("name").focus();$("name").select()
@@ -176,6 +183,7 @@ function editorMode(){
  focusAt(0)
 }
 function typeKey(i){
+ uiSound("key",i===44?-1:1)
  const input=$("name")
  if(i===40){
   modal.upper=!modal.upper
@@ -225,8 +233,8 @@ function loadPoint(n){
 function point(n){
  const g=selected(),s=g.slots[n]
  const write=current?.g===g||g.slots[0]
- if(!s&&!write)return toast(msg("Lance d’abord le jeu pour créer une reprise"))
- if(!n&&!s)return toast(msg("Aucune reprise disponible"))
+ if(!s&&!write)return warnUser(msg("Lance d’abord le jeu pour créer une reprise"))
+ if(!n&&!s)return warnUser(msg("Aucune reprise disponible"))
  dialog(n?msg("Point {n}",n):msg("Reprise automatique"),s?stamp(s.date):msg("Copie de la dernière reprise"),(s?row("load:"+n,"play",msg("Reprendre")):"")+(n&&write?row("write:"+n,"save",s?msg("Remplacer par la reprise"):msg("Enregistrer ici")):"")+(s?row("export:"+n,"down",msg("Exporter"),".ses")+row("delete:"+n,"remove",msg("Supprimer"),arrow,"danger"):"")+cancel())
 }
 function controls(){

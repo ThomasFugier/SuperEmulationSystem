@@ -58,13 +58,14 @@ const view3D=(()=>{
  function toggle(){
   if(!playing)return
   prefs.consoleMode=!prefs.consoleMode
-  select();remember()
+  select();remember();uiSound("view",prefs.consoleMode)
   if(!prefs.consoleMode)drawGame()
   else if(model)toast(padActive?(current.g.system==="n64"?msg("Vue + stick droit"):msg("Stick droit")):msg("Molette ou + / −"))
   wakeTools()
  }
  function move(target){
   if(!prefs.consoleMode||!playing)return
+  if(Math.round(prefs.cameraZoom*10)!==Math.round(clamp(target)*10))uiSound("zoom",clamp(target))
   prefs.cameraZoom=clamp(target)
   $("scale3d").value=Math.round(prefs.cameraZoom*100)
   clearTimeout(persistTimer);persistTimer=setTimeout(remember,250)

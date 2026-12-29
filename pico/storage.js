@@ -17,7 +17,7 @@ async function fingerprint(bytes){
  const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))
  return Array.from(hash,x=>x.toString(16).padStart(2,"0")).join("")
 }
-let db,library=[],prefs={language:"en",volume:60,speed:3,sides:true,online:true,animation:true,sort:"recent",selected:"",filter:"all"}
+let db,library=[],prefs={language:"en",volume:60,uiVolume:2,speed:3,sides:true,online:true,animation:true,sort:"recent",selected:"",filter:"all"}
 function read(key){
  return new Promise((ok,no)=>{
   const req=db.transaction("shelf").objectStore("shelf").get(key)
@@ -36,6 +36,7 @@ function remember(){
  return batch([["prefs",prefs]]).catch(storageError)
 }
 function storageError(error){
+ uiSound("error")
  console.warn(error)
  toast(msg("Stockage indisponible. Exporte ta sauvegarde avant de quitter."))
 }
@@ -159,7 +160,7 @@ async function importSave(g,file){
    let date=Date.now()
    g.slots[n]={date}
    await batch([[stateKey(g,n),{date,data:bytes.slice(77,77+len),ram:bytes.slice(77+len)}],[gameKey(g),g]])
-   show("saves");toast(msg("Point importé"))
+   show("saves");uiSound("success");toast(msg("Point importé"))
   })
  }
  if(!/\.sav$/i.test(file.name)||!usableRam(g,bytes))throw Error(msg("Sauvegarde incompatible"))
@@ -171,6 +172,6 @@ async function importSave(g,file){
   if(old)pending.push(["old:"+g.id,old])
   delete g.slots[0]
   await batch([...pending,[gameKey(g),g]])
-  show("saves");toast(msg("Partie importée"))
+  show("saves");uiSound("success");toast(msg("Partie importée"))
  })
 }

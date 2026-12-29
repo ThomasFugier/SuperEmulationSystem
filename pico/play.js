@@ -4,6 +4,7 @@ function unlock(){
  if(context.state==="suspended")context.resume().catch(()=>{})
 }
 function fullscreen(){
+ uiSound("view",true)
  if(desktop){desktop.postMessage("fullscreen");return}
  const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
  action.catch(()=>toast(msg("Utilise F11 pour le plein écran")))
@@ -64,6 +65,7 @@ async function launch(g,n=0){
  }
  try{
   unlock()
+  if(!same)uiSound("insert",insert ? (art.classList.contains("released") ? .33 : .475) : 0)
   const [core]=await Promise.all([same?current.core:prepare(g,n),new Promise(ok=>setTimeout(ok,insert?660:0))])
   if(!same){
    release()
@@ -85,6 +87,7 @@ async function launch(g,n=0){
   $("notice").textContent=""
   view3D.select()
   drawGame()
+  if(same)uiSound("resume")
   await flyToGame(true,same)
   if(!playing)return
   lastFrame=performance.now();clock=0;pendingKeys=0;saveAt=lastFrame+12000;block=input()
@@ -92,7 +95,7 @@ async function launch(g,n=0){
   if(!same)toast(padActive?msg("Y  ·  Accueil       X  ·  Vue"):msg("Échap  ·  Accueil       V  ·  Vue"))
  }catch(err){
   console.warn(err)
-  toast([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
+  warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
  }finally{
   $("scene")?.classList.remove("insert")
   art?.classList.remove("released");art?.style.removeProperty("--from")
@@ -102,6 +105,7 @@ async function launch(g,n=0){
 function home(saves=false){
  if(!playing)return
  playing=false;current.core.mute()
+ uiSound("home")
  checkpoint().catch(storageError)
  settleFlight()
  $("shell").hidden=false;$("speed").textContent=""
@@ -116,9 +120,9 @@ function home(saves=false){
 function run(now,keys,edge){
  if(edge&(1024|262144)){home();return}
  if(edge&32768)view3D.toggle()
- if(edge&8192)checkpoint(1).then(()=>toast(msg("Point {n} enregistré",1))).catch(storageError)
+ if(edge&8192)checkpoint(1).then(()=>{uiSound("success");toast(msg("Point {n} enregistré",1))}).catch(storageError)
  if(edge&16384){
-  if(current.g.slots[1]){home(true);loadPoint(1)}else toast(msg("Le point 1 est vide"))
+  if(current.g.slots[1]){home(true);loadPoint(1)}else warnUser(msg("Le point 1 est vide"))
   return
  }
  const dt=Math.max(0,Math.min(83,now-lastFrame))
@@ -247,7 +251,11 @@ function loop(now){
   if(playing&&busy&&flight&&(edge&1024))home()
   if(!busy){
    if(playing)run(now,keys,edge)
-   else if(edge)navigate(edge)
+   else if(edge){
+    const from=focusNode
+    navigate(edge)
+    if((edge&242)&&from?.isConnected&&from!==focusNode)uiSound("tick",edge&80?-1:1)
+   }
   }
  }catch(err){
   console.warn(err)
