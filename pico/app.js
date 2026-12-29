@@ -252,7 +252,7 @@ async function dispatch(s,dir){
   const index=candidates().findIndex(button=>button.dataset.act===s)
   if(key==="volume")prefs.volume=(prefs.volume+dir*10+110)%110
   else if(key==="uiVolume")prefs.uiVolume=(prefs.uiVolume+dir+3)%3
-  else if(key==="cameraZoom")prefs.cameraZoom=prefs.cameraZoom?0:1
+  else if(key==="cameraZoom")prefs.cameraZoom=view3D.zoomStep(dir,true)
   else if(key==="speed")prefs.speed=[2,3,4,6][([2,3,4,6].indexOf(prefs.speed)+dir+4)%4]
   else prefs[key]=!prefs[key]
   if(typeof prefs[key]==="boolean")uiSound("switch",prefs[key])

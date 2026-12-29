@@ -188,7 +188,7 @@ function settings(){
  const toggle=(enabled,label)=>'<span class="toggle" data-on="'+enabled+'">'+msg(enabled?label:"Non")+'</span>'
  const game=group("Jeu",
   row("opt:consoleMode","pad",msg("Vue de jeu"),cycleValue(msg(prefs.consoleMode?"Console 3D":"Jeu seul")))+
-  (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom 3D"),cycleValue(msg(prefs.cameraZoom?"Écran de la console":"Console entière"))):row("opt:sides","full",msg("Bords de l’écran"),cycleValue(msg(prefs.sides?"Floutés":"Noirs"))))+
+  (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom 3D"),cycleValue(view3D.zoomLabel())):row("opt:sides","full",msg("Bords de l’écran"),cycleValue(msg(prefs.sides?"Floutés":"Noirs"))))+
   row("opt:volume","audio",msg("Volume"),cycleValue(prefs.volume+" %"))+
   row("opt:speed","forward",msg("Avance rapide"),cycleValue("×"+prefs.speed))+
   row("controls",padActive?"pad":"keys",msg("Commandes")))

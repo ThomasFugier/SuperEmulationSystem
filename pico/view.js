@@ -3,6 +3,18 @@
 const view3D=(()=>{
  let renderer,scene,camera,model,system,unsupported=false
  let zoom=0,from=0,started=0,stickHeld=false
+ let lastWheel=0,wheelDirection=0
+ const zoomStops=[0,.75,1]
+ function zoomLabel(level=prefs.cameraZoom){
+  if(level===0)return msg("Console entière")
+  if(level===.75)return msg("Écran à 75 %")
+  return msg("Écran de la console")
+ }
+ function zoomStep(dir,wrap=false){
+  const next=zoomStops.indexOf(prefs.cameraZoom)+dir
+  const index=wrap?(next+zoomStops.length)%zoomStops.length:Math.max(0,Math.min(zoomStops.length-1,next))
+  return zoomStops[index]
+ }
  function start(){
   const T=PicoGL
   renderer=new T.WebGLRenderer({canvas:$("studio"),alpha:true,antialias:true,powerPreference:"high-performance"})
@@ -54,10 +66,11 @@ const view3D=(()=>{
   showZoom()
  }
  function showZoom(){
-  const close=!!prefs.cameraZoom
-  $("lens").innerHTML=icon(close?"zoomOut":"zoomIn")
-  $("lens").setAttribute("aria-label",msg(close?"Console entière":"Écran de la console"))
-  $("lens").setAttribute("aria-keyshortcuts",close?"- 0":"+")
+  const next=zoomStep(1,true)
+  const label=zoomLabel(next)
+  $("lens").innerHTML=icon(next===0?"zoomOut":"zoomIn")
+  $("lens").setAttribute("aria-label",label)
+  $("lens").title=label
  }
  function toggle(){
   if(!playing)return
@@ -73,12 +86,12 @@ const view3D=(()=>{
   uiSound("zoom",target)
   showZoom();playHud.wake();remember()
  }
- function switchZoom(){move(prefs.cameraZoom?0:1)}
+ function switchZoom(){move(zoomStep(1,true))}
  function setStick(y){
   if(Math.abs(y)<.32)stickHeld=false
   if(stickHeld||Math.abs(y)<.58)return
   stickHeld=true
-  move(y<0?1:0)
+  move(zoomStep(y<0?1:-1))
  }
  function frame(mask){
   if(!prefs.consoleMode||!playing||!model)return
@@ -95,8 +108,12 @@ const view3D=(()=>{
    // Look straight along -Z. Only the camera position changes, never the pose.
    const far=Math.max(H*1.155,W/aspect*1.225)
    const near=Math.max(sh,sw/aspect)
-   const viewHeight=far*(1-zoom)+near*zoom
-   const center=-sy*zoom
+   // A screen at 75% of the maximum size needs 4/3 the viewing distance.
+   const middle=Math.min(far,near/.75)
+   const viewHeight=zoom<=.75
+    ?far+(middle-far)*(zoom/.75)
+    :middle+(near-middle)*((zoom-.75)/.25)
+   const center=-sy*Math.min(1,zoom/.75)
    camera.position.set(0,center,1+viewHeight/(2*Math.tan(camera.fov*Math.PI/360)))
    camera.aspect=aspect;camera.updateProjectionMatrix()
    model.glass.material.opacity=1-.93*zoom
@@ -106,22 +123,30 @@ const view3D=(()=>{
   }catch(err){fallback(err)}
  }
  function init(){
-  // Snap settings saved with the previous continuous zoom to the nearest stop.
-  prefs.cameraZoom=Number(prefs.cameraZoom)>=.5?1:0
+  // Preserve the saved full-console and full-screen values from earlier releases.
+  const stored=Number(prefs.cameraZoom)
+  prefs.cameraZoom=zoomStops.includes(stored)?stored:Number(stored>=.5)
   $("lens").onclick=switchZoom
   $("studio").ondblclick=switchZoom
   $("game").addEventListener("wheel",e=>{
    if(!prefs.consoleMode||e.ctrlKey||!e.deltaY)return
-   e.preventDefault();move(e.deltaY<0?1:0)
+   e.preventDefault()
+   const now=performance.now(),dir=e.deltaY<0?1:-1
+   const newGesture=dir!==wheelDirection||now-lastWheel>150
+   lastWheel=now;wheelDirection=dir
+   if(newGesture)move(zoomStep(dir))
+   else playHud.wake()
   },{passive:false})
   window.addEventListener("keydown",ev=>{
    if(!playing||!prefs.consoleMode||ev.ctrlKey||ev.altKey||ev.metaKey)return
    if(["NumpadAdd","Equal","NumpadSubtract","Minus","Digit0","Numpad0"].includes(ev.code)||ev.key==="-"||ev.key==="+"){
     ev.preventDefault()
-    move(ev.key==="+"||ev.code==="NumpadAdd"||ev.code==="Equal"?1:0)
+    if(ev.repeat)return
+    if(ev.code==="Digit0"||ev.code==="Numpad0")move(0)
+    else move(zoomStep(ev.key==="+"||ev.code==="NumpadAdd"||ev.code==="Equal"?1:-1))
    }
   })
   updateTools()
  }
- return {init,select,toggle,frame,setStick}
+ return {init,select,toggle,frame,setStick,zoomLabel,zoomStep}
 })()
