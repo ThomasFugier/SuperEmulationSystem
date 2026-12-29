@@ -76,16 +76,17 @@
    <div class="wrap story">
     <div class="caption">
      <div class="hearts" aria-hidden="true"><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg></div>
-     <h2 data-fr="Comme au premier jour.">Just like you remember.</h2>
-     <div class="choices">
-      <button aria-pressed="true" data-panel="library"><b data-fr="Choisis ta cartouche">Pick a cartridge</b><span data-fr="Ajoute tes jeux, retrouve leurs jaquettes et glisse une cartouche dans la fente pour commencer.">Add your games, browse their covers and slide a cartridge into the slot to start playing.</span></button>
-      <button aria-pressed="false" data-panel="pause"><b data-fr="Fais une pause">Take a break</b><span data-fr="Appuie sur Y ou Échap. Le menu apparaît et la partie se fige derrière lui. Reprends-la en un geste.">Press Y or Esc to bring up the menu. Your game pauses in the background, ready to resume with a tap.</span></button>
-      <button aria-pressed="false" data-panel="saves"><b data-fr="Reprends ta partie">Keep your progress</b><span data-fr="Reprends là où tu en étais grâce à la sauvegarde automatique, ou garde trois points de sauvegarde par jeu.">Jump back in with automatic saves, or keep up to three manual save points for each game.</span></button>
+     <h2 data-fr="Ta collection, à ta façon.">Your games, your way.</h2>
+     <div class="choices" role="group" aria-label="Explore SES" data-label="Découvrir SES">
+      <button aria-pressed="true" data-panel="grid"><b data-fr="Grille">Game grid</b><span data-fr="Parcours tes jaquettes et lance un jeu en un geste. Change de console avec LT et RT ou les touches Page précédente et Page suivante.">Select a cover to start playing. Switch systems with LT and RT on your controller or Page Up and Page Down on your keyboard.</span></button>
+      <button aria-pressed="false" data-panel="library"><b data-fr="Cartouches">Cartridges</b><span data-fr="Appuie sur X à la manette ou L au clavier pour passer de la grille aux cartouches. Fais-les défiler et glisse ton jeu dans la fente.">Press X on your controller or L on your keyboard to switch views. Flip through your cartridges and slide one into the slot to play.</span></button>
+      <button aria-pressed="false" data-panel="pause"><b data-fr="Pause">Pause</b><span data-fr="Appuie sur Y ou Échap pour revenir au menu. Ta partie se fige en arrière-plan. Sélectionne la cartouche insérée pour reprendre.">Press Y or Esc to return to the menu. Your game pauses in the background. Select the cartridge in the slot to jump back in.</span></button>
+      <button aria-pressed="false" data-panel="saves"><b data-fr="Sauvegardes">Saves</b><span data-fr="Reprends ta partie grâce à la sauvegarde automatique ou choisis parmi trois points de sauvegarde manuels par jeu.">Pick up where you left off with automatic saves, or choose from three manual save points for each game.</span></button>
      </div>
     </div>
     <div class="preview">
-     <button class="view" aria-label="Enlarge preview" data-label="Agrandir l’aperçu"><img width="1600" height="900" src="assets/library.png" alt="SES" loading="lazy"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M20 4l-6 6M4 20l6-6"/></svg></button>
-     <div class="previewHelp"><span data-fr="Capture de Super Emulation System">Super Emulation System in action</span><span id="counter">01 / 03</span></div>
+     <button class="view" aria-label="Enlarge preview" data-label="Agrandir l’aperçu"><img width="1920" height="1080" src="assets/grid.jpg" alt="Super Emulation System · Game grid" loading="lazy"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M20 4l-6 6M4 20l6-6"/></svg></button>
+     <div class="previewHelp"><span data-fr="Démo · Jeux non inclus">Demo library · Games not included</span><div class="steps"><button data-step="-1" aria-label="Previous screenshot" data-label="Capture précédente"><svg><use href="#arrow"/></svg></button><span id="counter" aria-live="polite">01 / 04</span><button data-step="1" aria-label="Next screenshot" data-label="Capture suivante"><svg><use href="#arrow"/></svg></button></div></div>
     </div>
    </div>
   </section>
@@ -94,6 +95,7 @@
    <div class="questions">
     <details><summary data-fr="Comment installer SES ?">How do I install SES?</summary><p data-fr="Télécharge le ZIP et extrais tout son contenu dans un dossier où tu peux enregistrer des fichiers. Garde le dossier System à côté de Super Emulation System.exe, puis ouvre l’application.">Download the ZIP and extract the whole archive into a folder you can write to. Keep the System folder beside Super Emulation System.exe, then open the app.</p></details>
     <details><summary data-fr="Est-ce que les jeux sont inclus ?">Are games included?</summary><p data-fr="Non. Apporte tes propres fichiers de jeu. Clique sur Ajouter ou dépose-les dans la fenêtre. SES en conserve une copie sur ton PC.">No. Bring your own game files. Choose Add or drop them into the window. SES keeps a local copy on your PC.</p></details>
+    <details><summary data-fr="Comment retrouver un jeu ?">How do I find a game?</summary><p data-fr="Dans Jeux, choisis une console ou le cœur pour voir tes favoris. Chaque collection mémorise le dernier jeu sélectionné. Utilise la loupe pour chercher un titre ou trie tes jeux par nom, par date d’ajout ou par activité récente.">In Games, pick a system or select the heart to see your favorites. Each collection remembers your last selection. Use the magnifying glass to search by title, or sort by name, date added or last played.</p></details>
     <details><summary data-fr="Je peux jouer à la manette ?">Can I use a controller?</summary><p data-fr="Oui. Utilise une manette Xbox ou le clavier pour jouer et parcourir les menus. Les indications s’adaptent automatiquement. Tu trouveras toutes les touches dans Réglages → Commandes.">Yes. Play and navigate with an Xbox controller or your keyboard. The button hints switch automatically. Find the full layout in Settings → Controls.</p></details>
     <details><summary data-fr="Quelle configuration faut-il ?">What do I need to run it?</summary><p data-fr="Un PC sous Windows 10 ou 11 en 64 bits, avec Microsoft Edge WebView2 Runtime et .NET Framework 4.8. L’application fonctionne hors ligne. Seules les jaquettes automatiques nécessitent une connexion.">A 64-bit Windows 10 or 11 PC with Microsoft Edge WebView2 Runtime and .NET Framework 4.8. You can play offline. Automatic cover downloads need an internet connection.</p></details>
     <details><summary data-fr="Comment garder mes sauvegardes ?">How do I keep my saves?</summary><p data-fr="Garde les dossiers Data et Saves quand tu mets l’application à jour. Pour transférer une partie, utilise Exporter dans Sauvegardes, puis importe le fichier sur l’autre PC.">Keep the Data and Saves folders when updating SES. To move your progress to another PC, export a save from the Saves menu and import it on the other device.</p></details>
@@ -111,6 +113,17 @@
     <div class="legal"><a href="#top" class="brand" aria-label="Super Emulation System"><img width="124" height="48" src="assets/ses.svg" alt="SES"></a><p data-fr="Émulateur indépendant sans affiliation avec Nintendo. Jeux et marques appartiennent à leurs propriétaires respectifs.">Independent emulator, unaffiliated with Nintendo. All games and trademarks belong to their respective owners.</p><a class="git" href="https://github.com/ThomasFugier/SuperEmulationSystem/tree/Product" target="_blank" rel="noopener noreferrer"><svg><use href="#github"/></svg>GitHub</a></div>
    </div>
   </footer>
-  <dialog id="zoom"><button aria-label="Close" data-label="Fermer"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button><img width="1600" height="900" alt="Super Emulation System"></dialog>
+  <dialog id="zoom" aria-labelledby="shotTitle">
+   <img width="1920" height="1080" alt="Super Emulation System">
+   <div class="zoomBar">
+    <strong id="shotTitle" aria-live="polite"></strong>
+    <div class="steps">
+     <button data-step="-1" aria-label="Previous screenshot" data-label="Capture précédente"><svg><use href="#arrow"/></svg></button>
+     <span id="zoomCounter"></span>
+     <button data-step="1" aria-label="Next screenshot" data-label="Capture suivante"><svg><use href="#arrow"/></svg></button>
+    </div>
+    <button class="dismiss" aria-label="Close" data-label="Fermer" autofocus><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+   </div>
+  </dialog>
 </body>
 </html>

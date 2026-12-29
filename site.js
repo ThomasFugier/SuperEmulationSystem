@@ -18,10 +18,11 @@ function language(code){
  for(const [el,en] of aria)el.setAttribute("aria-label",fr?el.dataset.label:en)
  $("#lang span").textContent=code.toUpperCase()
  $("#lang").setAttribute("aria-label",fr?"English":"Français")
+ requested++
+ updatePreview(chosen,false)
 }
 let initial="en"
 try{if(localStorage.getItem("ses-site-language")==="fr")initial="fr"}catch{}
-language(initial)
 $("#lang").onclick=()=>{
  const next=document.documentElement.lang==="fr"?"en":"fr"
  language(next)
@@ -80,21 +81,60 @@ for(const section of [$(".red"),$(".experience")]){
  section.addEventListener("pointerleave",()=>move(0,0))
 }
 const view=$(".view"),picture=$(".view img"),panels=all(".choices button"),zoom=$("#zoom")
-let requested=0
-panels.forEach((btn,i)=>btn.onclick=async()=>{
- const order=++requested
- const next=new Image()
- next.src="assets/"+btn.dataset.panel+".png"
- await next.decode().catch(()=>{})
- if(order!==requested)return
+let requested=0,chosen=0
+function screenshot(i){
+ return "assets/"+panels[i].dataset.panel+(document.documentElement.lang==="fr"?"-fr":"")+".jpg"
+}
+function updatePreview(i,animate){
+ const btn=panels[i],label=btn.querySelector("b").textContent
+ const count=String(i+1).padStart(2,"0")+" / "+String(panels.length).padStart(2,"0")
  panels.forEach(b=>b.setAttribute("aria-pressed",String(b===btn)))
- picture.src=next.src
- picture.alt=btn.querySelector("b").textContent+" · Super Emulation System"
- $("#counter").textContent="0"+(i+1)+" / 03"
- if(!motion.matches)picture.animate([{opacity:.55,transform:"scale(1.035)"},{opacity:1,transform:"none"}],{duration:420,easing:"ease-out"})
-})
+ picture.src=screenshot(i)
+ picture.alt="Super Emulation System · "+label
+ $("#counter").textContent=$("#zoomCounter").textContent=count
+ $("#shotTitle").textContent=label
+ if(zoom.open)$("#zoom img").src=picture.src
+ if(animate&&!motion.matches){
+  const target=zoom.open?$("#zoom img"):picture
+  target.animate([{opacity:.55,transform:"scale(1.02)"},{opacity:1,transform:"none"}],{duration:280,easing:"ease-out"})
+ }
+}
+async function choosePanel(i){
+ const order=++requested
+ chosen=(i+panels.length)%panels.length
+ const next=new Image()
+ next.src=screenshot(chosen)
+ await next.decode().catch(()=>{})
+ if(order===requested)updatePreview(chosen,true)
+}
+function step(n){choosePanel(chosen+n)}
+panels.forEach((btn,i)=>btn.onclick=()=>choosePanel(i))
+all("[data-step]").forEach(b=>b.onclick=()=>step(Number(b.dataset.step)))
+for(const area of [$(".story"),zoom]){
+ area.addEventListener("keydown",e=>{
+  if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return
+  e.preventDefault()
+  step(e.key==="ArrowLeft"?-1:1)
+  if(e.target.closest(".choices"))panels[chosen].focus({preventScroll:true})
+ })
+}
 view.onclick=()=>{$("#zoom img").src=picture.src;zoom.showModal()}
-zoom.onclick=()=>zoom.close()
+$(".dismiss").onclick=()=>zoom.close()
+zoom.onclick=e=>{if(e.target===zoom)zoom.close()}
+for(const area of [view,$("#zoom img")]){
+ let start
+ area.addEventListener("touchstart",e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
+ area.addEventListener("touchend",e=>{
+  if(!start)return
+  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY
+  start=null
+  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){
+   if(e.cancelable)e.preventDefault()
+   step(dx<0?1:-1)
+  }
+ },{passive:false})
+}
+language(initial)
 if("IntersectionObserver" in window&&!motion.matches){
  const observer=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
