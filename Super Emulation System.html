@@ -246,7 +246,7 @@ input:focus{border-color:var(--accent)}
 #dock:has(.n64){width:29rem;height:2.96rem}
 #dock .cart{flex:none}
 #dock:before,#dock:after{content:"";position:absolute;bottom:0;left:0;right:0;z-index:1;pointer-events:none}
-#dock:before{height:2.5rem;background:linear-gradient(transparent,#f3fbff7d);mask-image:linear-gradient(90deg,transparent,#000 17% 83%,transparent)}
+#dock:before{height:2.5rem;background:linear-gradient(transparent,#f3fbff70)}
 #dock:after{height:.42rem;border-radius:.65rem .65rem 0 0;background:white;box-shadow:0 -.14rem .55rem #a2ffff,0 -.2rem 1.4rem #12d6f1}
 #dock:hover:after{box-shadow:0 -.22rem 1rem #fff,0 -.44rem 1.8rem #18d0ef}
 #shell:has(.insert) #dock{translate:-50% 110%}
@@ -261,43 +261,27 @@ input:focus{border-color:var(--accent)}
 #scene.insert #receiver{opacity:0}
 #shell:has(#dock:not([hidden])) #rack{--mid:48%}
 #shell:has(#dock:not([hidden])) #hints{gap:.93rem}
-#shell:has(.projecting):before{background:radial-gradient(ellipse 42% 52% at 50% 54%,#7183ab88,#97bee36b 37%,#c7e5ef33 68%,transparent)}
+/* Keep the paused game centred at 94% of the actual display rectangle.
+   Header and footer veils preserve contrast on both light and dark games. */
+#depth{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+#projection{position:absolute;display:block;width:min(94vw,94vh * var(--ratio));height:min(94vh,94vw / var(--ratio))}
+#projection.soft{opacity:.72;mask-image:radial-gradient(ellipse 66% 57%,black 40%,transparent 94%)}
+#depth .afterglow{position:absolute;left:50%;bottom:15%;width:min(47vw,68vh);height:3.5%;translate:-50%;border:1px solid #fff9;border-radius:50%;box-shadow:0 0 1.5rem #8befff80,inset 0 0 1rem #fcffff70}
 #scene.projecting #title{top:2%}
-#scene.projecting .step.left{right:calc(50% + 18.7rem)}
-#scene.projecting .step.right{left:calc(50% + 18.7rem)}
-#scene.projecting .neighbor{opacity:.35}
-#scene.projecting .neighbor:hover{opacity:.85}
-#scene.projecting .neighbor.left{right:calc(50% + 26rem)}
-#scene.projecting .neighbor.right{left:calc(50% + 26rem)}
-#hologram{position:absolute;left:50%;top:var(--mid);translate:-50% -50%;height:min(22rem,39vh);aspect-ratio:var(--ratio);isolation:isolate}
+#scene.projecting #title .line{color:#394e68}
+#scene.projecting .step.left{right:calc(50% + 24vw)}
+#scene.projecting .step.right{left:calc(50% + 24vw)}
+#scene.projecting .step{z-index:2;background:#ffffffcd}
+#scene.projecting .neighbor{opacity:.52;z-index:1}
+#scene.projecting .neighbor:hover{opacity:1}
+#scene.projecting .neighbor.left{right:calc(50% + 30vw)}
+#scene.projecting .neighbor.right{left:calc(50% + 30vw)}
+#hologram{position:absolute;left:50%;top:var(--mid);translate:-50% -50%;width:46vw;height:52vh}
 #hologram:active{transform:none}
-#hologram>*{position:absolute;pointer-events:none}
-#hologram .aura{inset:-28% -40%;background:radial-gradient(ellipse at 32% 56%,#49f5ff8a,transparent 54%),radial-gradient(ellipse at 68% 48%,#dd9aff92,transparent 58%),radial-gradient(ellipse,#4b73df96,transparent 69%);filter:blur(.85rem);animation:radiance 5.5s ease-in-out infinite alternate}
-#hologram .orbit{inset:-14% -24%;z-index:1;border-radius:50%;border:1px solid #fff9;box-shadow:0 0 1rem #fbffff66,inset 0 0 2.4rem #eeffff82,inset 0 1.15rem 2.3rem #434c953d;mask-image:linear-gradient(0deg,#000 5%,transparent 34% 72%,#000 102%)}
-#hologram .orbit:before,#hologram .orbit:after{content:"";position:absolute;inset:-4% -4%;border:1px solid #fff8;border-radius:50%}
-#hologram .orbit:after{inset:-9%;opacity:.55}
-#bloom,#hologram .signal,#projection{inset:0;width:100%;height:100%}
-#bloom{filter:blur(1.95rem) saturate(175%);opacity:.52;scale:1.07}
-#hologram .signal{overflow:hidden;mask-image:radial-gradient(ellipse 62% 64%,black 30%,#000e 48%,#0007 70%,transparent 91%),linear-gradient(90deg,transparent,#000 14% 86%,transparent),linear-gradient(transparent,#000 14% 86%,transparent);mask-composite:intersect;opacity:.87;filter:drop-shadow(-.36rem 0 .18rem #55ffff) drop-shadow(.36rem 0 .18rem #ff80ec)}
-#projection{filter:blur(.21rem) saturate(1.12) contrast(.96);display:block;transition:filter .25s}
-#hologram:hover #projection{filter:blur(.07rem) saturate(1.3)}
-#hologram .signal:before,#hologram .signal:after{content:"";position:absolute;inset:0;z-index:1}
-#hologram .signal:after{background:repeating-linear-gradient(0deg,#91f7ff27 0 .065rem,#5b4ca211 .065rem .2rem),linear-gradient(112deg,#57fff640,transparent 46%,#eeafff45)}
-#hologram .signal:before{background:linear-gradient(transparent 35%,#ccfbff33 48%,#f3ffff5e 50%,transparent 51%);animation:sweep 6.5s ease-in-out infinite}
-#hologram .beam{inset:46% -8% -33%;background:linear-gradient(99deg,#49feff78,transparent 40%,#fff8 53%,transparent 62%,#dcadff91);clip-path:polygon(0 0,100% 0,63% 100%,37% 100%);mask-image:linear-gradient(transparent,#000 76%,transparent)}
-#hologram .halo{z-index:2;left:50%;bottom:-10%;translate:-50% 0;width:79%;height:6%;border-radius:50%;background:radial-gradient(ellipse,#fff 6%,#beffffa8 28%,transparent 70%);box-shadow:0 0 1.65rem #cbffff;animation:radiance 3s ease-in-out infinite alternate}
-#hologram .halo:after{content:"";position:absolute;inset:-28% -13%;border:1px solid #fff9;border-radius:50%}
-#hologram .dust{z-index:2;inset:-8% -21%;mask-image:radial-gradient(ellipse,transparent 36%,black 62%,transparent 83%)}
-.dust i{position:absolute;top:0;width:.16rem;height:.16rem;background:white;border-radius:50%;box-shadow:0 0 .44rem .1rem #d3ffff;animation:mote 4.7s ease-in-out var(--delay) infinite}
-.dust i:nth-child(3n){width:.28rem;height:.28rem;animation-duration:6s}
-.dust i:nth-child(4n){box-shadow:0 0 .36rem .08rem #e6b7ff}
-@keyframes mote{0%{translate:0 1.4rem;opacity:0}45%{opacity:1}100%{translate:.35rem -2.35rem;opacity:0}}
-@keyframes sweep{0%,12%{translate:0 -97%}82%,100%{translate:0 95%}}
-@keyframes radiance{from{opacity:.67;scale:.98}to{opacity:1;scale:1.03}}
-#game.flying{z-index:9;pointer-events:none}
+#shell.seating :is(#receiver,.badge,#actions,#hints){visibility:hidden}
+#game.flying{z-index:8;pointer-events:none}
 #game.flying #return,#game.flying #optics{display:none}
-#passingFrame{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:10;pointer-events:none;image-rendering:pixelated}
-@media(prefers-reduced-motion:reduce){#hologram *,#hologram *:before,#dock,#heroCart{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#dock,#heroCart{animation:none!important;transition:none!important}}
 @media(max-aspect-ratio:5/4){#shell:has(#dock:not([hidden])) #hints .hint:last-child:not(:nth-child(2)){display:none}}
 
 /* Startup uses the same vector mark as the permanent home button. */
@@ -364,6 +348,7 @@ input:focus{border-color:var(--accent)}
  <div class="splashName">Super Emulation System</div>
 </div>
 <div id="shell" inert>
+<div id="depth" hidden aria-hidden="true"><canvas id="projection"></canvas><span class="afterglow"></span></div>
 <header>
  <button id="logo" aria-label="Home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 48" fill="currentColor" stroke="none" aria-hidden="true">
  <g transform="translate(9 1) skewX(-11)">
@@ -6258,8 +6243,9 @@ async function launch(g,n=0){
  }
  try{
   unlock()
+  if(!same)prepareProjection()
   if(!same)uiSound("insert",insert ? (art.classList.contains("released") ? .33 : .475) : 0)
-  const [core]=await Promise.all([same?current.core:prepare(g,n),new Promise(ok=>setTimeout(ok,insert?660:0))])
+  const core=same?current.core:(await Promise.all([prepare(g,n),new Promise(ok=>setTimeout(ok,insert?660:0))]))[0]
   if(!same){
    release()
    const [w,h]=g.system==="n64"?[640,480]:g.system==="gba"?[240,160]:[160,144]
@@ -6281,7 +6267,12 @@ async function launch(g,n=0){
   view3D.select()
   drawGame()
   if(same)uiSound("resume")
-  await flyToGame(true,same)
+  // Finish seating the cartridge in its dock before the first focus pull.
+  if(insert){
+   $("shell").classList.add("seating")
+   show("home")
+  }
+  await flyToGame(true,same||!!insert)
   if(!playing)return
   lastFrame=performance.now();clock=0;pendingKeys=0;saveAt=lastFrame+12000;block=input()
   if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
@@ -6290,6 +6281,7 @@ async function launch(g,n=0){
   console.warn(err)
   warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
  }finally{
+  $("shell").classList.remove("seating")
   $("scene")?.classList.remove("insert")
   art?.classList.remove("released");art?.style.removeProperty("--from")
   busy=false
@@ -6300,13 +6292,15 @@ function home(saves=false){
  playing=false;current.core.mute()
  uiSound("home")
  checkpoint().catch(storageError)
- settleFlight()
+ $("shell").classList.remove("seating")
+ const reversing=!saves&&flight?.projected&&flight.enter
+ if(!reversing){settleFlight();current.pausedImage=null}
  $("shell").hidden=false;$("speed").textContent=""
  $("notice").textContent=""
  prefs.selected=current.g.id
  if(!visibleGames().includes(current.g))prefs.filter="all"
  block=input()
- show(saves?"saves":"home")
+ if(!reversing)show(saves?"saves":"home")
  if(saves)$("game").hidden=true
  else flyToGame(false)
 }
@@ -6441,7 +6435,13 @@ function loop(now){
   prev=keys
   if(!playing&&(oldPad!==padActive||lastPad!==padActive))hints()
   if(edge&65536)fullscreen()
-  if(playing&&busy&&flight&&(edge&1024))home()
+  if(busy&&flight&&(edge&1024)){
+   if(playing)home()
+   else if(flight.projected){
+    // The pending launch still owns the timeline and will restore the game clock.
+    playing=true;uiSound("resume");flyToGame(true)
+   }
+  }
   if(!busy){
    if(playing)run(now,keys,edge)
    else if(edge){
@@ -6705,99 +6705,185 @@ function drawDock(){
  dock.title=g.title
 }
 
-// Split the red and blue channels of the frozen framebuffer, increasingly
-// towards the edges. The untouched #pixels canvas remains the save preview.
-function drawProjection(){
- const canvas=$("projection")
- if(!canvas)return
- const {w,h}=current
- canvas.width=w;canvas.height=h
- const ctx=canvas.getContext("2d")
- ctx.drawImage($("pixels"),0,0)
- const frame=ctx.getImageData(0,0,w,h),src=frame.data.slice()
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=4*(y*w+x)
-  const d=Math.round(w*(.003+.013*((x/w-.5)**2+(y/h-.5)**2)*2))
-  frame.data[i]=src[i-4*Math.min(x,d)]
-  frame.data[i+2]=src[i+2+4*Math.min(w-1-x,d)]
+// Keep a single texture for the paused session. The shader works at the console's
+// resolution (at most 640 x 480), independent of the desktop's pixel density.
+function focusPass(canvas){
+ const gl=canvas.getContext("webgl2",{alpha:true,antialias:false,depth:false,preserveDrawingBuffer:true})
+ if(!gl)throw Error("WebGL2 unavailable")
+ const program=gl.createProgram()
+ function attach(type,source){
+  const shader=gl.createShader(type)
+  gl.shaderSource(shader,source);gl.compileShader(shader)
+  gl.attachShader(program,shader);gl.deleteShader(shader)
  }
- ctx.putImageData(frame,0,0)
- const glow=$("bloom")
- glow.width=w;glow.height=h
- glow.getContext("2d").drawImage(canvas,0,0)
+ attach(gl.VERTEX_SHADER,`#version 300 es
+ out vec2 uv;
+ void main(){
+  vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  uv=vec2(p.x,1.-p.y);
+  gl_Position=vec4(p*2.-1.,0.,1.);
+ }`)
+ attach(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ uniform sampler2D frame;
+ uniform float focus;
+ in vec2 uv;
+ out vec4 color;
+ void main(){
+  vec2 size=vec2(textureSize(frame,0));
+  vec2 p=uv-.5;
+  float edge=smoothstep(.15,.64,length(p));
+  // A soft central focus with a larger circle of confusion around the edges.
+  float radius=focus*size.y*(.0068+.009*edge);
+  float level=log2(max(1.,radius*1.35));
+  vec2 d=radius/size;
+  vec3 c=textureLod(frame,uv,level).rgb*.25;
+  vec2 a=vec2(1.,0.);
+  for(int i=0;i<8;i++){
+   c+=textureLod(frame,uv+a*d,level).rgb*.09375;
+   a=mat2(.707107,.707107,-.707107,.707107)*a;
+  }
+  // Restrict prismatic fringes to the periphery, keeping the subject clear.
+  vec2 shift=p*edge*.024*focus;
+  c.r=mix(c.r,textureLod(frame,uv-shift,level+.45).r,.67*edge*focus);
+  c.b=mix(c.b,textureLod(frame,uv+shift,level+.45).b,.67*edge*focus);
+  vec3 glow=textureLod(frame,uv,log2(size.y*.055)).rgb;
+  vec3 tint=mix(vec3(.32,.92,1.),vec3(.85,.62,1.),uv.x);
+  c+=focus*(.17*glow*(1.-c)+.15*tint*edge);
+  // Composite a frosted perimeter in the same pass, without full-screen masks.
+  float sides=smoothstep(.0,.21,min(uv.x,1.-uv.x));
+  float top=smoothstep(.045,.425,uv.y);
+  float bottom=smoothstep(.015,.31,1.-uv.y);
+  float alpha=sides*top*bottom;
+  float sheen=(1.-sides)*.55+.065;
+  c=mix(c,tint,sheen*focus);
+  alpha*=.78;
+  color=vec4(c*alpha,alpha);
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ const focus=gl.getUniformLocation(program,"focus")
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+ for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+ return {
+  capture(source){
+   gl.viewport(0,0,canvas.width,canvas.height)
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source)
+   gl.generateMipmap(gl.TEXTURE_2D)
+  },
+  paint(amount){
+   gl.uniform1f(focus,amount)
+   gl.drawArrays(gl.TRIANGLES,0,3)
+  }
+ }
+}
+
+let lens=null
+function prepareProjection(){
+ if(lens)return
+ const canvas=$("projection")
+ try{
+  lens=focusPass(canvas)
+  // Run the driver's first draw while the cartridge loads, before the first pause.
+  lens.capture($("pixels"))
+  lens.paint(1)
+  canvas.addEventListener("webglcontextlost",useSoftFocus,{once:true})
+ }catch{useSoftFocus()}
+}
+function useSoftFocus(){
+ const canvas=document.createElement("canvas")
+ canvas.id="projection";canvas.className="soft"
+ $("projection").replaceWith(canvas)
+ const ctx=canvas.getContext("2d",{alpha:false})
+ lens={
+  capture(source){
+   ctx.filter="blur("+canvas.height*.007+"px)"
+   ctx.drawImage(source,0,0)
+  },
+  paint(){}
+ }
+ if(current&&!$("depth").hidden)drawProjection()
+}
+function drawProjection(){
+ const depth=$("depth")
+ depth.hidden=!$("hologram")
+ if(depth.hidden)return
+ prepareProjection()
+ const canvas=$("projection"),{w,h}=current
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ depth.style.setProperty("--ratio",w/h)
+ // Keep the unfiltered game canvas and save screenshots untouched.
+ if(current.pausedImage!==canvas){
+  lens.capture($("pixels"))
+  current.pausedImage=canvas
+ }
+ lens.paint(1)
 }
 function projection(){
- // Stable particle positions keep the projection continuous when the menu refreshes.
- let dust=""
- for(let i=0;i<32;i++){
-  const x=(i*37)%101,y=(i*71)%97
-  dust+='<i style="left:'+x+'%;top:'+y+'%;--delay:-'+(i*.73).toFixed(2)+'s"></i>'
- }
- return '<button id="hologram" data-act="resume" aria-label="'+msg("Reprendre")+'" style="--ratio:'+current.w/current.h+'">'+
-  '<span class="aura"></span><span class="orbit"></span><span class="beam"></span>'+
-  '<canvas id="bloom"></canvas><span class="signal"><canvas id="projection"></canvas></span>'+
-  '<span class="dust">'+dust+'</span><span class="halo"></span></button>'
+ return '<button id="hologram" data-act="resume" aria-label="'+msg("Reprendre")+'"></button>'
 }
 function canAnimate(){
  return prefs.animation&&!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
-// Animate a separate copy rather than changing the resolution or camera of the core.
-// Cancelling a flight settles the two layers immediately, even during rapid Y presses.
+// One reversible timeline for the foreground, the frozen frame and the menu.
+// The compositor owns transforms and opacity. Only the small blur pass is redrawn.
 let flight=null
 function settleFlight(){
  if(!flight)return
- for(const a of flight.animations)a.cancel()
- flight.layer?.remove()
+ const job=flight
  flight=null
+ cancelAnimationFrame(job.frame)
+ for(const a of job.animations)a.cancel()
+ if(job.projected&&!playing)lens.paint(1)
  $("game").classList.remove("flying")
  $("game").hidden=!playing
  $("shell").hidden=playing
 }
 async function flyToGame(enter,fromSession=true){
- settleFlight()
  const game=$("game"),shell=$("shell")
+ const projected=fromSession&&!!$("hologram")&&!$("depth").hidden
+ if(flight?.projected&&projected&&flight.enter!==enter){
+  flight.enter=enter
+  for(const a of flight.animations)a.reverse()
+  return flight.done
+ }
+ settleFlight()
  if(!canAnimate()){
   game.hidden=!enter;shell.hidden=enter
   return
  }
  game.hidden=false;shell.hidden=false
  game.classList.add("flying")
- const preview=fromSession&&$("projection")
- const duration=fromSession?(enter?430:540):280
- const source=$("pixels").getBoundingClientRect()
- const dest=(preview||$("dock")).getBoundingClientRect()
- const job=flight={animations:[],layer:null}
- const move=(node,frames)=>job.animations.push(node.animate(frames,{
-  duration,direction:enter?"reverse":"normal",fill:"both",easing:"cubic-bezier(.43,.02,.28,1)"
- }))
- try{
-  move(game,[
-   {opacity:1,transform:"scale(1)"},
-   {opacity:0,transform:preview?"scale(.86)":"scale(.94)",offset:.72},
-   {opacity:0,transform:"scale(.92)"}
-  ])
-  if(fromSession){
-   const layer=job.layer=document.createElement("canvas")
-   layer.id="passingFrame";layer.width=current.w;layer.height=current.h
-   layer.getContext("2d").drawImage($("pixels"),0,0)
-   layer.style.width=source.width+"px";layer.style.height=source.height+"px"
-   document.body.append(layer)
-   const scale=preview?dest.width/source.width:.22,dy=dest.top+dest.height/2-innerHeight/2
-   const middle=(scale+1)*.5
-   move(layer,[
-    {opacity:prefs.consoleMode?0:1,transform:"translateY(0px) scale(1)",filter:"blur(0px)"},
-    {opacity:1,transform:"translateY("+dy/2+"px) scale("+middle+")",filter:"blur(1px) saturate(1.3)",offset:.43},
-    {opacity:.78,transform:"translateY("+dy+"px) scale("+scale+")",filter:"blur(5px) saturate(1.6)",offset:.8},
-    {opacity:0,transform:"translateY("+dy+"px) scale("+scale+")",filter:"blur(11px) saturate(1.8)"}
-   ])
+ const job=flight={enter,projected,animations:[]}
+ const duration=projected?445:280
+ function move(node,frames){
+  const a=node.animate(frames,{duration,direction:enter?"reverse":"normal",fill:"both",easing:"cubic-bezier(.36,0,.2,1)"})
+  job.animations.push(a)
+  return a
+ }
+ const clock=move(game,projected?[{opacity:1},{opacity:0,offset:.87},{opacity:0}]:[{opacity:1},{opacity:0}])
+ if(projected){
+  if(!prefs.consoleMode)move($("pixels"),{transform:["scale(1)","scale(.94)"]})
+  move($("projection"),{transform:["scale("+1/.94+")","scale(1)"]})
+  for(const node of [shell.querySelector("header"),$("stage"),shell.querySelector("footer"),$("dock")]){
+   move(node,[{opacity:0,transform:"translateY("+(node.tagName==="HEADER"?"-.65rem":".65rem")+")"},
+    {opacity:0,offset:.21},{opacity:1,transform:"none"}])
   }
-  if(preview){
-   move($("hologram"),[{opacity:0},{opacity:0,offset:.46},{opacity:1}])
-   move($("title"),[{opacity:0,transform:"translateY(-.8rem)"},{opacity:1,transform:"none"}])
+  function focusFrame(){
+   if(flight!==job)return
+   const progress=clock.effect.getComputedTiming().progress
+   if(progress!==null)lens.paint(progress)
+   job.frame=requestAnimationFrame(focusFrame)
   }
-  await Promise.all(job.animations.map(a=>a.finished.catch(()=>{})))
- }finally{if(flight===job)settleFlight()}
+  focusFrame()
+ }
+ job.done=Promise.all(job.animations.map(a=>a.finished.catch(()=>{}))).then(()=>{
+  if(flight===job)settleFlight()
+ })
+ return job.done
 }
 window.addEventListener("resize",settleFlight)
 document.addEventListener("visibilitychange",()=>{if(document.hidden)settleFlight()})
