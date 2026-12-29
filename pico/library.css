@@ -65,58 +65,36 @@
  #shelfBar .clearQuery{max-width:6rem}
  .neighbor.deep{display:none}
 }
-#dialog:has(.gameDetails){background:#101a35a8;backdrop-filter:blur(.75rem)}
-#sheet:has(.gameDetails){
- width:min(79rem,92vw);padding:0;background:#11182a;
- border:1px solid #ffffff36;border-radius:2.1rem;box-shadow:0 2rem 8rem #080c24a3
-}
+#sheet:has(.gameDetails){width:min(79rem,92vw);padding:0}
 .gameDetails{
- --showcase:#756cde;--dark:#28264f;--light:#ddd8ff;
- min-height:33rem;display:grid;grid-template-columns:1.04fr 1fr;color:#fff
+ --glow-origin:25% 52%;position:relative;min-height:33rem;
+ display:grid;grid-template-columns:1.04fr 1fr
 }
-.gameDetails.gb{--showcase:#cc9b52;--dark:#453552;--light:#ffebbe}
-.gameDetails.gbc{--showcase:#41aa9c;--dark:#173d49;--light:#c5f9e9}
-.gameDetails.n64{--showcase:#648cd0;--dark:#203a59;--light:#d7e8ff}
-.detailsVisual{
- position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;
- background:radial-gradient(ellipse at 42% 34%,var(--showcase) 0%,transparent 73%),linear-gradient(132deg,var(--dark),#181d35 94%)
-}
-.detailsAtmosphere{
- position:absolute;inset:-12%;z-index:-1;
- width:124%;height:124%;object-fit:cover;filter:blur(2.6rem) saturate(.85);opacity:.28
-}
-.detailsVisual::before{
- content:"";position:absolute;inset:calc(50% - 13rem) auto auto calc(50% - 13rem);
- width:26rem;aspect-ratio:1;border:1px solid #ffffff3d;border-radius:50%;
- box-shadow:0 0 0 2rem #ffffff08,0 0 0 5rem #ffffff09;
-}
-.detailsVisual::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#fff1,transparent 58%,#070b1f38);pointer-events:none}
-.detailsCart{display:grid;place-items:center;position:relative;z-index:1}
-.detailsCart .cart{font-size:1.16rem;transform:perspective(65rem) rotateY(-12deg) rotateZ(-10deg);filter:drop-shadow(.8rem 1.7rem 1.35rem #090c23a0)}
-.detailsContent{padding:3rem 3.3rem;display:flex;flex-direction:column;justify-content:center;min-width:0;background:radial-gradient(ellipse at 100% -30%,var(--dark),transparent 82%)}
-.detailsSystem{display:flex;align-items:center;gap:.8rem;color:var(--light);font-size:1.05rem;font-weight:650}
+.detailsVisual,.detailsContent{position:relative;z-index:1}
+.detailsVisual,.detailsCart{display:grid;place-items:center}
+.detailsCart .cart{font-size:1.16rem}
+.detailsContent{padding:3rem 3.3rem;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.detailsSystem{display:flex;align-items:center;gap:.8rem;color:#364f69;font-size:1.05rem;font-weight:650}
 .detailsSystem .machine{width:3.05rem;height:2.25rem}
 #sheet .gameDetails h2{margin:.85rem 0 0;font-size:clamp(23px,3.55rem,4.55vw);line-height:1.04;letter-spacing:-.043em;font-weight:750;text-wrap:pretty}
 #sheet .gameDetails:lang(ja) h2{letter-spacing:0;line-height:1.22}
-.detailsMetadata{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;margin:1.3rem 0 0;color:#c3cee2;font-size:1rem}
+.detailsMetadata{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;margin:1.3rem 0 0;color:#566379;font-size:1rem}
 .detailsMetadata span{display:inline-flex;align-items:center;gap:.48rem}
-.detailsMetadata svg{width:1.22rem;height:1.22rem;color:var(--light)}
+.detailsMetadata svg{width:1.22rem;height:1.22rem}
 .detailsActions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.25rem;margin-top:2.45rem}
 #sheet .detailsActions button{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:3.75rem;margin:0;padding:0 1.34rem;border-radius:3rem;font-size:1.13rem;font-weight:700;white-space:nowrap}
-#sheet .detailsActions .detailsPlay{background:var(--light);color:#182034;min-width:11.2rem}
+#sheet .detailsActions .detailsPlay{background:var(--ink);color:white;min-width:11.2rem;box-shadow:0 .28rem .7rem #1c34442b}
 .detailsPlay svg{fill:currentColor}
-#sheet .detailsActions .detailsBack{background:transparent;color:#dae4f6;padding-inline:.7rem}
+#sheet .detailsActions .detailsBack{background:#ffffffa8;color:#364f69}
 #sheet .detailsActions button:hover{translate:0 -.14rem}
-#sheet .detailsActions .detailsPlay:hover{background:#fff}
-#sheet .detailsActions .detailsBack:hover{background:#ffffff16}
-#sheet .detailsActions .onFocus,#sheet .detailsActions button:focus-visible{
- box-shadow:0 0 0 .16rem #11182a,0 0 0 .31rem var(--light)!important
-}
-.detailsActions kbd{background:#ffffff1a;box-shadow:none;color:inherit;font-size:.81rem}
-.detailsPlay kbd{background:#15213a1c}
+#sheet .detailsActions .detailsPlay:hover{background:#087981}
+#sheet .detailsActions .detailsBack:hover{background:white}
+#sheet .detailsActions button:focus-visible{box-shadow:0 0 0 .15rem white,0 0 0 .36rem #009f9b!important}
+.detailsActions kbd{font-size:.81rem}
+.detailsPlay kbd{background:white;color:var(--ink)}
 #shell.using-pad~#dialog .detailsActions kbd{border-radius:50%}
 @media(max-aspect-ratio:1/1){
- .gameDetails{grid-template-columns:1fr}
+ .gameDetails{--glow-origin:50% 24%;grid-template-columns:1fr}
  .detailsVisual{min-height:22rem}
  .detailsCart .cart{font-size:.77rem}
  .detailsContent{padding:2rem 2.5rem}

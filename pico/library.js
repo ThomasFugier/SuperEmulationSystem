@@ -82,10 +82,9 @@ function gameDetails(game){
  const saved=game.slots[0]
  const paused=current?.g===game
  const time=duration(game)
- const artwork=game.art?'<img class="detailsAtmosphere" alt="" src="'+esc(game.art)+'">':""
  const status=paused?icon("pause")+msg("En pause"):saved?icon("save")+msg("Reprise auto")+" · "+stamp(saved.date):""
  const metadata=[status,time?icon("clock")+time:""].filter(Boolean).map(item=>'<span>'+item+'</span>').join("")
- openDialog('<div class="gameDetails '+game.system+'"><div class="detailsVisual" aria-hidden="true">'+artwork+
+ openDialog('<div class="gameDetails" style="--glow:'+systemGlow(game)+'"><div class="detailsVisual" aria-hidden="true">'+
   '<div class="detailsCart">'+cart(game)+'</div></div><div class="detailsContent"><div class="detailsSystem">'+
   machine(game.system)+esc(systems[game.system])+'</div><h2>'+esc(game.title)+'</h2>'+
   (metadata?'<div class="detailsMetadata">'+metadata+'</div>':"")+

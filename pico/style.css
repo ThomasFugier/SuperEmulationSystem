@@ -10,10 +10,11 @@ img{pointer-events:none}
 svg{display:block;width:1.55rem;height:1.55rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 h1,h2,h3,p{margin:0}
 #shell,#game,#dialog,#drop{position:fixed;inset:0;overflow:hidden}
-#shell{--footer:5.2rem;background:radial-gradient(ellipse at 50% 60%,#fffdf5 10%,#ffffff00 63%),linear-gradient(140deg,#d9eff6,#eff3f4 52%,#deebf5);display:grid;grid-template-rows:6.7rem 1fr var(--footer)}
-#shell:before,#shell:after{content:"";pointer-events:none;position:absolute;inset:0}
-#shell:before{background:radial-gradient(ellipse 42% 72% at 50% 58%,color-mix(in srgb,var(--glow) 52%,transparent),transparent 82%);transition:opacity .35s}
-#shell:after{background:radial-gradient(#415d7c1f .065rem, transparent .085rem) 50% 50%/.97rem .97rem;mask-image:radial-gradient(ellipse 60% 65% at 50% 53%,transparent,black 64%,transparent 100%);opacity:.65}
+#shell,.gameDetails{background:radial-gradient(ellipse at 50% 60%,#fffdf5 10%,#ffffff00 63%),linear-gradient(140deg,#d9eff6,#eff3f4 52%,#deebf5)}
+#shell{--footer:5.2rem;display:grid;grid-template-rows:6.7rem 1fr var(--footer)}
+#shell:before,#shell:after,.gameDetails:before,.gameDetails:after{content:"";pointer-events:none;position:absolute;inset:0}
+#shell:before,.gameDetails:before{background:radial-gradient(ellipse 42% 72% at var(--glow-origin,50% 58%),color-mix(in srgb,var(--glow) 52%,transparent),transparent 82%);transition:opacity .35s}
+#shell:after,.gameDetails:after{background:radial-gradient(#415d7c1f .065rem, transparent .085rem) 50% 50%/.97rem .97rem;mask-image:radial-gradient(ellipse 60% 65% at 50% 53%,transparent,black 64%,transparent 100%);opacity:.65}
 #shell.sub:before,#shell.sub:after{opacity:.16}
 header,footer{display:flex;align-items:center;justify-content:space-between;margin:0 3.8vw;position:relative;z-index:5}
 #logo,#system,#tabs,#tabs button,footer div,footer button,.line,.row,.pill,.hint,.bar,.chip,.center,.browse,.badge{display:flex;align-items:center}
@@ -53,7 +54,8 @@ h1{font-size:3.3rem;letter-spacing:-.15rem;font-weight:750;line-height:1.3}
 .badge{font-size:1rem;font-weight:700;color:#116854;background:#cff5e9;padding:.27rem .8rem;border-radius:2rem;gap:.4rem}
 .badge:before{content:"";width:.47rem;height:.47rem;border-radius:50%;background:#20b884}
 #rack{position:absolute;inset:0 0 var(--lip);z-index:3;overflow:clip}
-#heroCart{position:absolute;z-index:3;top:var(--mid);left:50%;width:20rem;height:22.3rem;margin:-11.15rem 0 0 -10rem;display:grid;place-items:center;touch-action:none;cursor:grab;transition:translate .35s,rotate .35s,scale .25s;filter:drop-shadow(.15rem .95rem .62rem #78531830)}
+#heroCart,.detailsCart{filter:drop-shadow(.15rem .95rem .62rem #78531830)}
+#heroCart{position:absolute;z-index:3;top:var(--mid);left:50%;width:20rem;height:22.3rem;margin:-11.15rem 0 0 -10rem;display:grid;place-items:center;touch-action:none;cursor:grab;transition:translate .35s,rotate .35s,scale .25s}
 #heroCart:active{cursor:grabbing;transform:none}
 #heroCart:hover{translate:0 -.34rem}
 #heroCart.drag{transition:none;animation:none}

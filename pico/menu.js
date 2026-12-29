@@ -101,6 +101,7 @@ function show(next=libraryPage(),dir=0){
  }
  hints();menuMotion.reveal(transition)
 }
+const systemGlow=g=>g.system==="n64"?"#88aef7":g.system==="gba"?"#bbaaff":g.system==="gbc"?"#60e3c2":"#bccedf"
 function scene(){
  // A paused session owns the entire home scene, regardless of the grid cursor.
  const paused=!!current
@@ -110,7 +111,7 @@ function scene(){
  const g=games.find(game=>game.id===prefs.selected)||games[0]
  if(!paused&&(prefs.selected!==g.id||prefs.cursors?.[prefs.filter]!==g.id))selectGame(g.id)
  const index=games.indexOf(g)
- $("shell").style.setProperty("--glow",g.system==="n64"?"#88aef7":g.system==="gba"?"#bbaaff":g.system==="gbc"?"#60e3c2":"#bccedf")
+ $("shell").style.setProperty("--glow",systemGlow(g))
  const side=(dir,side)=>{
   const game=games[(index+dir+games.length)%games.length]
   const behind=games[(index+dir*2+games.length)%games.length]

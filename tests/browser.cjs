@@ -342,6 +342,13 @@ require("../tools/check-assets.cjs")(html)
   await press("Enter")
   assert.equal(await p.locator("#sheet h2").textContent(),"Test cartridge")
   assert(await p.evaluate(()=>page==="list"&&!playing&&focusNode.dataset.act==="play-detail"))
+  assert(await p.evaluate(()=>{
+   const card=getComputedStyle(document.querySelector(".gameDetails"))
+   const cartStyle=getComputedStyle(document.querySelector(".detailsCart .cart"))
+   return cartStyle.transform==="none"&&cartStyle.rotate==="none"&&
+    card.backgroundImage===getComputedStyle($("shell")).backgroundImage&&
+    card.color===getComputedStyle($("shell")).color&&card.getPropertyValue("--glow")===systemGlow(selected())
+  }))
   await press("Escape")
   assert(await p.evaluate(()=>page==="list"&&!modal&&focusNode.dataset.act.startsWith("pick:")))
   await gamepad(0)
