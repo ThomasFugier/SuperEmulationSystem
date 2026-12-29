@@ -5,6 +5,10 @@ $exe = Join-Path $Folder 'Super Emulation System.exe'
 $log = Join-Path $Folder 'test.log'
 if (Test-Path -LiteralPath $log) { throw 'Use a fresh test directory' }
 $original = $Folder
+# Players extract a downloaded ZIP, so every file carries Windows' internet mark.
+Get-ChildItem -LiteralPath $Folder -Recurse -File | Where-Object Extension -ne '.exe' | ForEach-Object {
+    Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+}
 foreach ($run in 1,2,3) {
     if ($run -eq 2) {
         $legacy = Join-Path $Folder 'Saves'

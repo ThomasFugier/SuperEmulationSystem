@@ -27,7 +27,8 @@ static class Launcher
             {
                 string name = new AssemblyName(args.Name).Name;
                 if (name != "Microsoft.Web.WebView2.Core" && name != "Microsoft.Web.WebView2.WinForms") return null;
-                return Assembly.LoadFrom(Path.Combine(system, name + ".dll"));
+                // Files extracted from a downloaded ZIP keep Windows' internet mark, and LoadFrom rejects them.
+                return Assembly.UnsafeLoadFrom(Path.Combine(system, name + ".dll"));
             };
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
