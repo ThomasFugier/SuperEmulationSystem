@@ -20,6 +20,8 @@
  #shell:not(.still)~#dialog :is(.row,.lane button,#letters button,.hint,#dragHint button):enabled:active{
   scale:.946;transition-duration:65ms;transition-timing-function:ease-out;transform:none
  }
+ #shell:not(.still) .stack .row:enabled:hover{scale:1.008}
+ #shell:not(.still) .stack .row:enabled:active{scale:.98}
  #shell:not(.still)~#dialog .pigments button:enabled:hover{scale:1.13}
  #shell:not(.still)~#dialog .pigments button svg{transition:scale .27s var(--bounce)}
  #shell:not(.still)~#dialog .pigments button[aria-pressed=false]:not(:first-child) svg{scale:.3}

@@ -59,6 +59,14 @@ require("../tools/check-assets.cjs")(html)
   assert(await p.evaluate(()=>!modal))
   await p.locator("#prevTab").click()
   assert.equal(await p.evaluate(()=>page),"settings")
+  const settingsFit=()=>p.evaluate(()=>{
+   const groups=document.querySelectorAll(".settingsGroups .stack")
+   const title=document.querySelector(".settings h1"),style=getComputedStyle(title)
+   return groups.length===2&&[...groups].every(group=>group.scrollHeight<=group.clientHeight+1)&&
+    parseFloat(style.lineHeight)>=1.25*parseFloat(style.fontSize)&&title.scrollWidth<=title.clientWidth+1&&
+    candidates().length===document.querySelectorAll(".settings button").length
+  })
+  assert(await settingsFit())
   await p.locator('[data-act="opt:volume"] [data-dir="-1"]').click()
   assert.equal(await p.evaluate(()=>prefs.volume),50)
   await p.locator('[data-act="opt:volume"] [data-dir="1"]').click()
@@ -334,7 +342,20 @@ require("../tools/check-assets.cjs")(html)
   for(const tab of ["systems","saves","settings"]){
    await p.locator('[data-act="tab:'+tab+'"]').click()
    await checkResume()
+   if(tab==="saves")assert(await p.evaluate(()=>[...document.querySelectorAll(".slotgrid .tile")].every(tile=>
+    tile.scrollHeight<=tile.clientHeight+1&&tile.querySelector("small").getBoundingClientRect().bottom<=tile.getBoundingClientRect().bottom)))
   }
+  assert(await settingsFit())
+  await p.locator('.settings [data-act="controls"]').click()
+  assert(await p.evaluate(()=>modal.guide&&$("sheet").scrollHeight<=$("sheet").clientHeight+1))
+  await gamepad(1)
+  assert(await p.evaluate(()=>focusNode===document.querySelector('.settings [data-act="controls"]')))
+  await gamepad(15)
+  assert.equal(await p.evaluate(()=>focusNode.dataset.act),"about")
+  await press("ArrowLeft")
+  assert.equal(await p.evaluate(()=>focusNode.dataset.act),"controls")
+  await press("ArrowDown")
+  assert.equal(await p.evaluate(()=>focusNode.dataset.act),"opt:animation")
   assert(await p.locator("#dock").isVisible())
   assert(await p.locator("#depth").isHidden())
   await shortcut("#hints","back")

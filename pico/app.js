@@ -6,7 +6,7 @@ function candidates(){
  if(!modal&&$("stage").querySelector(".welcome"))return [...$("stage").querySelectorAll(".welcome button")]
  if(!modal&&parent.querySelector(".emptyShelf"))return [...parent.querySelectorAll(".emptyShelf button")]
  if(!modal&&page==="list")return [...$("grid").children]
- if(!modal&&page!=="home")return [...parent.querySelectorAll(".grid button,.console,.slotgrid button,.stack button"),...parent.querySelectorAll(".bar button")]
+ if(!modal&&page!=="home")return [...parent.querySelectorAll(".grid button,.console,.slotgrid button,.stack button,.settingsActions button"),...parent.querySelectorAll(".bar button")]
  if(!modal&&$("sessionActions"))return [...$("sessionActions").children]
  if(!modal&&$("receiver"))return [$("receiver")]
  return [...parent.querySelectorAll("button[data-act]")]
@@ -45,7 +45,15 @@ function homeKeys(e){
 }
 function moveSelection(e){
  const nodes=candidates(),i=focusIndex,dir=e&80?-1:1,horizontal=e&192
- if(page==="settings"&&horizontal&&focusNode?.dataset.act.startsWith("opt:"))return act(focusNode.dataset.act,dir)
+ if(page==="settings"&&horizontal){
+  if(focusNode?.dataset.act.startsWith("opt:"))return act(focusNode.dataset.act,dir)
+  const group=focusNode?.closest(".stack")
+  if(group){
+   const other=group.nextElementSibling||group.previousElementSibling
+   const index=[...group.querySelectorAll("button")].indexOf(focusNode)
+   return focusOn(other.querySelectorAll("button")[index])
+  }
+ }
  if(page==="systems"&&!horizontal)return focusAt(i===nodes.length-1?0:nodes.length-1)
  if(page==="saves"&&$("stage").querySelector(".slotgrid")){
   if(i<4){
@@ -321,6 +329,7 @@ async function boot(){
   const button=ev.target.closest("button")
   if(!button||button.disabled)return
   if(button.dataset.command)return clickCommand(button.dataset.command)
+  if(!modal&&!busy&&button.closest(".settings")&&!button.dataset.act?.startsWith("opt:"))focusOn(button)
   if(button.dataset.act)act(button.dataset.act,ev.target.closest("[data-dir]")?.dataset.dir==="-1"?-1:1)
  })
  for(const id of ["folder","files","art","save"])$(id).onchange=async e=>{

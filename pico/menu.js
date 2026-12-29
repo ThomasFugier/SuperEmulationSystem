@@ -41,7 +41,10 @@ function hints(){
  $("nextTab").textContent=padActive?"RB":"E"
  $("prevTab").title=msg(tabs[(index+tabs.length-1)%tabs.length][2])
  $("nextTab").title=msg(tabs[(index+1)%tabs.length][2])
- $("device").innerHTML=icon(padActive?"pad":"keys")
+ const deviceIcon=icon(padActive?"pad":"keys")
+ $("device").innerHTML=deviceIcon
+ const guide=$("stage").querySelector('.settings [data-act="controls"] svg')
+ if(guide)guide.outerHTML=deviceIcon
  $("device").title=msg("Commandes")
  $("device").setAttribute("aria-label",msg("Commandes"))
  $("hints").className=padActive?"pad":""
@@ -179,11 +182,22 @@ function saves(){
  }).join("")+'</div><div class="stack">'+row("launch","play",g.slots[0]?msg("Reprendre"):msg("Jouer"),arrow,"primary")+row("restart","restart",msg("Redémarrer le jeu"))+row("exportRam","down",msg("Exporter la sauvegarde du jeu"),".sav")+row("import","up",msg("Importer une sauvegarde"),".sav / .ses")+row("helpSaves","save",msg("Comment ça marche ?"))+'</div></div></section>'
 }
 function settings(){
- return '<section class="panel settings"><div class="bar"><h1>'+msg("Réglages")+'</h1>'+pill("full","full",msg("Plein écran"))+'</div><div class="stack">'+
- row("opt:consoleMode","pad",msg("Vue de jeu"),cycleValue(msg(prefs.consoleMode?"Console 3D":"Jeu seul")))+
- (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom sur l’écran"),cycleValue(prefs.cameraZoom?Math.round(prefs.cameraZoom*100)+" %":msg("Console entière"))):row("opt:sides","full",msg("Bords de l’écran"),prefs.sides?msg("Floutés"):msg("Noirs")))+
- row("opt:volume","audio",msg("Volume"),cycleValue(prefs.volume+" %"))+row("opt:speed","play",msg("Avance rapide"),cycleValue("×"+prefs.speed))+row("opt:animation","games",msg("Animations du menu"),prefs.animation?msg("Oui"):msg("Non"))+row("opt:online","photo",msg("Jaquettes en ligne"),prefs.online?msg("Auto"):msg("Non"))+row("controls","pad",msg("Commandes"))+
- row("opt:uiVolume","audio",msg("Sons de l’interface"),cycleValue(msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])))+row("language","globe",msg("Langue"),languages[prefs.language])+row("about","heart",msg("À propos de Super Emulation System"))+(current?row("eject","eject",msg("Éjecter")):"")+row("exit","close",msg("Quitter SES"))+'</div></section>'
+ const group=(title,rows)=>'<section class="stack"><h2>'+msg(title)+'</h2>'+rows+'</section>'
+ const toggle=(enabled,label)=>'<span class="toggle" data-on="'+enabled+'">'+msg(enabled?label:"Non")+'</span>'
+ const game=group("Jeu",
+  row("opt:consoleMode","pad",msg("Vue de jeu"),cycleValue(msg(prefs.consoleMode?"Console 3D":"Jeu seul")))+
+  (prefs.consoleMode?row("opt:cameraZoom","full",msg("Zoom sur l’écran"),cycleValue(prefs.cameraZoom?Math.round(prefs.cameraZoom*100)+" %":msg("Console entière"))):row("opt:sides","full",msg("Bords de l’écran"),cycleValue(msg(prefs.sides?"Floutés":"Noirs"))))+
+  row("opt:volume","audio",msg("Volume"),cycleValue(prefs.volume+" %"))+
+  row("opt:speed","forward",msg("Avance rapide"),cycleValue("×"+prefs.speed))+
+  row("controls",padActive?"pad":"keys",msg("Commandes")))
+ const system=group("Système",
+  row("opt:animation","games",msg("Animations du menu"),toggle(prefs.animation,"Oui"))+
+  row("opt:uiVolume","audio",msg("Sons de l’interface"),cycleValue(msg(["Désactivés","Discrets","Normaux"][prefs.uiVolume])))+
+  row("opt:online","photo",msg("Jaquettes en ligne"),toggle(prefs.online,"Auto"))+
+  row("language","globe",msg("Langue"),'<span>'+languages[prefs.language]+arrow+'</span>')+
+  row("about","heart",msg("À propos de Super Emulation System")))
+ const actions=(current?pill("eject","eject",msg("Éjecter")):"")+pill("exit","power",msg("Quitter SES"))
+ return '<section class="panel settings"><div class="bar"><h1>'+msg("Réglages")+'</h1>'+pill("full","full",msg("Plein écran"))+'</div><div class="settingsGroups">'+game+system+'</div><div class="settingsActions">'+actions+'</div></section>'
 }
 function dialog(title,detail,html,callback){
  if(!modal?.guide)uiSound("confirm")
@@ -211,7 +225,9 @@ function closeDialog(restore=true,audible=restore,force=false){
  const open=!!modal
  modal=null;menuMotion.hideSheet(restore&&open)
  if(restore&&origin){
-  const previous=[...$("shell").querySelectorAll("[data-act]")].find(b=>b.dataset.act===origin)
+  // Controls exists both in the header and in Settings. Restore the selected row first.
+  const cursor=candidates()[focusIndex]
+  const previous=cursor?.dataset.act===origin?cursor:[...$("shell").querySelectorAll("[data-act]")].find(b=>b.dataset.act===origin)
   if(previous)focusOn(previous);else focusAt(0)
   menuMotion.focus(focusNode)
  }
@@ -298,6 +314,8 @@ function controls(){
   pairs.splice(10,3,[msg("Stick N64"),msg("Stick gauche"),msg("Flèches")],[msg("Croix N64"),msg("Croix"),"T F G H"],[msg("Boutons C"),msg("Stick droit"),"I J K L"],["A / B","A / B","X / Z"],["Z · L · R","LT · LB · RB","R · Q · E"],[msg("Start / Avance rapide"),"Menu / RT",msg("Espace / Tab")])
  }
  pairs.splice(4,0,[msg("Modifier le jeu"),msg("Maintenir X"),"C"])
- dialog(msg("Commandes")+(selected()?.system==="n64"?" · Nintendo 64":""),padActive?msg("Manette Xbox"):msg("Clavier"),pairs.map(([s,a,b])=>'<div class="guide"><span>'+s+'</span><b>'+(padActive?a:b)+'</b></div>').join("")+cancel())
+ const column=rows=>'<div>'+rows.map(([s,a,b])=>'<div class="guide"><span>'+s+'</span><b>'+(padActive?a:b)+'</b></div>').join("")+'</div>'
+ const half=Math.ceil(pairs.length/2)
+ dialog(msg("Commandes")+(selected()?.system==="n64"?" · Nintendo 64":""),padActive?msg("Manette Xbox"):msg("Clavier"),'<div class="guideColumns">'+column(pairs.slice(0,half))+column(pairs.slice(half))+'</div>'+cancel())
  modal.guide=true
 }

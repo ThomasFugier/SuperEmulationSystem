@@ -168,7 +168,7 @@ const menuMotion=(()=>{
    const stage=$("stage")
    enter(stage.querySelector(".bar,.emptyShelf,.welcome"),dir*.85,.35)
    for(const [i,b] of stage.querySelectorAll(".console,.slotgrid>.tile").entries())enter(b,dir*.75,1.1,30*i)
-   enter(stage.querySelector(".stack"),dir*1.25,1.1,28)
+   for(const [i,group] of stage.querySelectorAll(".stack,.settingsActions").entries())enter(group,dir*1.25,1.1,28+i*38)
   }
   if(s.changed)pop($("shelfBar")?.querySelector(".swap kbd"),.64)
  }

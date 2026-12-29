@@ -35,7 +35,7 @@
 .emptyShelf>svg{width:5rem;height:5rem;color:#94a9bb;stroke-width:1.4}
 .emptyShelf h1{font-size:2.2rem;letter-spacing:-.06rem}
 .mosaic{width:min(94vw,96rem);height:calc(100% - 4.1rem);margin:auto;display:flex;flex-direction:column;padding-top:.85rem}
-#grid{flex:1;min-height:0;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.15rem 1.28rem;padding:.76rem;scroll-padding:.76rem;scrollbar-width:thin;scrollbar-color:#879eae80 transparent}
+#grid{flex:1;min-height:0;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.15rem 1.28rem;padding:.76rem;scroll-padding:.76rem}
 .gameTile{position:relative;min-width:0;text-align:left;border-radius:1rem;background:#fff;box-shadow:0 .24rem .58rem #32466018;transition:scale .18s,box-shadow .18s}
 .gameTile:is(:hover,.onFocus){scale:1.022;z-index:1}
 #shelfBar:has(.onFocus)~.mosaic #reading{opacity:.7}
