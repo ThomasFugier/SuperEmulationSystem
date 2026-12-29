@@ -1,7 +1,11 @@
 // The draft holds only display metadata. No ROM, save or running core is copied.
 const shellPaints=["","#323746","#ece9df","#f04950","#ff8d38","#ffd037","#38c69b","#36bedf","#4875e9","#9662db","#f37eb2"]
 const paintNames=["Auto","Graphite","Ivoire","Rouge","Orange","Jaune","Menthe","Turquoise","Bleu","Violet","Rose"]
+const shellFinishes={standard:"Standard",gold:"Dorée",translucent:"Translucide"}
+const shellFinish=g=>Object.hasOwn(shellFinishes,g.finish)?g.finish:"standard"
 function shellColor(g){
+ if(g.finish==="gold")return "#e2b442"
+ if(g.finish==="translucent"&&(!g.paint||g.paint===8))return "#214ae3"
  return shellPaints[g.paint]||({gb:"#cccbd0",gbc:"#67c6b3",gba:"#555868",n64:"#91939c"})[g.system]
 }
 function frameStyle(f){
@@ -32,7 +36,7 @@ function openWorkshop(){
  const g=selected()
  if(!g||inLibrary()&&!sessionHome()&&!visibleGames().length)return
  const draft={
-  g,title:g.title,paint:g.paint||0,system:g.system,art:g.art,original:g.originalArt,
+  g,title:g.title,paint:g.paint||0,finish:shellFinish(g),system:g.system,art:g.art,original:g.originalArt,
   grid:page==="list",gridArt:g.gridArt,gridFrame:gridCrop(g)??null,frame:g.frame,
   get shared(){return this.gridArt===undefined},
   get image(){return this.grid?gridImage(this):this.art},
@@ -85,10 +89,12 @@ function replaceArtwork(d,art,crop){
 function workshop(d,initial="name"){
  const btn=(action,body,cls="",label="")=>'<button class="'+cls+'" data-act="custom:'+action+'"'+(label?' aria-label="'+esc(label)+'" title="'+esc(label)+'"':"")+'>'+body+'</button>'
  const paints=shellPaints.map((color,i)=>'<button data-act="paint:'+i+'" style="--swatch:'+(color||shellColor({system:d.system}))+'" aria-label="'+msg(paintNames[i])+'" title="'+msg(paintNames[i])+'" aria-pressed="'+(d.paint===i)+'">'+(i?icon("check"):icon("restart"))+'</button>').join("")
+ const finishes=Object.entries(shellFinishes).map(([id,name])=>btn(id,'<i aria-hidden="true"></i>'+msg(name),id)).join("")
  const preview='<div class="bench"><span class="systemTag"></span><div id="sample"></div><div id="dragHint"></div></div>'
  const form='<div class="kit"><h2>'+msg("Modifier le jeu")+'</h2>'+
   '<div class="lane">'+btn("name",'<b>'+esc(d.title)+'</b>'+icon("edit"),"editTitle",msg("Renommer le jeu"))+'</div>'+
   '<div class="colorTitle">'+msg("Couleur")+'<span id="paintName"></span></div><div class="lane pigments">'+paints+'</div>'+
+  '<div class="lane materials">'+finishes+'</div>'+
   '<div class="lane targets">'+btn("cart",'<span id="cartThumb" aria-hidden="true"></span>'+msg("Cartouche"),"",msg("Cartouche"))+
    btn("grid",'<span id="gridThumb" aria-hidden="true"></span>'+msg("Grille"),"",msg("Grille"))+'</div>'+
   '<div class="lane">'+btn("share",'<span>'+msg("Même image pour les deux")+'<small>'+msg("Chaque vue garde son cadrage.")+'</small></span><i></i>',"shareArt")+'</div>'+
@@ -149,10 +155,12 @@ function refreshWorkshop(d){
  updateCrop($("gridThumb").querySelector("img"),d.gridFrame)
  $("workshop").classList.toggle("adjusting",!!d.moving)
  $("workshop").style.setProperty("--paint",shellColor(d))
- $("paintName").textContent=msg(paintNames[d.paint]||"Auto")
- $("workshop").querySelectorAll(".cart").forEach(el=>el.style.setProperty("--base",shellColor(d)))
+ const gold=d.finish==="gold"
+ $("paintName").textContent=msg(gold?"Dorée":d.finish==="translucent"&&!d.paint?"Bleu saphir":paintNames[d.paint]||"Auto")
+ $("workshop").querySelector(".pigments button").style.setProperty("--swatch",shellColor({system:d.system,finish:gold?"standard":d.finish}))
+ $("workshop").querySelectorAll(".materials button").forEach(b=>b.setAttribute("aria-pressed",String(b.classList.contains(d.finish))))
  sample.classList.toggle("editable",!!d.image)
- $("workshop").querySelectorAll(".pigments button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===d.paint)))
+ $("workshop").querySelectorAll(".pigments button").forEach((b,i)=>b.setAttribute("aria-pressed",String(!gold&&i===d.paint)))
  $("workshop").querySelectorAll(".zoomTools button,.frameTools button,#artZoom").forEach(b=>b.disabled=!d.image)
  $("workshop").querySelector(".restoreArt").disabled=d.original===undefined||d.image===d.original
  $("artZoom").value=Math.round(f.z*100);$("zoomRead").textContent=Math.round(f.z*100)+"%"
@@ -187,11 +195,26 @@ function moveWithStick(d,x,y){
  const factor=$("sample").querySelector(".label,.face").clientWidth*dt*.00082
  panArt(d,x*factor,y*factor)
 }
-function setPaint(d,index){
- if(index===d.paint)return
- d.paint=index;uiSound("adjust",index/shellPaints.length)
- refreshWorkshop(d)
+function previewShell(d){
+ d.moving=null
+ if(d.grid){
+  d.grid=false;renderArtwork(d)
+ }else{
+  // Keep the decoded labels mounted when cycling quickly through finishes.
+  $("workshop").querySelectorAll(".cart").forEach(el=>{
+   el.style.setProperty("--base",shellColor(d))
+   el.classList.toggle("painted",!!d.paint)
+   for(const finish of Object.keys(shellFinishes))el.classList.toggle(finish,d.finish===finish)
+  })
+  refreshWorkshop(d)
+ }
  menuMotion.paint()
+}
+function setPaint(d,index){
+ if(index===d.paint&&d.finish!=="gold"&&!d.grid)return
+ if(d.finish==="gold")d.finish="standard"
+ d.paint=index;uiSound("adjust",index/shellPaints.length)
+ previewShell(d)
 }
 function leaveWorkshop(d){
  if(d.moving){
@@ -199,7 +222,7 @@ function leaveWorkshop(d){
   return
  }
  const g=d.g
- if(d.title===g.title&&d.paint===(g.paint||0)&&d.art===g.art&&d.gridArt===g.gridArt&&
+ if(d.title===g.title&&d.paint===(g.paint||0)&&d.finish===shellFinish(g)&&d.art===g.art&&d.gridArt===g.gridArt&&
     JSON.stringify([d.frame,d.gridFrame])===JSON.stringify([g.frame,gridCrop(g)])){
   closeDialog(true,true,true);return
  }
@@ -223,7 +246,7 @@ async function loadWorkshopCover(file){
 async function saveWorkshop(d){
  if(d.loading)return
  const g=d.g
- const changes={title:d.title,paint:d.paint,frame:d.frame,gridFrame:d.gridFrame,gridArt:d.gridArt}
+ const changes={title:d.title,paint:d.paint,finish:d.finish,frame:d.frame,gridFrame:d.gridFrame,gridArt:d.gridArt}
  if(d.original!==undefined||g.originalArt!==undefined||d.art){
   changes.art=d.art;changes.originalArt=d.shared&&d.original===d.art?undefined:d.original
  }
@@ -239,6 +262,9 @@ function workshopAction(d,key){
  if(!d||d.loading)return
  if(d.moving&&["name","cover","original","center","cart","grid","share"].includes(key)){d.moving=null;refreshWorkshop(d)}
  switch(key){
+  case "standard":case "gold":case "translucent":
+   d.finish=key;uiSound("adjust",key==="gold" ? .85:key==="translucent" ? .65:.3)
+   previewShell(d);break
   case "name":textEditor("customName",d.title);modal.returnStudio=d;break
   case "cart":case "grid":
    if(d.grid===(key==="grid"))return
@@ -285,7 +311,7 @@ function workshopKeys(d,e){
  if(next===lane){
   const button=items[(items.indexOf(focusNode)+dir+items.length)%items.length]
   focusOn(button)
-  if(lane.classList.contains("targets"))act(button.dataset.act)
+  if(lane.matches(".targets,.materials"))act(button.dataset.act)
   if(lane.classList.contains("pigments"))setPaint(d,Number(button.dataset.act.split(":")[1]))
  }else focusOn(next.querySelector('[aria-pressed="true"],.primary')||items[0])
 }

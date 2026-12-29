@@ -198,7 +198,7 @@ const menuMotion=(()=>{
   a.finished.then(done,done)
  }
  function paint(){
-  const swatch=$("workshop")?.querySelector('.pigments [aria-pressed="true"]')
+  const swatch=$("workshop")?.querySelector('.pigments [aria-pressed="true"],.materials .gold[aria-pressed="true"]')
   pop(swatch,.73,320);pop($("paintName"),.88)
   play($("sample"),[
    {transform:"scale(.96) rotate(-1.6deg)"},{transform:"scale(1.045) rotate(1deg)",offset:.43},{transform:"none"}

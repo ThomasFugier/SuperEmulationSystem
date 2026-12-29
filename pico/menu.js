@@ -22,7 +22,7 @@ function visibleGames(){
 function cart(g){
  const tone=shellColor(g)
  const stamp={gb:"GAME BOY",gbc:"GAME BOY COLOR",gba:"GAME BOY ADVANCE",n64:"NINTENDO 64"}[g.system]
- return '<span class="cart '+g.system+(g.paint?" painted":"")+'" style="--base:'+tone+'"><span class="stamp"><b>'+stamp+'</b></span><i class="groove"></i><span class="label">'+(g.art?'<img '+frameStyle(g.frame)+' alt="" src="'+g.art+'">':'<strong>'+esc(g.title)+'</strong>')+'</span><i class="arrow"></i></span>'
+ return '<span class="cart '+g.system+(g.paint?" painted":"")+" "+shellFinish(g)+'" style="--base:'+tone+'"><span class="stamp"><b>'+stamp+'</b></span><i class="groove"></i><span class="label">'+(g.art?'<img '+frameStyle(g.frame)+' alt="" src="'+g.art+'">':'<strong>'+esc(g.title)+'</strong>')+'</span><i class="arrow"></i></span>'
 }
 // Mouse shortcuts mirror the active selection without entering its focus loop.
 function hint(command,pad,key,label){
