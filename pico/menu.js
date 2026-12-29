@@ -73,7 +73,6 @@ function hints(){
  $("actions").innerHTML=actions
  if(footerChoice&&!modal)focusOn($("actions").querySelector('[data-act="'+footerChoice+'"]'))
  if(modal?.editor)editorMode()
- if(modal?.guide)controls()
  if(modal)modalHints()
 }
 let lastShelf
@@ -224,6 +223,7 @@ function modalHints(){
  $("modalHints").innerHTML=confirmationHints()
 }
 function closeDialog(restore=true,audible=restore,force=false){
+ if(restore&&!force&&modal?.bindingBack)return modal.bindingBack()
  if(restore&&!force&&modal?.sorting){
   collectionPicker();focusOn($("sheet").querySelector('[data-act="sort"]'));return
  }
@@ -316,17 +316,4 @@ function point(n){
  if(!s&&!write)return warnUser(msg("Lance d’abord le jeu pour créer une reprise"))
  if(!n&&!s)return warnUser(msg("Aucune reprise disponible"))
  dialog(n?msg("Point {n}",n):msg("Reprise automatique"),s?stamp(s.date):msg("Copie de la dernière reprise"),(s?row("load:"+n,"play",msg("Reprendre")):"")+(n&&write?row("write:"+n,"save",s?msg("Remplacer par la reprise"):msg("Enregistrer ici")):"")+(s?row("export:"+n,"down",msg("Exporter"),".ses")+row("delete:"+n,"remove",msg("Supprimer"),arrow,"danger"):"")+cancel())
-}
-function controls(){
- let pairs=[[msg("Valider"),"A",msg("X ou Entrée")],[msg("Retour"),"B",msg("Échap ou Retour arrière")],[msg("Accueil / Reprendre"),"Y","P"],[msg("Changer de vue"),"X","L"],[msg("Changer de console"),"LT / RT","PgUp / PgDn"],[msg("Déplacement"),msg("Croix ou stick gauche"),msg("Flèches")],[msg("Ajouter / Gérer"),msg("Menu / Vue"),msg("Espace / M")],[msg("Onglets"),"LB / RB",msg("Q / E ou Tab")],[msg("Start / Select"),msg("Menu / Vue"),msg("Espace / Maj")],["L / R · GBA","LB / RB",msg("A ou Q / E")],[msg("Avancer / Revenir"),"RT / LT","Tab / R"],[msg("Point 1 · Sauver / Charger"),msg("Clic G / D"),"F5 / F9"]]
- pairs.splice(5,0,[msg("Vue en jeu"),"X","V"],[msg("Zoom 3D"),msg("Stick droit"),msg("Molette ou + / −")])
- if(selected()?.system==="n64"){
-  pairs[6][1]=msg("Vue + stick droit")
-  pairs.splice(10,3,[msg("Stick N64"),msg("Stick gauche"),msg("Flèches")],[msg("Croix N64"),msg("Croix"),"T F G H"],[msg("Boutons C"),msg("Stick droit"),"I J K L"],["A / B","A / B","X / Z"],["Z · L · R","LT · LB · RB","R · Q · E"],[msg("Start / Avance rapide"),"Menu / RT",msg("Espace / Tab")])
- }
- pairs.splice(4,0,[msg("Modifier le jeu"),msg("Maintenir X"),"C"])
- const column=rows=>'<div>'+rows.map(([s,a,b])=>'<div class="guide"><span>'+s+'</span><b>'+(padActive?a:b)+'</b></div>').join("")+'</div>'
- const half=Math.ceil(pairs.length/2)
- dialog(msg("Commandes")+(selected()?.system==="n64"?" · Nintendo 64":""),padActive?msg("Manette Xbox"):msg("Clavier"),'<div class="guideColumns">'+column(pairs.slice(0,half))+column(pairs.slice(half))+'</div>'+cancel())
- modal.guide=true
 }

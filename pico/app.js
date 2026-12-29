@@ -1,6 +1,7 @@
 let focusNode=null
 function candidates(){
  const parent=modal?$("sheet"):$("stage")
+ if(modal?.mapping)return [...parent.querySelectorAll(".mapping button")]
  if(modal?.studio)return [...parent.querySelectorAll("#workshop .kit button:enabled")]
  if(modal?.editor&&!padActive)return [...parent.querySelectorAll(".row")]
  if(!modal&&$("stage").querySelector(".welcome"))return [...$("stage").querySelectorAll(".welcome button")]
@@ -70,6 +71,7 @@ function navigate(e){
  if(!document.hasFocus())return
  if(e&1)menuMotion.press(focusNode)
  if(modal){
+  if(modal.mapping)return profiles.move(e)
   if(modal.studio)return workshopKeys(modal.studio,e)
   if(e&(2|1024))return closeDialog()
   if(modal.editor)return editKeys(e)
@@ -237,7 +239,9 @@ async function dispatch(s,dir){
  }
  case "helpSaves":
   dialog(msg("Tes sauvegardes"),msg("La reprise automatique garde ta position toutes les 12 secondes et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur."),cancel());break
- case "controls":controls();break
+ case "controls":profiles.open();break
+ case "bind":if(modal?.mapping)profiles.action(key);break
+ case "bindApply":modal?.applyBinding?.();break
  case "data":dataFolder();break
  case "data-open":case "data-pick":if(modal?.folder)desktop.postMessage(op);break
  case "data-confirm":await changeDataFolder();break

@@ -1,0 +1,42 @@
+#sheet:has(.mapping){width:82rem;max-width:95vw;padding:1.75rem 2rem 1rem}
+.mapping .inputSystems,.mapping .inputBar,.mapping .inputBar>div,.inputFoot,.swapLine{display:flex;align-items:center;gap:.7rem}
+.mapping .inputSystems{gap:1rem}
+#sheet .mapping button{margin:0;border-radius:1rem;font-weight:650;transition:background .16s,box-shadow .16s}
+#sheet .inputSystems button,#sheet .inputBar button{display:flex;align-items:center;justify-content:center;gap:.7rem}
+#sheet .inputSystems button{flex:1;background:linear-gradient(135deg,#e1edf4,#edf2f7);height:5.1rem;font-size:1.19rem}
+.inputSystems .machine{width:3.85rem;height:3.4rem}
+.mapping .inputBar{margin:1.25rem 0;justify-content:space-between}
+#sheet .inputBar button{background:transparent;color:#47607a;padding:.7rem 1.05rem;border-radius:2rem;font-size:1.07rem}
+#sheet .inputBar svg{width:1.22rem;height:1.22rem}
+#sheet .inputBar button:hover,#sheet .inputSystems button:hover{background:#d3e6ee}
+#sheet .mapping button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 .2rem .48rem #182e4926}
+#sheet .inputBar>div:nth-child(2) [aria-pressed=true]{color:#056761;background:#d3f3eb;box-shadow:none}
+.inputTable{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.34rem 1.3rem}
+.inputPair{display:contents}
+#sheet .inputPair button,.inputLegend,.fixedInput{
+ display:grid;grid-template-columns:1fr .8fr 1fr;align-items:center;gap:.35rem;text-align:center;padding:0 1.1rem;
+ font-size:1.1rem;min-height:2.87rem
+}
+#sheet .inputPair button,.fixedInput{background:white;border:1px solid #182e4914;border-radius:.82rem}
+.inputTable :is(button,.fixedInput,.inputLegend)>:first-child{text-align:left}
+.inputTable :is(button,.fixedInput)>:nth-child(2){color:#006e74;font-weight:700}
+.inputTable :is(button,.fixedInput)>:last-child{color:#4b617a;font-size:1.02rem}
+#sheet .inputPair button:hover,#sheet .inputPair .onFocus{background:#e5f7f6}
+.inputPair button b{border-radius:1rem;padding:.19rem .2rem;transition:background .22s,color .22s}
+.inputTable .inputPair button.padDown b{background:#007c79;color:white;transition:none}
+.inputLegend{min-height:2.15rem;font-size:1rem;font-weight:650;color:#526781}
+.inputLegend :is(b,span):not(:first-child){display:flex;align-items:center;justify-content:center;gap:.4rem}
+.inputLegend svg{width:1.37rem;height:1.37rem}
+.fixedInput{min-height:4rem;font-size:1.01rem;font-weight:600;overflow-wrap:anywhere}
+.inputFoot{justify-content:space-between;margin-top:1.32rem;padding-top:.83rem;border-top:1px solid #17294421;font-size:1.02rem;color:#526781}
+.inputFoot #modalHints{margin:0;flex:none}
+.listening{text-align:center}
+.listening>svg{margin:0 auto 1rem;color:#007c87;width:5rem;height:5rem}
+.listening small{font-size:1.07rem;font-weight:650;color:#00717b}
+#sheet .listening h2{margin-top:.6rem;font-size:2.8rem}
+.waitBar{height:.34rem;border-radius:2rem;background:#d9e6ee;overflow:hidden;margin-bottom:1.3rem}
+.waitBar:after{content:"";display:block;width:100%;height:100%;background:#009f9b;transform-origin:left;animation:inputTimeout 10s linear forwards}
+@keyframes inputTimeout{to{transform:scaleX(0)}}
+.swapLine{justify-content:space-between;padding:.75rem 1rem;font-size:1.24rem;border-top:1px solid #17294421}
+.swapLine b{color:#00717b}
+.swapLine+.swapLine{margin-bottom:1rem}

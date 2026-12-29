@@ -1,7 +1,6 @@
 // N64Wasm has one SDL window, filesystem and GL context per JS global.
 // Keep them in a private blank document for the lifetime of a cartridge.
 const n64RamSize=0x48800
-const n64Keys={KeyT:1<<20,KeyG:1<<21,KeyF:1<<22,KeyH:1<<23,KeyI:1<<24,KeyK:1<<25,KeyJ:1<<26,KeyL:1<<27}
 function n64State(bytes){
  return bytes.length>=18&&bytes[0]===31&&bytes[1]===139&&bytes[2]===8&&
   new DataView(bytes.buffer,bytes.byteOffset+bytes.length-4,4).getUint32(0,true)===16789312
@@ -56,13 +55,9 @@ class Nintendo64{
  controls(){
   const k=this.keys
   const pad=padActive?navigator.getGamepads?.()[activeSlot]:null
-  const [x,y,rx,ry]=pad?.axes||[]
-  const camera=prefs.consoleMode&&(k&4)
-  const c=pad&&!camera?[ry<-.48,ry>.48,rx<-.48,rx>.48]:[24,25,26,27].map(i=>k&(1<<i))
-  const bits=[20,21,22,23].map(i=>k&(1<<i)).concat([1,2,8,4096,256,512].map(b=>k&b),c)
-  const axis=v=>Math.abs(v)>.15?v:0
-  const sx=pad?axis(x):Number(!!(k&128))-Number(!!(k&64))
-  const sy=pad?-axis(y):Number(!!(k&16))-Number(!!(k&32))
+  const bits=[20,21,22,23].map(i=>k&(1<<i)).concat([1,2,8,4096,256,512].map(b=>k&b),[24,25,26,27].map(i=>k&(1<<i)))
+  const axis=bit=>profiles.analog(pad,k,bit)
+  const sx=axis(128)-axis(64),sy=axis(16)-axis(32)
   this.send(bits.map(v=>v?"1":"0").join(""),String(sx),String(sy))
  }
  frame(keys,quiet){

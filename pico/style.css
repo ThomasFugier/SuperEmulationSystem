@@ -291,16 +291,6 @@ input:focus{border-color:var(--accent)}
 .row .adjust{gap:.42rem}
 .adjust [data-dir]{display:grid;place-items:center;width:2.25rem;height:2.25rem;margin:-.45rem 0;border-radius:50%;font-size:1.52rem;line-height:1}
 .adjust [data-dir]:hover{background:#d4edea;color:#00565e}
-#sheet:has(.guide){width:77rem;max-width:92vw;padding:1.8rem 2rem}
-#sheet:has(.guide) p{margin:.3rem 0 1.2rem;color:var(--accent);font-weight:650}
-#sheet .guideColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem}
-#sheet .guideColumns>div{background:white;border-radius:1.25rem;padding:.38rem 1.25rem}
-#sheet .guide{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:.75rem;font-size:1.1rem;min-height:3.1rem;padding:.44rem 0}
-#sheet .guide+.guide{border-top:1px solid #17294414}
-#sheet .guide b{text-align:right;font-weight:650;color:#00717b}
-#sheet:has(.guide) .row{float:left;width:auto;gap:1.5rem;margin:1.25rem 0 .1rem;padding:.74rem 1.16rem;border-radius:2rem}
-#sheet:has(.guide) .row strong{display:none}
-#sheet:has(.guide) #modalHints{min-height:3rem}
 #letters{display:grid;grid-template-columns:repeat(10,1fr);gap:.45rem;margin:.5rem 0 1.25rem}
 #letters button{height:2.85rem;margin:0;font-weight:600;font-size:1.24rem;border-radius:.6rem}
 #letters button:nth-child(n+41){grid-column:span 2;font-size:1.08rem}

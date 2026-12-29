@@ -98,7 +98,7 @@ async function launch(g,n=0){
   }
   await flyToGame(true,same||!!insert)
   if(!playing)return
-  lastFrame=performance.now();clock=0;pendingKeys=0;saveAt=lastFrame+12000;block=input()
+  lastFrame=performance.now();clock=0;pendingKeys=0;current.startFrames=0;saveAt=lastFrame+12000;block=input()
   if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
   playHud.flat();playHud.wake()
  }catch(err){
@@ -167,7 +167,14 @@ function run(now,keys,edge){
     history.push({data:core.snapshot(),ram:g.system==="gba"?core.sram():null})
     if(history.length>(g.system==="gba"?90:150))history.shift()
    }
-   core.frame((keys&gameMask)|pendingKeys,fast)
+   let mask=(keys&gameMask)|pendingKeys
+   // Some N64 titles poll the controller only once every few video interrupts.
+   // Hold a short Start tap across four VIs, without repeating a held button.
+   if(n64){
+    if(pendingKeys&8)current.startFrames=4
+    if(current.startFrames>0){mask|=8;current.startFrames--}
+   }
+   core.frame(mask,fast)
    pendingKeys=0
    if(n64&&performance.now()>deadline)break
   }
@@ -191,21 +198,28 @@ function stick(value,minus,plus,old){
  if(value > ((old&plus) ? .35 : .56))return plus
  return 0
 }
-function keyBit(code){return (!playing&&(code==="PageUp"?4096:code==="PageDown"?2048:0))||(playing&&current.g.system==="n64"&&n64Keys[code])||keyboard[code]||0}
+function keyBit(code){
+ if(playing)return profiles.key(current.g.system,code)
+ return (code==="PageUp"?4096:code==="PageDown"?2048:0)||keyboard[code]||0
+}
 function input(){
  const n64=playing&&current.g.system==="n64"
  if(!document.hasFocus())return 0
  const pads=navigator.getGamepads?.()||[]
+ if(modal?.mapping)profiles.monitor(modal.mapping,pads)
  for(const i of padState.keys())if(!pads[i]?.connected)padState.delete(i)
  for(let i=0;i<pads.length;i++){
   const pad=pads[i]
   if(!pad?.connected)continue
   const old=padState.get(i)||0
   let mask=0
-  for(let j=0;j<buttons.length;j++)if(pad.buttons[j]?.pressed)mask|=n64&&j>=12?1<<(j+8):buttons[j]
   const [x,y,rx,ry]=pad.axes
-  if(playing||Math.abs(x||0)>Math.abs(y||0))mask|=stick(x,64,128,old)
-  if(playing||Math.abs(x||0)<=Math.abs(y||0))mask|=stick(y,16,32,old)
+  if(playing)mask=profiles.padMask(current.g.system,pad,old)
+  else{
+   for(let j=0;j<buttons.length;j++)if(pad.buttons[j]?.pressed)mask|=buttons[j]
+   if(Math.abs(x||0)>Math.abs(y||0))mask|=stick(x,64,128,old)
+   if(Math.abs(x||0)<=Math.abs(y||0))mask|=stick(y,16,32,old)
+  }
   if((playing&&(prefs.consoleMode||n64)||modal?.studio)&&Math.hypot(rx||0,ry||0)>.35)mask|=524288
   padState.set(i,mask)
   if((mask&~old)&&!tapped){
@@ -216,7 +230,7 @@ function input(){
  }
  if(!padState.has(activeSlot))device(false)
  const pad=padActive?pads[activeSlot]:null
- view3D.setStick(n64&&!pad?.buttons[8]?.pressed?0:pad?.axes[3]||0)
+ view3D.setStick(n64&&!(padState.get(activeSlot)&4)?0:pad?.axes[3]||0)
  if(pad&&modal?.studio)moveWithStick(modal.studio,pad.axes[2]||0,pad.axes[3]||0)
  if(pad)return padState.get(activeSlot)&~524288
  let keyboardMask=0
@@ -224,6 +238,7 @@ function input(){
  return keyboardMask
 }
 window.addEventListener("keydown",ev=>{
+ if(profiles.captureKey(ev))return
  if(modal?.studio&&ev.ctrlKey&&ev.code==="KeyS"){ev.preventDefault();if(!ev.repeat)act("custom:save");return}
  if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.isComposing)return
  if(ev.repeat){
@@ -246,7 +261,6 @@ window.addEventListener("keydown",ev=>{
  if(ev.code==="F11"){ev.preventDefault();fullscreen();return}
  if(!playing&&ev.code==="Tab"){ev.preventDefault();tapped|=ev.shiftKey?256:512;return}
  if(!playing&&!modal&&inLibrary()&&library.length&&ev.key==="/"){ev.preventDefault();act("search");return}
- if(ev.code==="KeyV"&&playing){if(!ev.repeat)tapped|=32768;return}
  if(ev.code==="Escape"&&!playing&&!modal&&page!=="home"){ev.preventDefault();tapped|=262144;return}
  if(keyBit(ev.code)){
   ev.preventDefault()
@@ -264,6 +278,9 @@ window.addEventListener("pagehide",()=>{if(playing)home()})
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)home()})
 function loop(now){
  try{
+  if(profiles.poll(now)){
+   prev=0;tapped=0;requestAnimationFrame(loop);return
+  }
   const oldPad=padActive
   let keys=input()|tapped;tapped=0
   block&=keys;keys&=~block

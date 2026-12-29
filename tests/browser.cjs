@@ -133,9 +133,9 @@ require("../tools/check-assets.cjs")(html)
    await p.keyboard.press(key)
    await p.waitForFunction(()=>prev===0&&!tapped)
   }
-  const gamepad=async i=>{
+  const gamepad=async(i,expected)=>{
    await p.evaluate(i=>pad.buttons[i].pressed=true,i)
-   await p.waitForFunction(i=>padActive&&(prev&buttons[i]),i)
+   await p.waitForFunction(([i,bit])=>padActive&&(prev&(bit||buttons[i])),[i,expected],{timeout:5000})
    await p.evaluate(i=>pad.buttons[i].pressed=false,i)
    await p.waitForFunction(()=>prev===0)
   }
@@ -635,6 +635,7 @@ require("../tools/check-assets.cjs")(html)
   assert.equal(await p.locator(".neighbor").count(),1)
   await press("ArrowRight")
   assert.equal(await p.evaluate(()=>selected().id),originalId)
+  await require('./controls.cjs')(p,press,gamepad)
   assert.deepEqual(errors,[])
   console.log("OK · Cartridge editing, color, artwork, cropping, persistence, grid, cartridge rack, gamepad, console filters, cursors, direct play, eject, cancel, failed write and retry, startup, Windows fullscreen request, menu audio, mute, empty library, navigation, GBA, disk save messages, restart and resume")
  }finally{await b.close()}

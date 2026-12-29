@@ -39,8 +39,9 @@ const playHud=(()=>{
    b.innerHTML=icon(symbol)+'<span class="caption"><span>'+esc(label)+'</span><kbd>'+esc(key)+'</kbd></span>'
    b.setAttribute("aria-label",label+" · "+key)
   }
-  action("return","home",msg("Accueil"),padActive?"Y":msg("Échap"))
-  action("viewMode",mode?"full":"pad",msg(mode?"Jeu seul":"Console 3D"),padActive?"X":"V")
+  const s=current?.g.system||"gb"
+  action("return","home",msg("Accueil"),padActive?profiles.padName(s,1024):msg("Échap"))
+  action("viewMode",mode?"full":"pad",msg(mode?"Jeu seul":"Console 3D"),padActive?profiles.padName(s,32768):profiles.keyName(profiles.bindings(s).byBit.get(32768).key))
  }
  function wake(){
   $("game").classList.add("moving")
