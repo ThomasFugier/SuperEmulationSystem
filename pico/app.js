@@ -247,6 +247,8 @@ function tickTime(){
 async function boot(){
  await initStore()
  applyLanguage()
+ setupDisplay()
+ await startIntro()
  $("expand").innerHTML=icon("full");$("expand").onclick=fullscreen
  $("return").innerHTML=icon("home");$("return").onclick=()=>home()
  view3D.init()
@@ -282,6 +284,6 @@ async function boot(){
  })
  $("search")?.blur()
  tickTime();setInterval(tickTime,15000)
- show();requestAnimationFrame(loop)
+ show();revealMenu();requestAnimationFrame(loop)
 }
-boot().catch(err=>{console.error(err);$("notice").textContent=msg("Impossible d’ouvrir la bibliothèque. Vérifie le stockage local de Chrome.")})
+boot().catch(err=>{$("splash")?.remove();console.error(err);$("notice").textContent=msg("Impossible d’ouvrir la bibliothèque. Vérifie le stockage local de Chrome.")})

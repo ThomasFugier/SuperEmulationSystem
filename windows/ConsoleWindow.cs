@@ -15,17 +15,21 @@ sealed partial class ConsoleWindow : Form
     readonly Timer closeTimer = new Timer { Interval = 6000 };
     bool ready, closing, allowClose;
     Rectangle windowBounds;
+    bool wasMaximized;
+    string DisplayPath { get { return Path.Combine(root, "Data", "display.txt"); } }
     FileStream profileLock;
 
     public ConsoleWindow()
     {
         Text = "Super Emulation System";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        BackColor = Color.FromArgb(23, 41, 68);
-        StartPosition = FormStartPosition.CenterScreen;
-        Size area = Screen.PrimaryScreen.WorkingArea.Size;
+        view.DefaultBackgroundColor = BackColor = Color.FromArgb(241, 247, 250);
+        StartPosition = FormStartPosition.Manual;
+        Rectangle area = Screen.PrimaryScreen.WorkingArea;
+        MinimumSize = new Size(Math.Min(800, area.Width), Math.Min(540, area.Height));
         ClientSize = new Size(Math.Min(1280, area.Width * 9 / 10), Math.Min(720, area.Height * 9 / 10));
-        MinimumSize = new Size(800, 540);
+        Location = new Point(area.Left + (area.Width - Width) / 2, area.Top + (area.Height - Height) / 2);
+        RestoreDisplay();
         view.Dock = DockStyle.Fill;
         Controls.Add(view);
         closeTimer.Tick += delegate { FinishClose(); };
@@ -39,8 +43,6 @@ sealed partial class ConsoleWindow : Form
         {
 #if SES_TEST
             ShowInTaskbar = false;
-#else
-            ToggleFullscreen();
 #endif
             Directory.CreateDirectory(Path.Combine(root, "Data"));
             Directory.CreateDirectory(Path.Combine(root, "Saves"));
@@ -80,17 +82,43 @@ sealed partial class ConsoleWindow : Form
         catch (Exception e) { Launcher.Fail(e); FinishClose(); }
     }
 
+    // Choose the correct bounds before Windows paints the first frame.
+    void RestoreDisplay()
+    {
+        string mode = "fullscreen";
+        try
+        {
+            if (File.Exists(DisplayPath)) mode = File.ReadAllText(DisplayPath).Trim();
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        if (mode == "maximized") WindowState = FormWindowState.Maximized;
+        else if (mode != "windowed") ToggleFullscreen();
+    }
+
+    void SaveDisplay()
+    {
+        if (profileLock == null) return;
+        string mode = FormBorderStyle == FormBorderStyle.None ? "fullscreen" :
+            WindowState == FormWindowState.Maximized ? "maximized" : "windowed";
+        try { File.WriteAllText(DisplayPath, mode); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     void ToggleFullscreen()
     {
         if (FormBorderStyle == FormBorderStyle.None)
         {
             FormBorderStyle = FormBorderStyle.Sizable;
             Bounds = windowBounds;
+            if (wasMaximized) WindowState = FormWindowState.Maximized;
         }
         else
         {
+            wasMaximized = WindowState == FormWindowState.Maximized;
             windowBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
-            Rectangle screen = Screen.FromControl(this).Bounds;
+            Rectangle screen = Screen.FromRectangle(windowBounds).Bounds;
             WindowState = FormWindowState.Normal;
             FormBorderStyle = FormBorderStyle.None;
             Bounds = screen;
@@ -104,7 +132,7 @@ sealed partial class ConsoleWindow : Form
         {
             string message = e.TryGetWebMessageAsString();
             if (message == "exit") { BeginInvoke(new Action(Close)); return; }
-            if (message == "fullscreen") { ToggleFullscreen(); return; }
+            if (message == "fullscreen") { ToggleFullscreen(); SaveDisplay(); return; }
             if (message == "closed" && closing) { BeginInvoke(new Action(FinishClose)); return; }
             if (!message.StartsWith("save|", StringComparison.Ordinal) || message.Length > 26 * 1024 * 1024) return;
             int separator = message.IndexOf('|', 5);
@@ -127,6 +155,7 @@ sealed partial class ConsoleWindow : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        if (!closing) SaveDisplay();
         base.OnFormClosing(e);
         if (!ready || allowClose || e.CloseReason == CloseReason.WindowsShutDown) return;
         e.Cancel = true;

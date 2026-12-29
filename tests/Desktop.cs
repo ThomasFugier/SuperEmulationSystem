@@ -24,7 +24,13 @@ sealed partial class ConsoleWindow
             string log = Path.Combine(root, "test.log");
             if (!File.Exists(log))
             {
+                if (FormBorderStyle != System.Windows.Forms.FormBorderStyle.None) throw new Exception("Expected fullscreen by default");
                 await WaitFor("document.querySelector('.welcome') && desktop && library.length === 0");
+                await view.CoreWebView2.ExecuteScriptAsync("fullscreen()");
+                await WaitFor("!document.getElementById('splash')");
+                for (int i = 0; i < 30 && FormBorderStyle == System.Windows.Forms.FormBorderStyle.None; ++i)
+                    await Task.Delay(100);
+                if (FormBorderStyle == System.Windows.Forms.FormBorderStyle.None) throw new Exception("Cannot leave fullscreen");
                 using (var stream = File.Create(Path.Combine(root,"welcome.png")))
                     await view.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, stream);
                 // An in-memory blank CPU loop for CI. No game files are stored in the repository.
@@ -37,6 +43,7 @@ sealed partial class ConsoleWindow
             }
             else
             {
+                if (FormBorderStyle == System.Windows.Forms.FormBorderStyle.None) throw new Exception("Window mode was not restored");
                 await WaitFor("document.querySelector('#receiver') && selected().slots[0] && selected().slots[1]");
                 File.AppendAllText(log, "Profile persistence and auto-save OK\n");
             }

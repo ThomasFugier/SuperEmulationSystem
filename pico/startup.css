@@ -1,0 +1,34 @@
+/* Startup uses the same vector mark as the permanent home button. */
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;isolation:isolate;cursor:default}
+#splash~#shell #logo,#splash:not(.ready) #startupMark,#splash:not(.ready) .splashName{visibility:hidden}
+.splashSky,.aura,.sparkle{position:absolute;inset:0;pointer-events:none}
+.splashSky{background:radial-gradient(ellipse at 50% 47%,#fff 0%,#fdfeff 27%,transparent 73%),linear-gradient(125deg,#d9f3f5,#eef5fa 39%,#ecf1fd 70%,#ffe8e5)}
+.splashSky:before{content:"";position:absolute;inset:0;background:radial-gradient(#46608227 .065rem,transparent .08rem) center/1rem 1rem;mask-image:radial-gradient(ellipse,transparent 32%,#000 87%)}
+#startupMark{position:relative;width:24rem;color:#ec3843;margin-bottom:3rem}
+#startupMark svg{width:100%;height:auto;fill:currentColor;stroke:none;overflow:visible}
+.splashName{position:absolute;top:calc(50% + 5.2rem);font:800 1.08rem/1.35 "Segoe UI",sans-serif;letter-spacing:.235em;text-indent:.235em;text-transform:uppercase;color:#223552}
+.motion #startupMark path{transform-box:fill-box;transform-origin:center;animation:powerUp .64s cubic-bezier(.17,.8,.26,1) .09s both}
+.motion #startupMark path:nth-child(2){animation-delay:.19s}
+.motion #startupMark path:nth-child(3){animation-delay:.29s}
+.motion .splashName{animation:nameIn .52s cubic-bezier(.19,.8,.25,1) .59s both}
+.motion #startupMark svg{animation:impact .52s ease-out .54s both}
+.aura,.sparkle{display:none}
+.motion .aura,.motion .sparkle{display:block}
+.aura{margin:auto;width:32rem;height:32rem;border-radius:50%;background:conic-gradient(from 25deg,#fbd27157,#ff6d823a,#fff0,#4bd7d646,#a9ddff6e,#fff0,#fbd27157);mask-image:radial-gradient(closest-side,transparent 45%,black 79%,transparent 100%);animation:pulse 1.2s cubic-bezier(.18,.67,.23,1) .43s both}
+.sparkle{margin:auto;width:0;height:0}
+.sparkle i{position:absolute;width:.44rem;height:.44rem;border-radius:50%;background:var(--tone);rotate:var(--angle);animation:spark .99s cubic-bezier(.17,.8,.24,1) .5s both}
+.sparkle i:nth-child(3n){border-radius:.13rem;width:1.55rem;height:.25rem}
+.sparkle i:nth-child(4n){background:none;border:.16rem solid var(--tone);width:.8rem;height:.8rem}
+@keyframes powerUp{
+ 0%{opacity:0;translate:0 2.4rem;scale:.67;filter:blur(.28rem)}
+ 52%{opacity:1;translate:0 -.48rem;scale:1.045;filter:blur(0)}
+ 82%{translate:0 .09rem;scale:.99}
+ 100%{opacity:1;translate:0;scale:1}
+}
+@keyframes impact{
+ 0%,100%{filter:none}
+ 32%{filter:drop-shadow(.18rem 0 #ffbc65a1) drop-shadow(-.22rem 0 #42e7ea95)}
+}
+@keyframes nameIn{from{opacity:0;translate:0 .9rem;letter-spacing:.12em}to{opacity:1;translate:0 0;letter-spacing:.235em}}
+@keyframes pulse{0%{scale:.42;opacity:0}27%{opacity:.94}100%{scale:2.1;opacity:0}}
+@keyframes spark{0%{transform:translateX(9rem) scale(0);opacity:0}22%{opacity:.95;transform:translateX(calc(var(--distance) * .75)) scale(1)}55%{opacity:.76}100%{transform:translateX(var(--distance)) scale(.36);opacity:0}}

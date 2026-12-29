@@ -16,6 +16,8 @@ For a standalone Windows installation, follow these steps.
 2. Run **Super Emulation System.exe**. The app needs the Microsoft Edge WebView2 Runtime and .NET Framework 4.8.
 3. Select **Add games**, choose your own files or drop them into the window. Supported extensions are .gb, .gbc, .gba, .z64, .v64 and .n64. The library starts empty.
 
+Windows opens fullscreen the first time and remembers fullscreen, windowed or maximized mode in `Data/display.txt`. Press **F** or use the fullscreen button to switch. In the browser, fullscreen starts on the first permitted click or keypress and your choice is stored in the browser profile. Skip the startup animation with **Enter**, **A** on the controller, or a click.
+
 Press **Esc** or **Y** to pause and go home. The cartridge stays in the slot while you browse. Select its glowing preview or the inserted cartridge to resume. The game and audio remain paused during the preview. Switch off cartridge animation or enable reduced motion to skip transitions. **V** or **X** switches between the game and the 3D view. Open **Settings → Controls** for the selected console. On N64, LT is Z and the right stick controls the C buttons. Hold View while moving the right stick to zoom. Rewind is available on the handheld systems.
 
 **Data** stores your private library, preferences and active saves. **Saves** holds .sav and .ses backups. Keep both directories when updating. To transfer an old save from the browser version, export it there and import it under **Saves** for the same game. Earlier .pico files are supported.
