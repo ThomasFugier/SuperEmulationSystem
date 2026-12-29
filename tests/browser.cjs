@@ -522,6 +522,8 @@ require("../tools/check-assets.cjs")(html)
   await p.waitForFunction(()=>modal?.quit)
   await p.locator('[data-act="eject-confirm"]').click()
   await p.waitForSelector("#shutdown")
+  assert(await p.evaluate(()=>$("shutdown").getAnimations({subtree:true}).length===3&&
+   !$("dock").hidden&&!$("dock").querySelector(".cart").getAnimations().length&&!messages.includes("closed")))
   await p.waitForFunction(()=>messages.includes("closed"),null,{timeout:5000})
   assert.deepEqual(await p.evaluate(()=>[!!current,$("dock").hidden,messages.filter(s=>s==="closed").length]),[false,true,1])
   const files=await p.evaluate(()=>messages.filter(x=>x.startsWith("save|")).map(x=>x.split("|")[1]))

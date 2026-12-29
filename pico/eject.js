@@ -9,7 +9,8 @@ function requestExit(){
   return
  }
  if(!current){
-  writes.then(()=>desktop.postMessage("closed"))
+  busy=ejecting=true
+  void closeProgram()
   return
  }
  requestEject(true)
@@ -62,12 +63,7 @@ async function confirmExit(){
   }
   return
  }
- try{
-  await ejectCartridge()
- }catch(error){console.warn(error)}
- release()
- drawDock()
- desktop.postMessage("closed")
+ await closeProgram()
 }
 
 // The dock is independent of the selected game or active collection.
@@ -109,30 +105,37 @@ async function unloadGame(){
  }
 }
 
-async function ejectCartridge(){
- const shell=$("shell"),dock=$("dock"),cart=dock.querySelector(".cart")
+async function closeProgram(){
+ await writes
+ try{
+  await powerOffScreen()
+ }catch(error){console.warn(error)}
+ release()
+ drawDock()
+ desktop.postMessage("closed")
+}
+
+async function powerOffScreen(){
  const layer=document.createElement("div")
  layer.id="shutdown"
- const logo=$("logo").querySelector("svg").cloneNode(true)
- logo.querySelector("[id]")?.removeAttribute("id")
- layer.append(logo);shell.append(layer)
- shell.classList.add("ejecting")
+ layer.setAttribute("aria-hidden","true")
  const motion=canAnimate()
- uiSound("eject",motion)
- if(!motion){dock.hidden=true;return}
- // Lift the actual cartridge out of the slot, then recede into the logo.
- const box=cart.getBoundingClientRect()
- const y=(innerHeight-box.height)/2-box.top
- const lift=cart.animate([
-  {transform:"none",offset:0},
-  {transform:"translateY(.6rem)",offset:.1,easing:"cubic-bezier(.15,.83,.2,1)"},
-  {transform:"translateY("+(y-12)+"px) rotate(-2deg)",offset:.51},
-  {transform:"translateY("+y+"px)",offset:.66,opacity:1,easing:"ease-in"},
-  {transform:"translateY("+y+"px) scale(.66)",offset:1,opacity:0}
- ],{duration:890,fill:"forwards"})
- layer.animate({opacity:[0,1]},{duration:380,easing:"ease-out"})
- const reveal=logo.animate({opacity:[0,1],scale:[.85,1]},{duration:250,delay:795,fill:"both",easing:"ease-out"})
- await lift.finished
- dock.hidden=true
- await reveal.finished
+ if(motion)layer.innerHTML='<i></i><i></i><span></span>'
+ else layer.className="off"
+ document.body.append(layer)
+ if(!motion)return
+ const options={duration:460,fill:"forwards"}
+ const panels=[...layer.querySelectorAll("i")].map(panel=>panel.animate([
+  {transform:"scaleY(0)",easing:"cubic-bezier(.53,.04,.62,.91)"},
+  {transform:"scaleY(1)",offset:.55},
+  {transform:"scaleY(1)"}
+ ],options))
+ const glow=layer.lastElementChild.animate([
+  {opacity:0,transform:"scaleX(1)"},
+  {opacity:0,transform:"scaleX(1)",offset:.43},
+  {opacity:1,transform:"scaleX(1)",offset:.55},
+  {opacity:.85,transform:"scale(.11,.8)",offset:.71},
+  {opacity:0,transform:"scale(0,0)",offset:.9}
+ ],options)
+ await Promise.allSettled([...panels,glow].map(animation=>animation.finished))
 }

@@ -7,8 +7,11 @@
 .exitGame:before{content:"";flex:none;width:.65rem;height:.65rem;border-radius:50%;background:#12bba5;box-shadow:0 0 .65rem #30d2ce88}
 #sheet:has(.exitGame) button.primary svg{fill:currentColor;stroke:none}
 #sheet[inert] button{opacity:.5}
-#shutdown{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:radial-gradient(ellipse at center,#fff 15%,#f0f7fb 65%,#dcebf7)}
-#shutdown svg{width:13rem;height:auto;color:#ec3843;fill:currentColor;stroke:none}
-#shell.ejecting #dock{overflow:visible}
-#shell.ejecting #dock:before,#shell.ejecting #dock:after{animation:sealSlot .45s .26s both}
-@keyframes sealSlot{to{scale:0 1;opacity:0}}
+#shutdown{position:fixed;inset:0;z-index:20}
+#shutdown.off,#shutdown>i{background:#080b13}
+#shutdown>i{position:absolute;inset:0 0 auto;height:50%;transform:scaleY(0);transform-origin:top}
+#shutdown>i:nth-child(2){inset:auto 0 0;transform-origin:bottom}
+#shutdown>span{
+ position:absolute;top:50%;left:0;right:0;height:2px;translate:0 -50%;
+ background:#fff;box-shadow:0 0 1rem #c7e9ff;opacity:0
+}
