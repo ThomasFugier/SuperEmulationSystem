@@ -19,8 +19,8 @@ function language(code){
  $("#lang span").textContent=code.toUpperCase()
  $("#lang").setAttribute("aria-label",fr?"English":"Français")
 }
-let initial=navigator.language.startsWith("fr")?"fr":"en"
-try{initial=localStorage.getItem("ses-site-language")||initial}catch{}
+let initial="en"
+try{if(localStorage.getItem("ses-site-language")==="fr")initial="fr"}catch{}
 language(initial)
 $("#lang").onclick=()=>{
  const next=document.documentElement.lang==="fr"?"en":"fr"

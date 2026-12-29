@@ -43,28 +43,34 @@
      <a class="download" href="https://github.com/ThomasFugier/SuperEmulationSystem/archive/refs/heads/Product.zip"><svg><use href="#windows"/></svg><span data-fr="Télécharger pour Windows">Download for Windows</span><svg><use href="#download"/></svg></a>
      <div class="spec">Windows 10 &amp; 11 <b>·</b> <span data-fr="64 bits">64-bit</span> <b>·</b> <span data-fr="Jeux non inclus">Games not included</span></div>
     </div>
-    <div class="showcase" aria-label="Cartridges">
+    <div class="showcase" role="group" aria-label="Cartridges" data-label="Cartouches">
      <div class="light"></div><div class="screen"></div>
      <div class="deck">
-      <button class="cart mini" data-position="left" data-game="1" aria-label="The Legend of Zelda – The Minish Cap"><span class="plastic"><span class="stamp">GAME BOY <i>ADVANCE</i></span><span class="sticker"><img src="assets/minish.png" alt="The Minish Cap"></span><span class="cut"></span></span></button>
-      <button class="cart sixty" data-position="right" data-game="2" aria-label="The Legend of Zelda – Ocarina of Time"><span class="plastic"><span class="ribs"></span><span class="sticker"><img src="assets/ocarina.png" alt="Ocarina of Time"></span><span class="cut"></span></span></button>
-      <button class="cart yellow" data-position="front" data-game="0" aria-label="Pokémon Jaune"><span class="plastic"><span class="stamp">GAME BOY<span>™</span></span><span class="sticker"><img src="assets/yellow.png" alt="Pokémon Jaune"></span><span class="cut"></span></span></button>
+      <!-- Cartridge fronts from LaunchBox Games Database
+           https://gamesdb.launchbox-app.com/games/images/5681-the-legend-of-zelda-the-minish-cap
+           https://gamesdb.launchbox-app.com/games/images/153-the-legend-of-zelda-ocarina-of-time
+           https://gamesdb.launchbox-app.com/games/images/2237-pokmon-yellow-version
+      -->
+      <button class="cart mini" data-position="left" data-game="1" aria-label="The Legend of Zelda – The Minish Cap"><span class="plastic"><img src="assets/minish.png" width="600" height="355" alt=""></span></button>
+      <button class="cart sixty" data-position="right" data-game="2" aria-label="The Legend of Zelda – Ocarina of Time"><span class="plastic"><img src="assets/ocarina.png" width="400" height="268" alt=""></span></button>
+      <button class="cart yellow" data-position="front" data-game="0" aria-label="Pokémon Yellow" data-label="Pokémon Jaune"><span class="plastic"><img src="assets/yellow.png" width="657" height="733" fetchpriority="high" alt=""></span></button>
      </div>
      <div class="particles" aria-hidden="true"><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg></div>
      <div class="slot"><i></i></div>
      <div class="switcher">
       <button data-cycle="-1" aria-label="Previous" data-label="Précédent"><svg><use href="#arrow"/></svg></button>
-      <div class="dots"><button aria-label="Pokémon Jaune" aria-current="true"></button><button aria-label="The Minish Cap"></button><button aria-label="Ocarina of Time"></button></div>
+      <div class="dots"><button aria-label="Pokémon Yellow" data-label="Pokémon Jaune" aria-current="true"></button><button aria-label="The Minish Cap"></button><button aria-label="Ocarina of Time"></button></div>
       <button data-cycle="1" aria-label="Next" data-label="Suivant"><svg><use href="#arrow"/></svg></button>
      </div>
     </div>
    </main>
   </div>
-  <section id="systems" class="wrap" aria-label="Systems">
+  <section id="systems" class="wrap" aria-label="Systems" data-label="Consoles">
    <div class="system"><span class="machine dmg"></span><div>Game Boy<small>.gb</small></div></div>
    <div class="system"><span class="machine color"></span><div>Game Boy Color<small>.gbc</small></div></div>
    <div class="system"><span class="machine advance"></span><div>Game Boy Advance<small>.gba</small></div></div>
    <div class="system"><span class="machine n64"></span><div>Nintendo 64<small>.z64 &nbsp; .n64 &nbsp; .v64</small></div></div>
+   <div class="system upcoming"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="10" stroke-dasharray="4 5" stroke-width="2"/><path d="M20 12v16M12 20h16" stroke-width="4"/></svg><div><span data-fr="Autres consoles">More systems</span><small data-fr="Bientôt disponibles">Coming soon</small></div></div>
   </section>
   <section class="experience" id="experience">
    <div class="wrap story">
