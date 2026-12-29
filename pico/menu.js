@@ -58,7 +58,7 @@ function hints(){
  const resume=current&&!sessionHome()
   ?'<button class="hint" data-command="resume" title="'+esc(current.g.title)+'">'+icon("play")+'<b>'+esc(current.g.title)+'</b><kbd>'+(padActive?"Y":"P")+'</kbd>'+msg("Reprendre")+'</button>'
   :""
- $("hints").innerHTML=resume+back+hint("confirm","A",msg("Entrée"),msg(page==="list"&&main&&!backPage?"Jouer":"Valider"))
+ $("hints").innerHTML=resume+back+hint("confirm","A",msg("Entrée"),msg(page==="list"&&focusNode?.classList.contains("gameTile")&&!backPage?"Détails du jeu":"Valider"))
  let actions=""
  if(browsing){
   if(!current)actions='<button data-act="add">'+icon("plus")+msg("Ajouter")+'</button>'

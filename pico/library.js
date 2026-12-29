@@ -70,8 +70,39 @@ function gameTile(g){
  const system={gb:"GB",gbc:"GBC",gba:"GBA",n64:"N64"}[g.system]
  const art=g.art?'<img '+frameStyle(g.frame)+' decoding="async" alt="">':cart(g)
  const pause=current?.g===g?'<span class="pausedTag">'+icon("pause")+msg("En pause")+'</span>':""
- return '<button class="gameTile '+g.system+'" data-act="pick:'+g.id+'" title="'+esc(g.title)+'" aria-label="'+esc(g.title)+' · '+systems[g.system]+'"><span class="face">'+art+pause+(g.star?'<span class="favorite">'+icon("heart")+'</span>':"")+'</span><span class="tileName"><strong>'+esc(g.title)+'</strong><small>'+system+'</small></span></button>'
+ return '<button class="gameTile '+g.system+'" data-act="pick:'+g.id+'"'+(backPage?"":' aria-haspopup="dialog"')+' title="'+esc(g.title)+'" aria-label="'+esc(g.title)+' · '+systems[g.system]+'"><span class="face">'+art+pause+(g.star?'<span class="favorite">'+icon("heart")+'</span>':"")+'</span><span class="tileName"><strong>'+esc(g.title)+'</strong><small>'+system+'</small></span></button>'
 }
+function gameDetails(game){
+ const detail=[systems[game.system],duration(game)].filter(Boolean).join(" · ")
+ const saved=game.slots[0]
+ const progress=current?.g===game?msg("En pause"):saved?msg("Reprise auto")+" · "+stamp(saved.date):""
+ dialog(game.title,detail,'<div class="gameDetails"><div class="detailsCart" aria-hidden="true">'+cart(game)+'</div><div class="detailsActions">'+
+  (progress?'<small>'+esc(progress)+'</small>':"")+
+  row("play-detail","play",msg("Jouer"),arrow,"primary")+cancel()+'</div></div>')
+ $("sheet").setAttribute("aria-label",game.title)
+ modal.gameDetails=game
+}
+
+function insertFromGrid(game){
+ const overlay=document.createElement("div")
+ overlay.id="gridInsertion"
+ overlay.setAttribute("aria-hidden","true")
+ overlay.innerHTML='<div class="insertingCart">'+cart(game)+'</div><div class="dockSlot" data-system="'+game.system+'"></div>'
+ $("shell").append(overlay)
+ const cartridge=overlay.firstElementChild
+ const slot=overlay.lastElementChild
+ const destination=slot.getBoundingClientRect().top+parseFloat(getComputedStyle(slot).paddingTop)
+ const travel=destination-cartridge.getBoundingClientRect().top
+ const animation=cartridge.animate([
+  {opacity:0,transform:"translateY(0) scale(.86)"},
+  {opacity:1,transform:"translateY(0) scale(1)",offset:.2,easing:"cubic-bezier(.58,.04,.48,1)"},
+  {opacity:1,transform:"translateY("+(travel+6)+"px)",offset:.72,easing:"ease-out"},
+  {opacity:1,transform:"translateY("+travel+"px)",offset:.88},
+  {opacity:1,transform:"translateY("+travel+"px)"}
+ ],{duration:660,fill:"forwards"})
+ return {overlay,finished:animation.finished.catch(()=>{})}
+}
+
 function browse(){
  const games=visibleGames()
  if(!games.length)return emptyShelf()

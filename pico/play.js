@@ -57,6 +57,7 @@ async function launch(g,n=0){
  const same=current?.g===g&&n===0
  const art=$("heroCart")
  const insert=!same&&page==="home"&&canAnimate()&&art&&g===selected()
+ let gridInsertion
  menuMotion.clear()
  if(insert){
   art.style.setProperty("--seat",seatDistance(art)+"px")
@@ -65,8 +66,10 @@ async function launch(g,n=0){
  try{
   unlock()
   if(!same)prepareProjection()
-  if(!same)uiSound("insert",insert ? (art.classList.contains("released") ? .33 : .475) : 0)
-  const core=same?current.core:(await Promise.all([prepare(g,n),new Promise(ok=>setTimeout(ok,insert?660:0))]))[0]
+  if(!same&&page==="list"&&canAnimate())gridInsertion=insertFromGrid(g)
+  if(!same)uiSound("insert",gridInsertion ? .475 : insert ? (art.classList.contains("released") ? .33 : .475) : 0)
+  const insertion=gridInsertion?.finished||(insert?new Promise(ok=>setTimeout(ok,660)):null)
+  const core=same?current.core:(await Promise.all([prepare(g,n),insertion]))[0]
   if(!same){
    release()
    const [w,h]=g.system==="n64"?[640,480]:g.system==="gba"?[240,160]:[160,144]
@@ -102,6 +105,7 @@ async function launch(g,n=0){
   console.warn(err)
   warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
  }finally{
+  gridInsertion?.overlay.remove()
   $("shell").classList.remove("seating")
   $("scene")?.classList.remove("insert")
   art?.classList.remove("released");art?.style.removeProperty("--from")

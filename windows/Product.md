@@ -8,7 +8,7 @@ Play your Game Boy, Game Boy Color, Game Boy Advance and Nintendo 64 collection 
 
 1. **Extract the entire ZIP** into a folder where you can save files. Keep the `System` folder next to **Super Emulation System.exe**.
 2. **Open Super Emulation System.exe**. The first launch is fullscreen. Press **F** to switch to a window. SES remembers your choice.
-3. **Choose Add games** or drag your files into the window. Select a cover and press **A** or **Enter** to play.
+3. **Choose Add games** or drag your files into the window. In the grid, select a cover to open its details, then choose **Play**.
 
 | System | Game files |
 | --- | --- |

@@ -163,13 +163,21 @@ async function dispatch(s,dir){
   }
   break
  }
- case "pick":
-  uiSound("confirm")
-  selectGame(key);remember()
-  if(backPage){show(backPage);break}
-  // While another game is docked, keep its preview off the launch path.
-  if(!current||current.g.id===key)show("home")
-  await launch(selected());break
+ case "pick":{
+  const game=library.find(item=>item.id===key)
+  if(!game)return
+  if(backPage){selectGame(key);remember();uiSound("confirm");show(backPage);break}
+  focusOn($("grid")?.querySelector('[data-act="pick:'+key+'"]'))
+  gameDetails(game)
+  break
+ }
+ case "play-detail":{
+  const game=modal?.gameDetails
+  if(!game)return
+  closeDialog(true,false)
+  await launch(game)
+  break
+ }
  case "resume":if(current)launch(current.g);break
  case "launch":launch(sessionHome()?current.g:g);break
  case "restart":ask(msg("Redémarrer le jeu ?"),msg("La sauvegarde faite depuis le jeu sera conservée. La reprise automatique repartira de l’écran titre."),()=>launch(g,-1));break

@@ -1,12 +1,12 @@
 /* The lower edge clips the cartridge at the end of its grip. */
-#dock{position:absolute;z-index:7;bottom:0;left:50%;translate:-50% 0;width:23rem;height:4.48rem;overflow:hidden;padding:.15rem 0 0;display:flex;justify-content:center;align-items:flex-start;isolation:isolate;transition:translate .24s}
-#dock:has(.gba){width:28rem;height:3.37rem}
-#dock:has(.n64){width:29rem;height:2.96rem}
-#dock .cart{flex:none}
-#dock:before,#dock:after{content:"";position:absolute;bottom:0;left:0;right:0;z-index:1;pointer-events:none}
-#dock:before{height:2.5rem;background:linear-gradient(transparent,#f3fbff70)}
-#dock:after{height:.42rem;border-radius:.65rem .65rem 0 0;background:white;box-shadow:0 -.14rem .55rem #a2ffff,0 -.2rem 1.4rem #12d6f1}
-#dock:hover:after{box-shadow:0 -.22rem 1rem #fff,0 -.44rem 1.8rem #18d0ef}
+.dockSlot{position:absolute;z-index:7;bottom:0;left:50%;translate:-50% 0;width:23rem;height:4.48rem;overflow:hidden;padding:.15rem 0 0;display:flex;justify-content:center;align-items:flex-start;isolation:isolate;transition:translate .24s}
+.dockSlot:is(:has(.gba),[data-system="gba"]){width:28rem;height:3.37rem}
+.dockSlot:is(:has(.n64),[data-system="n64"]){width:29rem;height:2.96rem}
+.dockSlot .cart{flex:none}
+.dockSlot:before,.dockSlot:after{content:"";position:absolute;bottom:0;left:0;right:0;z-index:1;pointer-events:none}
+.dockSlot:before{height:2.5rem;background:linear-gradient(transparent,#f3fbff70)}
+.dockSlot:after{height:.42rem;border-radius:.65rem .65rem 0 0;background:white;box-shadow:0 -.14rem .55rem #a2ffff,0 -.2rem 1.4rem #12d6f1}
+.dockSlot:hover:after{box-shadow:0 -.22rem 1rem #fff,0 -.44rem 1.8rem #18d0ef}
 #shell:has(.insert) #dock{translate:-50% 110%}
 #sessionActions{
  position:absolute;bottom:calc(var(--footer) + .4rem);left:50%;translate:-50% 0;z-index:4;

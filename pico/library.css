@@ -65,4 +65,23 @@
  #shelfBar .clearQuery{max-width:6rem}
  .neighbor.deep{display:none}
 }
+#sheet:has(.gameDetails){width:40rem}
+.gameDetails{display:grid;grid-template-columns:11rem minmax(0,1fr);align-items:center;gap:1.55rem}
+.detailsCart{display:grid;place-items:center;min-height:12.3rem;border-radius:1.35rem;background:#e1edf0}
+.detailsCart .cart{font-size:.41rem;rotate:-6deg;filter:drop-shadow(.15rem .42rem .38rem #1b294140)}
+.detailsActions small{display:block;margin:0 .4rem .8rem}
+#gridInsertion{
+ position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 50%,#e7f8fff0 7%,#edf6fbbc 48%,#c9dfe894 100%);
+ animation:showInsertion .18s ease-out both
+}
+@keyframes showInsertion{from{opacity:0}to{opacity:1}}
+#shell:has(#gridInsertion) #dock{visibility:hidden}
+.insertingCart{position:absolute;top:50%;left:50%;translate:-50% -50%;filter:drop-shadow(0 .75rem 1.3rem #25495e33)}
+#gridInsertion .dockSlot{overflow:visible}
+#gridInsertion .dockSlot:after{animation:slotContact .34s .42s both}
+@keyframes slotContact{
+ 0%,100%{opacity:.82}
+ 45%{opacity:1;box-shadow:0 -.14rem .65rem #cbffff,0 -.6rem 2rem #19d2e8;scale:1.035 1.32}
+}
 @media(prefers-reduced-motion:reduce){.gameTile{transition:none}}
