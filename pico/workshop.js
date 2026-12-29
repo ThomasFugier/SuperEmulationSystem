@@ -15,7 +15,7 @@ function shelfButton(edge,keys,now){
  if(!padActive||busy||playing||modal||!inLibrary()||!document.hasFocus()){
   editHold=null;return edge
  }
- if(edge&32768&&visibleGames().length){
+ if(edge&32768&&(sessionHome()||visibleGames().length)){
   editHold={start:now,id:prefs.selected}
   const badge=$("actions").querySelector(".editHold")
   if(badge&&canAnimate())editHold.glow=badge.animate([{boxShadow:"inset 0 0 #92ebe6"},{boxShadow:"inset 9rem 0 #92ebe6"}],{duration:480})
@@ -30,7 +30,7 @@ function shelfButton(edge,keys,now){
 }
 function openWorkshop(){
  const g=selected()
- if(!g||inLibrary()&&!visibleGames().length)return
+ if(!g||inLibrary()&&!sessionHome()&&!visibleGames().length)return
  const draft={g,title:g.title,paint:g.paint||0,art:g.art,original:g.originalArt,frame:g.frame&&{...g.frame},system:g.system}
  workshop(draft)
 }

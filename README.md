@@ -6,7 +6,7 @@
 
 ![The SES cartridge rack with a Game Boy game selected](https://raw.githubusercontent.com/ThomasFugier/SuperEmulationSystem/website/assets/library.jpg)
 
-Browse your collection by cover or flip through cartridges. Choose the shell color and label you remember, slide a game into the slot, then press **Y** or **Esc** to pause. Your cartridge stays in place while you browse. Select it to pick up where you left off.
+Browse your collection by cover or flip through cartridges. Choose the shell color and label you remember, slide a game into the slot, then press **Y** or **Esc** to pause. Home keeps the paused game in focus. Select the inserted cartridge to resume, or open the grid with **X** or **L** to browse.
 
 SES opens in English and also supports French, German, Italian, Japanese and Spanish. Games and console firmware are not included.
 

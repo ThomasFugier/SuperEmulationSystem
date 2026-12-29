@@ -27,13 +27,6 @@
 #depth .afterglow{position:absolute;left:50%;bottom:15%;width:min(47vw,68vh);height:3.5%;translate:-50%;border:1px solid #fff9;border-radius:50%;box-shadow:0 0 1.5rem #8befff80,inset 0 0 1rem #fcffff70}
 #scene.projecting #title{top:2%}
 #scene.projecting #title .line{color:#394e68}
-#scene.projecting .step.left{right:calc(50% + 24vw)}
-#scene.projecting .step.right{left:calc(50% + 24vw)}
-#scene.projecting .step{z-index:2;background:#ffffffcd}
-#scene.projecting .neighbor{opacity:.52;z-index:1}
-#scene.projecting .neighbor:hover{opacity:1}
-#scene.projecting .neighbor.left{right:calc(50% + 30vw)}
-#scene.projecting .neighbor.right{left:calc(50% + 30vw)}
 #hologram{position:absolute;left:50%;top:var(--mid);translate:-50% -50%;width:46vw;height:52vh}
 #hologram:active{transform:none}
 #shell.seating :is(#receiver,.badge,#actions,#hints){visibility:hidden}

@@ -1,7 +1,9 @@
 // Both layouts share the same collection, search, ordering and cursor.
 const collections=[...systemFilters,"favorites"]
 const inLibrary=()=>page==="home"||page==="list"
-const libraryPage=()=>library.length&&prefs.layout==="grid"?"list":"home"
+const sessionHome=()=>page==="home"&&!!current
+const alternateLayout=()=>page!=="list"?"grid":current?"home":"rack"
+const libraryPage=()=>!current&&library.length&&prefs.layout==="grid"?"list":"home"
 let selectionTimer
 function selectGame(id){
  prefs.selected=id
@@ -15,25 +17,27 @@ function collectionName(s){
  return systems[s]||msg(s==="favorites"?"Favoris":"Tous les jeux")
 }
 function chooseCollection(filter){
- if(!collections.includes(filter))return
+ if(sessionHome()||!collections.includes(filter))return
  const previous=prefs.selected
  prefs.filter=filter;query=""
  const games=visibleGames(),last=prefs.cursors?.[filter]
  selectGame(games.find(g=>g.id===last)?.id||games.find(g=>g.id===previous)?.id||games[0]?.id||"")
  uiSound("tab")
- show(inLibrary()?page:lastShelf);remember()
+ show(current?"list":inLibrary()?page:lastShelf);remember()
 }
 function switchLayout(layout){
  if(!library.length)return
- if(backPage&&layout==="rack"){show(backPage);return}
+ if(backPage&&layout!=="grid"){show(backPage);return}
  if(backPage)return
  uiSound("view",layout==="grid")
+ // A visit to the grid during a game never changes the preferred library view.
+ if(current){show(layout==="grid"?"list":"home");return}
  prefs.layout=layout
  show(libraryPage());remember()
 }
 const orders={recent:"Récents",name:"Nom",added:"Ajout"}
 function shelfBar(){
- if(!library.length)return ""
+ if(sessionHome()||!library.length)return ""
  const picker='<button data-act="collections" aria-haspopup="dialog">'+collectionName(prefs.filter)+icon("next")+'</button>'
  const search='<button data-act="search" aria-label="'+msg("Rechercher un jeu")+'" title="'+msg("Rechercher un jeu")+' · /">'+icon("search")+'</button>'
  const clear=query?'<button class="clearQuery" data-act="clear" aria-label="'+msg("Effacer la recherche")+'"><span>'+esc(query)+'</span>'+icon("close")+'</button>':""
@@ -148,7 +152,7 @@ function gridColumns(grid){
 }
 let lastTurn=0
 $("stage").addEventListener("wheel",e=>{
- if(page!=="home"||!$("receiver")||busy||playing||modal||e.ctrlKey)return
+ if(page!=="home"||current||!$("receiver")||busy||playing||modal||e.ctrlKey)return
  const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
  if(Math.abs(delta)<3||performance.now()-lastTurn<145)return
  lastTurn=performance.now()

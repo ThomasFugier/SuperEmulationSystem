@@ -81,7 +81,7 @@ function navigate(e){
   show(target==="home"?lastShelf:target);return
  }
  if(e&(1026|262144)){
-  if(inLibrary()&&query)return act("clear")
+  if(inLibrary()&&!sessionHome()&&query)return act("clear")
   if(page==="list"&&backPage){uiSound("back");show(backPage)}
   else if(inLibrary()&&($("shelfBar")?.contains(focusNode)||$("tabs").contains(focusNode)))focusAt(focusIndex)
   else if(page==="list"&&$("actions").contains(focusNode))focusAt(focusIndex)
@@ -91,7 +91,7 @@ function navigate(e){
   else if(current)launch(current.g)
   return
  }
- if(e&32768)return switchLayout(page==="list"?"rack":"grid")
+ if(e&32768)return switchLayout(alternateLayout())
  if(e&131072||(e&4&&padActive)){manage();return}
  if(page==="home"&&$("receiver"))return homeKeys(e)
  if(e&9){act(focusNode?.dataset.act);return}
@@ -135,13 +135,15 @@ async function dispatch(s,dir){
   uiSound("confirm")
   selectGame(key);remember()
   if(backPage){show(backPage);break}
-  show("home");await launch(selected());break
+  // While another game is docked, keep its preview off the launch path.
+  if(!current||current.g.id===key)show("home")
+  await launch(selected());break
  case "resume":if(current)launch(current.g);break
- case "launch":launch(g);break
+ case "launch":launch(sessionHome()?current.g:g);break
  case "restart":ask(msg("Redémarrer le jeu ?"),msg("La sauvegarde faite depuis le jeu sera conservée. La reprise automatique repartira de l’écran titre."),()=>launch(g,-1));break
  case "star":
   g.star=!g.star;await saveMeta(g);uiSound(g.star?"success":"close");show(page);if(g.star)menuMotion.saved($("title")?.querySelector("svg")||focusNode?.querySelector(".favorite"));toast(g.star?msg("Ajouté aux favoris"):msg("Retiré des favoris"));break
- case "search":textEditor(op);break
+ case "search":if(!sessionHome())textEditor(op);break
  case "type":typeKey(n);break
  case "textOK":{
   const v=$("name").value.trim()

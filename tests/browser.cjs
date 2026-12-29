@@ -16,6 +16,8 @@ require("../tools/check-assets.cjs")(html)
   await p.addInitScript(()=>{
    window.chrome.webview=new EventTarget()
    window.messages=[]
+   window.pad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}
+   navigator.getGamepads=()=>[pad]
    window.sounds=[]
    const start=AudioBufferSourceNode.prototype.start
    AudioBufferSourceNode.prototype.start=function(...args){
@@ -60,8 +62,6 @@ require("../tools/check-assets.cjs")(html)
     art:i%2?"":document.createElement("canvas").toDataURL()
    }))]
    query="";prefs.filter="all";prefs.sort="recent";show()
-   window.pad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}
-   navigator.getGamepads=()=>[pad]
   })
   // A new input can reverse a slide or reopen a sheet before the exit finishes.
   await p.emulateMedia({reducedMotion:"no-preference"})
@@ -242,6 +242,38 @@ require("../tools/check-assets.cjs")(html)
   assert(Math.abs(preview.x+preview.width/2-source.x-source.width/2)<1)
   assert(Math.abs(preview.y+preview.height/2-source.y-source.height/2)<1)
   assert.deepEqual(await p.evaluate(()=>[$("dock").hidden,!!$("heroCart"),$("projection").width,$("projection").height]),[false,false,240,160])
+  // A paused game owns Home, even when other cartridges are available.
+  await p.evaluate(()=>{
+   window.activeSession=current
+   library.push(...Array.from({length:5},(_,i)=>({
+    id:String(i+1).padStart(64,"0"),title:"Neighbor "+i,system:"gb",slots:{},added:i
+   })))
+   show("home")
+  })
+  const pinned=async()=>assert(await p.evaluate(()=>page==="home"&&current===activeSession&&
+   !playing&&!!$("hologram")&&!$("depth").hidden&&!$("dock").hidden&&selected()===current.g&&
+   !document.querySelector(".neighbor,.step,[data-rack],#grid,#shelfBar")&&
+   $("title").querySelector("h1").textContent===current.g.title))
+  await pinned()
+  await press("ArrowRight");await press("ArrowLeft");await press("PageDown")
+  await gamepad(15);await gamepad(6)
+  await p.locator("#hologram").hover()
+  await p.mouse.wheel(0,200)
+  await p.evaluate(()=>{act("go:1");act("filter:gb")})
+  await pinned()
+  await p.locator('[data-act="layout:grid"]').click()
+  assert.equal(await p.locator("#grid .gameTile").count(),6)
+  await press("ArrowRight")
+  assert(await p.evaluate(()=>selected()!==current.g))
+  await gamepad(2)
+  await pinned()
+  await press("l")
+  await press("PageDown")
+  assert.equal(await p.locator("#grid .gameTile").count(),5)
+  await p.locator('[data-act="layout:home"]').click()
+  await pinned()
+  assert.equal(await p.evaluate(()=>prefs.layout),"grid")
+  await p.evaluate(()=>{library=[current.g];prefs.filter="all";show("home")})
   await p.locator('[data-act="tab:settings"]').click()
   assert(await p.locator("#dock").isVisible())
   assert(await p.locator("#depth").isHidden())
@@ -292,6 +324,8 @@ require("../tools/check-assets.cjs")(html)
   await p.waitForFunction(()=>playing&&!busy&&current.frame>2)
   await p.emulateMedia({reducedMotion:"reduce"})
   await press("p")
+  await press("l");await press("l")
+  assert(await p.evaluate(()=>prefs.layout==="rack"&&!!$("hologram")))
   await p.locator('[data-act="tab:settings"]').click()
   await p.locator('[data-act="eject"]').click()
   await p.locator('[data-act="eject-confirm"]').click()
@@ -318,6 +352,25 @@ require("../tools/check-assets.cjs")(html)
   assert(await p.evaluate(()=>playing))
   await p.keyboard.press("F11")
   await p.waitForFunction(()=>messages.includes("fullscreen"))
+  // A deliberate grid selection can launch a different game, then ejection restores the rack.
+  await p.emulateMedia({reducedMotion:"reduce"})
+  await p.waitForFunction(()=>playing&&!busy)
+  await p.evaluate(()=>{home();prefs.layout="rack";prefs.online=false})
+  const second=Buffer.from(file)
+  second[400]=1
+  await p.setInputFiles("#files",{name:"Second.gba",buffer:second,mimeType:"application/octet-stream"})
+  await p.waitForFunction(()=>!busy&&library.length===2&&!!$("hologram"))
+  await press("l")
+  await p.locator('.gameTile[title="Second"]').click()
+  await p.waitForFunction(()=>playing&&!busy&&current.g.title==="Second")
+  await press("p")
+  assert.equal(await p.locator(".neighbor,.step").count(),0)
+  await p.locator('[data-act="eject"]').click()
+  await p.locator('[data-act="eject-confirm"]').click()
+  await p.waitForFunction(()=>!busy&&!current&&!!$("heroCart"))
+  assert.equal(await p.locator(".neighbor").count(),1)
+  await press("ArrowRight")
+  assert.equal(await p.evaluate(()=>selected().id),originalId)
   assert.deepEqual(errors,[])
   console.log("OK · Cartridge editing, color, artwork, cropping, persistence, grid, cartridge rack, gamepad, console filters, cursors, direct play, eject, cancel, failed write and retry, startup, Windows fullscreen request, menu audio, mute, empty library, navigation, GBA, disk save messages, restart and resume")
  }finally{await b.close()}
