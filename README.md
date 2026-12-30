@@ -42,6 +42,10 @@ Open **All games** above your collection to pick a system, view favorites or cha
 
 Open **Edit** to rename a game, change the shell color or choose a PNG, JPEG or WebP cover. Drag the image and use the mouse wheel to zoom, or use the right stick to move it and LT / RT to zoom. Save with **Y** or **Ctrl + S**. Your edits stay in your local library.
 
+### Free up space
+
+Open **Settings → Storage** to see how much space your games take, by console and one by one. Sort them by size or by when you last played, tick the ones you no longer need and remove them together. Your saves stay, so you can add a game again later and carry on.
+
 ## Leave a game for later
 
 - **Taking a break?** Press **Y** or **Esc** during play. Home shows just the paused game and its cartridge. Select either to resume. To browse other games, choose **Grid** with **X** or **L**. Press the same button again to return to the paused game.
