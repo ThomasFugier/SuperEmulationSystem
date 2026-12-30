@@ -1,13 +1,13 @@
 # Super Emulation System for Windows
 
-**[Download the latest Windows ZIP](https://github.com/ThomasFugier/SuperEmulationSystem/archive/refs/heads/Product.zip)**
+**[Download SES-Setup.exe](https://github.com/ThomasFugier/SuperEmulationSystem/releases/latest/download/SES-Setup.exe)** · [Portable ZIP](https://github.com/ThomasFugier/SuperEmulationSystem/releases/latest/download/SES-Portable.zip)
 
 Play your Game Boy, Game Boy Color, Game Boy Advance and Nintendo 64 collection with one Xbox controller or a keyboard. SES is free. **Bring your own game files.** The library starts empty.
 
 ## Start your first game
 
-1. **Extract the entire ZIP** into a folder where you can save files. Keep the `System` folder next to **Super Emulation System.exe**.
-2. **Open Super Emulation System.exe**. The first launch is fullscreen. Press **F** to switch to a window. SES remembers your choice.
+1. **Open SES-Setup.exe** and follow the steps. It needs no administrator rights. If Windows shows “Windows protected your PC”, choose **More info**, then **Run anyway**. Using the portable ZIP? **Extract all of it** into a folder where you can save files and keep the `System` folder next to **Super Emulation System.exe**.
+2. **Open Super Emulation System**. The first launch is fullscreen. Press **F** to switch to a window. SES remembers your choice.
 3. **Choose Add games** or drag your files into the window. In the grid, select a cover to open its details, then choose **Play**.
 
 | System | Game files |
@@ -51,7 +51,9 @@ Open **Edit** to rename a game, change the shell color or choose a PNG, JPEG or 
 
 The version number is in **Settings** and **About Super Emulation System**. Close SES before replacing the program or backing up its data.
 
-- **Updating in the same folder** — Extract the new ZIP over the program. Keep the existing `Data` folder and any `.ses-location` file. Reopen SES.
+- **Using the installer** — Run the new SES-Setup.exe. Your library stays in place. Uninstalling SES also keeps the `Data` folder.
+- **Moving from the ZIP to the installer** — Install SES, then choose **Settings → Data folder → Change folder** and select your existing `Data` folder.
+- **Updating a portable folder** — Extract the new ZIP over the program. Keep the existing `Data` folder and any `.ses-location` file. Reopen SES.
 - **Using a fresh installation** — Choose **Settings → Data folder → Change folder** and select your existing data folder, the one containing `Profile`. Confirm **Use and restart**. Libraries stay separate.
 - **Moving your library** — Choose an empty folder instead and confirm **Copy and restart**. SES saves the current game and copies your library. Keep the original until you have checked your games and saves. Future changes only go to the active folder.
 
