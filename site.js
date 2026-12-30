@@ -210,8 +210,8 @@ function updatePreview(i,animate){
  panels.forEach(b=>b.setAttribute("aria-pressed",String(b===btn)))
  picture.src=screenshot(i)
  const descriptions=document.documentElement.lang==="fr"?
-  ["Bibliothèque de jeux avec filtres par console","Cartouche de Pokémon Jaune entre deux autres jeux","Partie de Pokémon Jaune en pause derrière la cartouche insérée","Aperçus des sauvegardes de Pokémon Jaune"]:
-  ["Game library with console filters","Pokémon Yellow cartridge between two other games","Pokémon Yellow paused behind the inserted cartridge","Pokémon Yellow save previews"]
+  ["Bibliothèque de jeux en grille","Cartouche de Pokémon Jaune entre deux autres jeux","Partie de The Minish Cap en pause derrière la cartouche insérée","Aperçus des sauvegardes de Pokémon Jaune"]:
+  ["Game library in grid view","Pokémon Yellow cartridge between two other games","The Minish Cap paused behind the inserted cartridge","Pokémon Yellow save previews"]
  picture.alt=$("#zoom img").alt=descriptions[i]
  $("#counter").textContent=$("#zoomCounter").textContent=count
  $("#shotTitle").textContent=label
