@@ -35,16 +35,21 @@ class Nintendo64{
    const loader=d.createElement("script");loader.textContent=n64Loader;d.head.append(loader)
   })
   this.fs=w.FS
+  // The engine compresses save states with gzopen(…,"wb"), which freezes the game for
+  // about 180 ms. "w1" asks zlib for its fastest level, for files 10 % larger.
+  const mode=252302
+  if([119,98,0].every((v,i)=>this.m.HEAPU8[mode+i]===v))this.m.HEAPU8[mode+1]=49
   this.fs.writeFile("assets.zip",decode(n64Assets))
   this.fs.mkdir("/res");this.fs.writeFile("/res/arial.ttf",decode(n64Font))
   this.fs.writeFile("custom.v64",bytes)
   this.fs.writeFile("cheat.txt","")
   // 15 joystick and 19 keyboard bindings. Use the mobile callback for unified
-  // inputs, Angrylion for direct framebuffer games, no autonomous SDL loop.
-  const config=[...Array(15).fill(0),...Array(19).fill("a"),0,0,0,0,0,0,0,0,0,1,1,0,0,0,""]
+  // inputs, Glide64 on the graphics card, no autonomous SDL loop. The software
+  // renderer (Angrylion) cannot hold full speed, even on a fast processor.
+  const config=[...Array(15).fill(0),...Array(19).fill("a"),0,0,0,0,0,0,0,0,0,1,0,0,0,0,""]
   this.fs.writeFile("config.txt",config.join("\r\n"))
   this.send=this.m.cwrap("neil_send_mobile_controls",null,["string","string","string"])
-  this.sources=new Set();this.cursor=0;this.next=0;this.keys=0
+  this.sound=new SoundStream(44100);this.cursor=0;this.keys=0
  }
  start(){
   if(this.started)return
@@ -67,23 +72,12 @@ class Nintendo64{
   const end=this.m._neilGetAudioWritePosition(),start=this.cursor
   this.cursor=end
   const count=((end-start+64000)%64000)/2
-  const ctx=this.audio
-  if(!count||quiet||!this.volume||!ctx||ctx.state!=="running"||this.next>ctx.currentTime+.14)return
-  const samples=new Int16Array(this.m.HEAP16.buffer,this.m._neilGetSoundBufferResampledAddress(),64000)
-  const buf=ctx.createBuffer(2,count,44100)
-  for(let ch=0;ch<2;ch++){
-   const out=buf.getChannelData(ch)
-   for(let i=0;i<count;i++)out[i]=samples[(start+2*i+ch)%64000]*this.volume/32768
-  }
-  const node=ctx.createBufferSource()
-  node.buffer=buf;node.connect(ctx.destination)
-  this.sources.add(node);node.onended=()=>this.sources.delete(node)
-  if(this.next<ctx.currentTime)this.next=ctx.currentTime+.04
-  node.start(this.next);this.next+=buf.duration
+  if(quiet)return
+  const samples=this.m.HEAP16,base=this.m._neilGetSoundBufferResampledAddress()>>1
+  this.sound.push(this.audio,this.volume,count,(i,ch)=>samples[base+(start+2*i+ch)%64000]/32768)
  }
  mute(){
-  for(const node of this.sources||[])node.stop()
-  this.sources?.clear();this.next=0
+  this.sound?.stop()
  }
  snapshot(){
   if(!this.m._neil_serialize())throw Error("Point N64 indisponible")

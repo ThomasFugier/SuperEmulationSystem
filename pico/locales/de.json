@@ -209,7 +209,7 @@
  "Les autres points et la sauvegarde du jeu seront conservés.": "Andere Speicherplätze und der Spielstand im Spiel bleiben erhalten.",
  "Utilise d’abord la sauvegarde dans le jeu.": "Speichere zuerst im Spiel.",
  "Tes sauvegardes": "Deine Spielstände",
- "La reprise automatique garde ta position toutes les 12 secondes et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "Der Autospeicher sichert deine Position alle 12 Sekunden und beim Wechsel zur Startseite. Die drei manuellen Speicherplätze sind unabhängig. Exportiere einen .ses-Spielstand, um genau hier weiterzuspielen, oder eine .sav-Datei für einen anderen Emulator.",
+ "La reprise automatique garde ta position régulièrement et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "Der Autospeicher sichert deine Position alle paar Sekunden und beim Wechsel zur Startseite. Die drei manuellen Speicherplätze sind unabhängig. Exportiere einen .ses-Spielstand, um genau hier weiterzuspielen, oder eine .sav-Datei für einen anderen Emulator.",
  "Tes jeux et sauvegardes restent sur cet appareil. Exporte tes parties avant de supprimer le dossier Data. Les jaquettes automatiques utilisent uniquement les titres publics reconnus. Aucun fichier de jeu n’est envoyé.": "Spiele und Spielstände bleiben auf diesem Gerät. Exportiere deine Spielstände, bevor du den Ordner Data löschst. Automatische Cover werden nur für erkannte öffentliche Titel geladen. Spieldateien werden nicht hochgeladen.",
  "Catalogue": "Katalog",
  "Images": "Bilder",
@@ -266,5 +266,6 @@
  "{n} libérés": "{n} freigegeben",
  "Reprise auto illisible. Le jeu repart de sa propre sauvegarde.": "Automatischer Spielstand unlesbar. Weiter mit dem Spielstand des Spiels.",
  "Quitter sans sauvegarder": "Ohne Speichern beenden",
- "Éjecter sans sauvegarder": "Ohne Speichern auswerfen"
+ "Éjecter sans sauvegarder": "Ohne Speichern auswerfen",
+ "Vibrations": "Vibration"
 }

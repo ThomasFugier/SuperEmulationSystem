@@ -12,7 +12,8 @@ const html=require("../pico/build.cjs")
   await p.addInitScript(()=>{
    window.chrome.webview=new EventTarget()
    window.messages=[]
-   window.pad={connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}
+   window.effects=[]
+   window.pad={vibrationActuator:{playEffect:(type,e)=>{effects.push([type,e.strongMagnitude,e.weakMagnitude]);return Promise.reject(Error("busy"))}},connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))}
    navigator.getGamepads=()=>[pad]
    chrome.webview.postMessage=s=>{
     messages.push(s)
@@ -48,6 +49,55 @@ const html=require("../pico/build.cjs")
   await p.evaluate(()=>{window.failSave=false;closeDialog();requestEject()})
   await p.locator('[data-act="eject-confirm"]').click()
   await p.waitForFunction(()=>!current&&!busy)
+
+  // The controller rumbles when a cartridge goes in or out, unless the player turned it off.
+  const felt=job=>p.evaluate(async source=>{
+   effects.length=0
+   await eval(source)
+   await new Promise(ok=>setTimeout(ok,300))
+   return effects.map(([type,strong,weak])=>type+(strong>weak?" heavy":" light"))
+  },job)
+  const swap=async()=>[await felt("launch(selected())"),await felt('home(),requestEject(),confirmExit()')]
+  await p.evaluate(()=>{pad.buttons[0].pressed=true})
+  await p.waitForFunction(()=>padActive)
+  await p.evaluate(()=>{pad.buttons[0].pressed=false})
+  await p.waitForFunction(()=>!busy&&!modal&&!input())
+  const [into,out]=[["dual-rumble heavy","dual-rumble light"],["dual-rumble light","dual-rumble heavy"]]
+  await p.evaluate(()=>{if(playing)home();if(current)release();closeDialog(false);show("home")})
+  assert.deepEqual(await swap(),[into,out])
+  await p.evaluate(()=>{profiles.open("gba",2);act("bind:rumble")})
+  assert.equal(await p.locator('[data-act="bind:rumble"]').getAttribute("aria-pressed"),"false")
+  await p.evaluate(()=>closeDialog())
+  assert.deepEqual(await swap(),[[],[]])
+  await p.evaluate(()=>{prefs.rumble=true;remember()})
+  await p.evaluate(()=>{pad.vibrationActuator=null})
+  assert.deepEqual(await swap(),[[],[]])
+
+  // Pieces of sound from every engine join without a seam, an overlap or a wrong pitch.
+  for(const rate of [32768,44100,48000,65536])for(const tone of [440,8000])assert(await p.evaluate(([rate,tone])=>{
+   const out=48000,starts=[],sound=new SoundStream(rate),heard=new Float64Array(out)
+   let now=1,sent=0
+   const ctx={state:"running",sampleRate:out,destination:{},get currentTime(){return now},
+    createBuffer:(channels,length)=>{const data=[...Array(channels)].map(()=>new Float32Array(length));return {data,length,getChannelData:ch=>data[ch]}},
+    createBufferSource:()=>({connect(){},stop(){},start(at){starts.push([at,this.buffer])}})}
+   for(let k=0;k<40;k++){
+    now=1+k/60
+    const count=Math.round((k+1)*rate/60)-sent,from=sent
+    sound.push(ctx,1,count,(i,ch)=>Math.sin((from+i)*2*Math.PI*tone/rate)*(ch?-1:1))
+    sent+=count
+   }
+   let end=Math.round(starts[0][0]*out)
+   const first=end
+   for(const [at,{data,length}] of starts){
+    if(Math.abs(at*out-end)>1e-6)return false
+    heard.set(data[0],end-first);end+=length
+    if(data[1].some((v,i)=>v!==-data[0][i]))return false
+   }
+   // A constant delay, then the original tone, including in the treble.
+   const worst=Math.max(...Array.from({length:end-first-100},(_,i)=>Math.abs(heard[i+50]-Math.sin(((i+50)/out-soundTaps/2/rate)*2*Math.PI*tone))))
+   for(let k=0;k<200;k++)sound.push(ctx,1,rate/60|0,()=>0)
+   return worst<.008&&starts.length>=40&&sound.next<now+.2
+  },[rate,tone]),"Broken sound: "+tone+" Hz from "+rate)
 
   // An automatic save from an incompatible engine is set aside. The game still starts.
   await p.evaluate(()=>batch([[stateKey(selected(),0),{data:new Uint8Array(99),ram:null,date:1}]]))

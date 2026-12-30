@@ -115,7 +115,7 @@ const profiles=(()=>{
   const tip=tab===2?"":tab===1?(s==="n64"?padName(s,4)+" + "+msg("Stick droit"):msg("Stick droit"))+" · "+msg("Zoom 3D")+" · "+msg("Molette ou + / −"):
    msg("Choisis une action, puis appuie sur une touche ou un bouton.")
   openDialog('<div class="mapping"><div class="inputSystems">'+consoles+'</div>'+
-   '<div class="inputBar"><div>'+sections+'</div>'+(tab!==2?'<div>'+options+(n?button("reset",icon("restart")+msg("Réinitialiser")):"")+'</div>':"")+'</div>'+
+   '<div class="inputBar"><div>'+sections+'</div>'+(tab!==2?'<div>'+options+(n?button("reset",icon("restart")+msg("Réinitialiser")):"")+'</div>':button("rumble",icon("pad")+msg("Vibrations")+" · "+msg(prefs.rumble?"Oui":"Non"),prefs.rumble))+'</div>'+
    '<div class="inputTable">'+header+header+table+'</div><div class="inputFoot"><span>'+tip+'</span><div id="modalHints"></div></div></div>',
    {guide:true,mapping:{s,tab}})
   $("sheet").setAttribute("aria-label",msg("Commandes"))
@@ -161,6 +161,10 @@ const profiles=(()=>{
   const {s,tab}=modal.mapping
   if(defaults[id])return open(id,tab,id)
   if(id.startsWith("tab"))return open(s,Number(id.slice(3)),id)
+  if(id==="rumble"){
+   prefs.rumble=!prefs.rumble;remember();uiSound("switch",prefs.rumble);rumble("clip")
+   return open(s,tab,id)
+  }
   const n=slot(s)
   if(id.startsWith("slot")){
    save(s,Number(id.slice(4)));uiSound("tab");return open(s,tab,id)

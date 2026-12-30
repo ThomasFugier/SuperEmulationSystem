@@ -209,7 +209,7 @@
  "Les autres points et la sauvegarde du jeu seront conservés.": "Se conservarán las demás ranuras y la partida del juego.",
  "Utilise d’abord la sauvegarde dans le jeu.": "Primero guarda la partida dentro del juego.",
  "Tes sauvegardes": "Tus partidas",
- "La reprise automatique garde ta position toutes les 12 secondes et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "El guardado automático conserva tu progreso cada 12 segundos y al volver al inicio. Las tres ranuras manuales son independientes. Exporta un archivo .ses para continuar donde estabas o un .sav para transferir la partida a otro emulador.",
+ "La reprise automatique garde ta position régulièrement et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "El guardado automático conserva tu progreso cada pocos segundos y al volver al inicio. Las tres ranuras manuales son independientes. Exporta un archivo .ses para continuar donde estabas o un .sav para transferir la partida a otro emulador.",
  "Tes jeux et sauvegardes restent sur cet appareil. Exporte tes parties avant de supprimer le dossier Data. Les jaquettes automatiques utilisent uniquement les titres publics reconnus. Aucun fichier de jeu n’est envoyé.": "Los juegos y las partidas se guardan en este dispositivo. Exporta tus partidas antes de eliminar la carpeta Data. Las carátulas automáticas solo usan títulos públicos reconocidos. No se envían archivos de juego.",
  "Catalogue": "Catálogo",
  "Images": "Imágenes",
@@ -266,5 +266,6 @@
  "{n} libérés": "{n} liberados",
  "Reprise auto illisible. Le jeu repart de sa propre sauvegarde.": "No se pudo leer el guardado automático. Continúas desde la partida del juego.",
  "Quitter sans sauvegarder": "Salir sin guardar",
- "Éjecter sans sauvegarder": "Expulsar sin guardar"
+ "Éjecter sans sauvegarder": "Expulsar sin guardar",
+ "Vibrations": "Vibración"
 }

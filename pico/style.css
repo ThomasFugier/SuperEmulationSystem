@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{--ink:#172944;--accent:#007c87;--hot:#ff5f4e;--glow:#ffdf72;--soft:#667687;--unit:min(1vw,1.78vh);font:500 var(--unit)/1.3 "Segoe UI",sans-serif;color:var(--ink);background:#121720}
+:root{--ink:#172944;--accent:#007c87;--brand:#ec3843;--hot:#ff5f4e;--glow:#ffdf72;--soft:#667687;--unit:min(1vw,1.78vh);font:500 var(--unit)/1.3 "Segoe UI",sans-serif;color:var(--ink);background:#121720}
 body{margin:0;overflow:hidden;user-select:none}
 [hidden]{display:none!important}
 button,input{appearance:none;outline:0;background:none;color:inherit;border:0;padding:0;font:inherit}
@@ -18,7 +18,7 @@ h1,h2,h3,p{margin:0}
 #shell.sub:before,#shell.sub:after{opacity:.16}
 header,footer{display:flex;align-items:center;justify-content:space-between;margin:0 3.8vw;position:relative;z-index:5}
 #logo,#system,#tabs,#tabs button,footer div,footer button,.line,.row,.pill,.hint,.bar,.center,.browse,.badge{display:flex;align-items:center}
-#logo{gap:.62rem;text-align:left;color:#ec3843}
+#logo{gap:.62rem;text-align:left;color:var(--brand)}
 #logo svg{width:7.45rem;height:auto;fill:currentColor;stroke:none}
 #logo span{font:900 1.01rem/.93 "Segoe UI Black",Arial,sans-serif;letter-spacing:-.038em;transform:skewX(-11deg);text-transform:uppercase;color:var(--ink)}
 @media(max-aspect-ratio:5/4){#logo span{display:none}}

@@ -131,6 +131,34 @@ function seatDistance(b){
  const cart=b.firstElementChild,grip=cart.querySelector(".stamp")
  return b.parentElement.clientHeight-b.offsetTop-cart.offsetTop-grip.offsetTop-grip.offsetHeight-3
 }
+// A cartridge dropped on the shelf's own slot is already in the player's hand.
+// It clips in right here, without the insertion scene.
+function seatCart(b,seat){
+ const near=$("scene").classList,from=parseFloat(b.style.translate.split(" ")[1])||0
+ const slide=(frames,duration,easing)=>b.animate(frames.map(y=>({translate:"0px "+y+"px"})),{duration,easing,fill:"forwards"}).finished
+ let box
+ near.add("near")
+ const done=(async()=>{
+  await slide([from,seat],Math.max(70,150*(seat-from)/seat),"cubic-bezier(.6,.02,.95,.6)")
+  uiSound("clip");rumble("clip")
+  await slide([seat+b.offsetHeight*.025,seat-b.offsetHeight*.012,seat],170,"ease-out")
+  box=b.firstElementChild.getBoundingClientRect()
+ })()
+ done.catch(()=>{})
+ return {
+  done,
+  // The same cartridge moves on to the console's dock while the hologram lights up.
+  handOver(){
+   const cart=$("dock").querySelector(".cart"),r=cart.getBoundingClientRect(),options={duration:320,easing:"cubic-bezier(.36,0,.2,1)"}
+   cart.animate([{transformOrigin:"0 0",transform:"translate("+(box.left-r.left)+"px,"+(box.top-r.top)+"px) scale("+box.width/r.width+")"},{transformOrigin:"0 0",transform:"none"}],options)
+   $("depth").animate([{opacity:0},{opacity:1}],options)
+  },
+  close(){
+   for(const a of b.getAnimations())a.cancel()
+   near.remove("near");b.classList.remove("drag");b.style.translate=""
+  }
+ }
+}
 function dragCart(){
  const b=$("heroCart")
  if(!b)return
@@ -153,12 +181,15 @@ function dragCart(){
  b.onpointerup=e=>{
   if(!origin)return
   const dx=e.clientX-origin[0],dy=e.clientY-origin[1]
-  const released=b.firstElementChild.getBoundingClientRect()
+  const dropped=dy>innerHeight*.06&&Math.abs(dx)<=Math.max(innerWidth*.06,dy)
+  if(dropped&&!busy&&canAnimate()){
+   origin=null
+   return void launch(selected(),0,seatCart(b,seat))
+  }
   b.onpointercancel()
   if(Math.abs(dx)>innerWidth*.06&&Math.abs(dx)>dy)cycle(dx<0?1:-1)
-  else if(dy>innerHeight*.06||Math.hypot(dx,dy)<12){
-   launch(selected(),0,dy>innerHeight*.06?released:null)
-  }else if(grabbed)uiSound("close")
+  else if(dropped||Math.hypot(dx,dy)<12)launch(selected())
+  else if(grabbed)uiSound("close")
  }
 }
 function cycle(dir){

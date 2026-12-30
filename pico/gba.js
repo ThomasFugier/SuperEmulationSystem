@@ -11,7 +11,6 @@
     this.e = 1;
     this.volume = 1;
     this.audio = null;
-    this.pending = [];
 
     module._mgbawasm_init();
     module._mgbawasm_set_log_level(0);
@@ -24,7 +23,7 @@
     this.scratch = module._malloc(AUDIO_CHUNK_FRAMES * 4);
     this.pixels = new Uint8ClampedArray(module.HEAPU8.buffer,
       module._mgbawasm_video_ptr(), 240 * 160 * 4);
-    this.audioRate = module._mgbawasm_sample_rate() || 32768;
+    this.sound = new SoundStream(module._mgbawasm_sample_rate() || 32768);
   }
 
   Advance.prototype.frame = function (keys, silent) {
@@ -38,55 +37,22 @@
     for (;;) {
       var frames = m._mgbawasm_read_audio(ptr, AUDIO_CHUNK_FRAMES);
       if (frames <= 0) break;
-      if (!silent && this.audio?.state === 'running') this._queueAudio(ptr, frames);
+      if (!silent) this._queueAudio(ptr, frames);
       if (frames < AUDIO_CHUNK_FRAMES) break;
     }
     return this.pixels;
   };
 
   Advance.prototype._queueAudio = function (ptr, frames) {
-    var m = this.m;
-    var sourceRate = m._mgbawasm_sample_rate() || this.audioRate;
-    var samples = m.HEAP16.slice(ptr >> 1, (ptr >> 1) + frames * 2);
-    var buffer = this.audio.createBuffer(2, frames, sourceRate);
-    var left = buffer.getChannelData(0);
-    var right = buffer.getChannelData(1);
-    for (var i = 0; i < frames; i++) {
-      left[i] = samples[i * 2] / 32768;
-      right[i] = samples[i * 2 + 1] / 32768;
-    }
-    var src = this.audio.createBufferSource();
-    var gain = this.audio.createGain();
-    gain.gain.value = Math.max(0, Math.min(1, this.volume));
-    src.buffer = buffer;
-    src.connect(gain);
-    gain.connect(this.audio.destination);
-    var self = this;
-    src.onended = function () {
-      var index = self.pending.indexOf(src);
-      if (index >= 0) self.pending.splice(index, 1);
-    };
-    const now = this.audio.currentTime;
-    if(!this.next || this.next < now || this.next > now+.19) this.next = now+.06;
-    src.start(this.next);
-    this.next += frames/sourceRate;
-    this.pending.push(src);
-  };
-
-  Advance.prototype.unlock = function () {
-    var Ctx = root.AudioContext || root.webkitAudioContext;
-    if (!Ctx) return false;
-    if (!this.audio) this.audio = new Ctx();
-    if (this.audio.state === 'suspended') this.audio.resume();
-    return true;
+    var samples = this.m.HEAP16, start = ptr >> 1;
+    // Some games switch the mixer to another rate while running.
+    this.sound.rate = this.m._mgbawasm_sample_rate() || this.sound.rate;
+    this.sound.push(this.audio, this.volume, frames,
+      function (i, channel) { return samples[start + 2 * i + channel] / 32768; });
   };
 
   Advance.prototype.mute = function () {
-    for (var i = 0; i < this.pending.length; i++) {
-      try { this.pending[i].stop(); } catch (e) { }
-    }
-    this.pending.length = 0;
-    this.next = 0;
+    this.sound.stop();
   };
 
   Advance.prototype.snapshot = function () {

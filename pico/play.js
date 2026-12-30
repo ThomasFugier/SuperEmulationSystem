@@ -75,12 +75,12 @@ async function launch(g,n=0,dropped=null){
  busy=true
  const same=current?.g===g&&n===0
  // A cartridge already in the console can resume or load another save straight away.
- const stage=current?.g!==g&&canAnimate()?openInsertion(g,dropped):null
+ const stage=!dropped&&current?.g!==g&&canAnimate()?openInsertion(g):null
  menuMotion.clear()
  try{
   unlock()
   if(!same)prepareProjection()
-  if(!same&&!stage)uiSound("insert")
+  if(!same&&!stage&&!dropped){uiSound("insert");rumble("clip")}
   let core=current?.core
   if(!same){
    const loading=stage?stage.entered.then(()=>prepare(g,n)):prepare(g,n)
@@ -92,7 +92,7 @@ async function launch(g,n=0,dropped=null){
     }
    }
    core=await loading
-   await stage?.seated
+   await (stage?.seated||dropped?.done)
    release()
    const [w,h]=g.system==="n64"?[640,480]:g.system==="gba"?[240,160]:[160,144]
    const [ctx,ambient]=["pixels","wash"].map(id=>{
@@ -104,14 +104,15 @@ async function launch(g,n=0,dropped=null){
   }
   g.last=Date.now();prefs.selected=g.id
   saveMeta(g).catch(storageError);remember()
-  core.audio=context;core.audioUnlocked=true;core.volume=prefs.volume/100
+  core.audio=context;core.volume=prefs.volume/100
   // A new cartridge starts inside a hologram in the menu, then the view dives into it.
-  const projected=!!stage&&canAnimate()
+  const projected=!!(stage||dropped)&&canAnimate()
   if(projected){
    drawGame()
    $("shell").classList.add("launching")
    show("home");menuMotion.clear()
    await openPreview()
+   dropped?.handOver()
   }
   setPlaying(true)
   $("wash").hidden=!prefs.sides
@@ -122,7 +123,7 @@ async function launch(g,n=0,dropped=null){
   drawGame()
   if(projected){
    startClock()
-   void stage.leave().then(stage.close)
+   void stage?.leave().then(stage.close)
    while(playing&&performance.now()-preview.start<1000)await new Promise(ok=>setTimeout(ok,8))
    if(!playing)return
   }
@@ -138,13 +139,17 @@ async function launch(g,n=0,dropped=null){
   warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
  }finally{
   stage?.close()
+  dropped?.close()
   $("shell").classList.remove("launching")
   preview=null
   busy=false
  }
 }
+// An N64 state is large enough to be felt while playing, so it is written less often.
+// Pausing, ejecting and quitting always save as well.
+const saveEvery=()=>current.g.system==="n64"?30000:12000
 function startClock(){
- lastFrame=performance.now();clock=0;pendingKeys=0;current.startFrames=0;saveAt=lastFrame+12000;block=input()
+ lastFrame=performance.now();clock=0;pendingKeys=0;current.startFrames=0;saveAt=lastFrame+saveEvery();block=input()
 }
 function home(saves=false){
  if(!playing)return
@@ -214,7 +219,7 @@ function run(now,keys,edge){
    pendingKeys=0
    if(n64&&performance.now()>deadline)break
   }
-  if(now>saveAt){saveAt=now+12000;checkpoint().catch(storageError)}
+  if(now>saveAt){saveAt=now+saveEvery();checkpoint().catch(storageError)}
  }
  drawGame(keys&1023)
 }

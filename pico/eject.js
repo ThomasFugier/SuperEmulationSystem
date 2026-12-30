@@ -78,7 +78,7 @@ async function unloadGame(){
  const cart=dock.querySelector(".cart"),box=cart?.getBoundingClientRect()
  const id=current.g.id
  const motion=canAnimate()&&box?.width
- uiSound("eject",!!motion)
+ uiSound("eject",!!motion);rumble("eject")
  release()
  game.hidden=true
  game.classList.remove("in3d","moving")

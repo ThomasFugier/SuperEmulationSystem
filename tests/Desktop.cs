@@ -13,7 +13,7 @@ sealed partial class ConsoleWindow
             await Task.Delay(150);
         }
         throw new Exception("Timed out waiting for " + condition + " " +
-            await view.CoreWebView2.ExecuteScriptAsync("document.body.innerText.slice(0,200)"));
+            await view.CoreWebView2.ExecuteScriptAsync("(document.hidden?'[window covered] ':'')+document.body.innerText.slice(0,200)"));
     }
 
     bool crashed;

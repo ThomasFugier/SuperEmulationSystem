@@ -5,6 +5,8 @@ $exe = Join-Path $Folder 'Super Emulation System.exe'
 $log = Join-Path $Folder 'test.log'
 if (Test-Path -LiteralPath $log) { throw 'Use a fresh test directory' }
 $original = $Folder
+# Another window in front would hide the test: SES then pauses the game, as it should.
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--disable-features=CalculateNativeWinOcclusion'
 # Players extract a downloaded ZIP, so every file carries Windows' internet mark.
 Get-ChildItem -LiteralPath $Folder -Recurse -File | Where-Object Extension -ne '.exe' | ForEach-Object {
     Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"

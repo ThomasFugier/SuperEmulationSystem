@@ -17,7 +17,7 @@ async function fingerprint(bytes){
  const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))
  return Array.from(hash,x=>x.toString(16).padStart(2,"0")).join("")
 }
-let db,library=[],prefs={language:"en",volume:60,uiVolume:2,speed:3,sides:true,online:true,animation:true,sort:"recent",selected:"",filter:"all"}
+let db,library=[],prefs={language:"en",volume:60,uiVolume:2,speed:3,sides:true,online:true,animation:true,rumble:true,sort:"recent",selected:"",filter:"all"}
 function read(key){
  return new Promise((ok,no)=>{
   const req=db.transaction("shelf").objectStore("shelf").get(key)

@@ -460,6 +460,25 @@ require("../tools/check-assets.cjs")(html)
   await p.waitForFunction(()=>playing&&!busy&&!preview,null,{timeout:5000})
   await p.waitForFunction(()=>playing&&current.frame>4,null,{timeout:5000})
   assert(await p.evaluate(()=>page==="home"&&!$("insertion")&&!$("shell").classList.contains("launching")))
+  // A cartridge dragged from the shelf into the slot clips in there, without the insertion scene.
+  await p.evaluate(()=>{home()})
+  await p.waitForFunction(()=>!flight&&!busy)
+  const hero=await p.evaluate(async()=>{
+   release();show("home")
+   window.scenes=0;const scene=openInsertion;openInsertion=(...args)=>{scenes++;return scene(...args)}
+   await new Promise(ok=>setTimeout(ok,500))
+   const r=$("heroCart").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}
+  })
+  const drop=async far=>{
+   await p.mouse.move(hero.x,hero.y);await p.mouse.down()
+   await p.mouse.move(hero.x,hero.y+far,{steps:10});await p.mouse.up()
+  }
+  await drop(25)
+  assert(await p.evaluate(()=>!busy&&!current&&!$("heroCart").style.translate))
+  await drop(240)
+  await p.waitForFunction(()=>preview&&playing&&!$("depth").hidden,null,{timeout:5000,polling:"raf"})
+  await p.waitForFunction(()=>playing&&!busy&&!preview&&current.frame>4,null,{timeout:5000})
+  assert.equal(await p.evaluate(()=>scenes),0)
   // Protect the displayed image, including while resizing a live session.
   const checkHud=async(width,height,layout)=>{
    await p.setViewportSize({width,height})

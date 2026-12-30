@@ -209,7 +209,7 @@
  "Les autres points et la sauvegarde du jeu seront conservés.": "Other slots and the in-game save will be kept.",
  "Utilise d’abord la sauvegarde dans le jeu.": "Save in the game first.",
  "Tes sauvegardes": "Your saves",
- "La reprise automatique garde ta position toutes les 12 secondes et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "Super Emulation System saves every 12 seconds and when you return home. You also have three manual slots. Export a .ses file to resume at the same spot or a .sav file for a compatible emulator.",
+ "La reprise automatique garde ta position régulièrement et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "Super Emulation System saves every few seconds and when you return home. You also have three manual slots. Export a .ses file to resume at the same spot or a .sav file for a compatible emulator.",
  "Tes jeux et sauvegardes restent sur cet appareil. Exporte tes parties avant de supprimer le dossier Data. Les jaquettes automatiques utilisent uniquement les titres publics reconnus. Aucun fichier de jeu n’est envoyé.": "Games and saves stay on this device. Export your saves before deleting the Data folder. Cover downloads only use recognized public titles. Your game files stay on this device.",
  "Catalogue": "Catalog",
  "Images": "Artwork",
@@ -266,5 +266,6 @@
  "{n} libérés": "{n} freed",
  "Reprise auto illisible. Le jeu repart de sa propre sauvegarde.": "Auto-save unreadable. Continuing from the game’s own save.",
  "Quitter sans sauvegarder": "Quit without saving",
- "Éjecter sans sauvegarder": "Eject without saving"
+ "Éjecter sans sauvegarder": "Eject without saving",
+ "Vibrations": "Vibration"
 }

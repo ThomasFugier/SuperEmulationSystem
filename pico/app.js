@@ -222,7 +222,7 @@ async function dispatch(s,dir){
   saveFile(g.title+".sav",data);uiSound("confirm");break
  }
  case "helpSaves":
-  dialog(msg("Tes sauvegardes"),msg("La reprise automatique garde ta position toutes les 12 secondes et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur."),cancel());break
+  dialog(msg("Tes sauvegardes"),msg("La reprise automatique garde ta position régulièrement et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur."),cancel());break
  case "controls":profiles.open();break
  case "bind":if(modal?.mapping)profiles.action(key);break
  case "bindApply":modal?.applyBinding?.();break

@@ -14,8 +14,7 @@
     this.rom = new Uint8Array(rom);
     this.volume = 0.5;
     this.audio = null;
-    this.sources = [];
-    this.audioUnlocked = false;
+    this.sound = new SoundStream(48000);
 
     var size = (this.rom.length + 0x7fff) & ~0x7fff;
     this.romPtr = module._malloc(size);
@@ -68,50 +67,13 @@
   };
 
   Engine.prototype._playAudioBuffer = function () {
-    if (!this.audioUnlocked || !this.audio || this.audio.state !== 'running') return;
-    var m = this.m;
-    var channels = this.audio.createBuffer(2, AUDIO_FRAMES, 48000);
-    var left = channels.getChannelData(0);
-    var right = channels.getChannelData(1);
-    var src = m.HEAPU8;
-    var count = Math.min(AUDIO_FRAMES * 2, this.audioCapacity);
-    for (var i = 0; i + 1 < count; i += 2) {
-      left[i >> 1] = src[this.audioPtr + i] * this.volume / 255;
-      right[i >> 1] = src[this.audioPtr + i + 1] * this.volume / 255;
-    }
-    var node = this.audio.createBufferSource();
-    node.buffer = channels;
-    node.connect(this.audio.destination);
-    var self = this;
-    node.onended = function () {
-      var index = self.sources.indexOf(node);
-      if (index >= 0) self.sources.splice(index, 1);
-    };
-    var now = this.audio.currentTime;
-    if (!this.nextAudio || this.nextAudio < now || this.nextAudio > now + 0.18) this.nextAudio = now + 0.055;
-    node.start(this.nextAudio);
-    this.nextAudio += AUDIO_FRAMES / 48000;
-    this.sources.push(node);
-  };
-
-  Engine.prototype.unlock = function () {
-    if (this.audioUnlocked) {
-      if (this.audio && this.audio.state === 'suspended') return this.audio.resume();
-      return;
-    }
-    var Ctx = root.AudioContext || root.webkitAudioContext;
-    if (!Ctx) return;
-    this.audio = new Ctx({ sampleRate: 48000 });
-    this.audioUnlocked = true;
-    if (this.audio.state === 'suspended') return this.audio.resume();
+    var src = this.m.HEAPU8, ptr = this.audioPtr;
+    this.sound.push(this.audio, this.volume, Math.min(AUDIO_FRAMES, this.audioCapacity >> 1),
+      function (i, channel) { return src[ptr + 2 * i + channel] / 255; });
   };
 
   Engine.prototype.mute = function () {
-    for (var i = 0; i < this.sources.length; i++) {
-      try { this.sources[i].stop(); } catch (e) { }
-    }
-    this.sources.length = 0;
-    this.nextAudio = 0;
+    this.sound.stop();
   };
 
   Engine.prototype.read = function (address) {

@@ -4,7 +4,7 @@
 .splashSky,.aura,.sparkle{position:absolute;inset:0;pointer-events:none}
 .splashSky{background:radial-gradient(ellipse at 50% 47%,#fff 0%,#fdfeff 27%,transparent 73%),linear-gradient(125deg,#d9f3f5,#eef5fa 39%,#ecf1fd 70%,#ffe8e5)}
 .splashSky:before{content:"";position:absolute;inset:0;background:radial-gradient(#46608227 .065rem,transparent .08rem) center/1rem 1rem;mask-image:radial-gradient(ellipse,transparent 32%,#000 87%)}
-#startupMark{position:relative;width:24rem;color:#ec3843;margin-bottom:3rem}
+#startupMark{position:relative;width:24rem;color:var(--brand);margin-bottom:3rem}
 #startupMark svg{width:100%;height:auto;fill:currentColor;stroke:none;overflow:visible}
 .splashName{position:absolute;top:calc(50% + 5.2rem);font:800 1.08rem/1.35 "Segoe UI",sans-serif;letter-spacing:.235em;text-indent:.235em;text-transform:uppercase;color:#223552}
 .motion #startupMark path{transform-box:fill-box;transform-origin:center;animation:powerUp .64s cubic-bezier(.17,.8,.26,1) .09s both}

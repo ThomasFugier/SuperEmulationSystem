@@ -209,7 +209,7 @@
   "Les autres points et la sauvegarde du jeu seront conservés.": "他のスロットとゲーム内セーブは保持されます。",
   "Utilise d’abord la sauvegarde dans le jeu.": "先にゲーム内でセーブしてください。",
   "Tes sauvegardes": "セーブデータ",
-  "La reprise automatique garde ta position toutes les 12 secondes et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "Super Emulation Systemは12秒ごととホームに戻るときに自動保存します。手動スロットも3つあります。.sesファイルで同じ位置から再開、.savファイルで対応エミュレーターへ移行できます。",
+  "La reprise automatique garde ta position régulièrement et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "Super Emulation Systemは数秒ごととホームに戻るときに自動保存します。手動スロットも3つあります。.sesファイルで同じ位置から再開、.savファイルで対応エミュレーターへ移行できます。",
   "Tes jeux et sauvegardes restent sur cet appareil. Exporte tes parties avant de supprimer le dossier Data. Les jaquettes automatiques utilisent uniquement les titres publics reconnus. Aucun fichier de jeu n’est envoyé.": "ゲームとセーブデータはこの端末に保存されます。Dataフォルダーを削除する前にセーブデータを書き出してください。カバー画像は認識済みの公開タイトルのみ取得します。ゲームファイルは端末内に保存されます。",
   "Catalogue": "カタログ",
   "Images": "画像",
@@ -266,5 +266,6 @@
  "{n} libérés": "{n}を解放しました",
  "Reprise auto illisible. Le jeu repart de sa propre sauvegarde.": "オートセーブを読み込めません。ゲーム内のセーブから再開します。",
  "Quitter sans sauvegarder": "保存せずに終了",
- "Éjecter sans sauvegarder": "保存せずに取り出す"
+ "Éjecter sans sauvegarder": "保存せずに取り出す",
+ "Vibrations": "振動"
 }

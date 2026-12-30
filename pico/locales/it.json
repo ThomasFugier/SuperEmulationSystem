@@ -209,7 +209,7 @@
  "Les autres points et la sauvegarde du jeu seront conservés.": "Gli altri slot e il salvataggio del gioco verranno conservati.",
  "Utilise d’abord la sauvegarde dans le jeu.": "Salva prima nel gioco.",
  "Tes sauvegardes": "I tuoi salvataggi",
- "La reprise automatique garde ta position toutes les 12 secondes et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "Il salvataggio automatico memorizza la tua posizione ogni 12 secondi e quando torni alla home. I tre slot manuali sono indipendenti. Esporta un file .ses per riprendere esattamente da dove eri o un file .sav per trasferire la partita a un altro emulatore.",
+ "La reprise automatique garde ta position régulièrement et au retour à l’accueil. Les trois points manuels sont indépendants. Exporte un point .ses pour reprendre exactement au même endroit ou un fichier .sav pour transférer ta partie vers un autre émulateur.": "Il salvataggio automatico memorizza la tua posizione ogni pochi secondi e quando torni alla home. I tre slot manuali sono indipendenti. Esporta un file .ses per riprendere esattamente da dove eri o un file .sav per trasferire la partita a un altro emulatore.",
  "Tes jeux et sauvegardes restent sur cet appareil. Exporte tes parties avant de supprimer le dossier Data. Les jaquettes automatiques utilisent uniquement les titres publics reconnus. Aucun fichier de jeu n’est envoyé.": "Giochi e salvataggi restano su questo dispositivo. Esporta i salvataggi prima di eliminare la cartella Data. Le copertine automatiche usano solo titoli pubblici riconosciuti. Nessun file di gioco viene inviato.",
  "Catalogue": "Catalogo",
  "Images": "Immagini",
@@ -266,5 +266,6 @@
  "{n} libérés": "{n} liberati",
  "Reprise auto illisible. Le jeu repart de sa propre sauvegarde.": "Salvataggio automatico illeggibile. Riprendi dal salvataggio del gioco.",
  "Quitter sans sauvegarder": "Esci senza salvare",
- "Éjecter sans sauvegarder": "Espelli senza salvare"
+ "Éjecter sans sauvegarder": "Espelli senza salvare",
+ "Vibrations": "Vibrazione"
 }

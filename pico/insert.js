@@ -1,8 +1,8 @@
 // A new game waits above the slot until the player clips its cartridge in.
 let insertion=null
-function openInsertion(g,dropped){
+function openInsertion(g){
  const source=$("heroCart")?.querySelector(".cart")||$("grid")?.querySelector('[data-act="pick:'+g.id+'"] .face')||$("stage").querySelector(".savesCart .cart")
- const from=dropped||source?.getBoundingClientRect()
+ const from=source?.getBoundingClientRect()
  const stage=document.createElement("div")
  stage.id="insertion"
  stage.className=g.system
@@ -43,22 +43,18 @@ function openInsertion(g,dropped){
   y:from.bottom-(body.offsetTop+body.offsetHeight),
   s:from.width/shell.offsetWidth
  }:{x:0,y:rem*4,s:.7}
- animate(stage,[{opacity:0},{opacity:1}],{duration:dropped?90:190,easing:"ease-out"})
- animate(deck,[{transform:"translate(-50%,115%)"},{transform:"translate(-50%,-6%)",offset:.68},{transform:"translate(-50%,0)"}],{duration:dropped?190:460,easing:"cubic-bezier(.2,.8,.3,1)"})
+ animate(stage,[{opacity:0},{opacity:1}],{duration:190,easing:"ease-out"})
+ animate(deck,[{transform:"translate(-50%,115%)"},{transform:"translate(-50%,-6%)",offset:.68},{transform:"translate(-50%,0)"}],{duration:460,easing:"cubic-bezier(.2,.8,.3,1)"})
  const entered=animate(body,[
   {transform:"translate("+start.x+"px,"+start.y+"px) scale("+start.s+")"},
-  ...(dropped?[]:[{transform:"translate(0,-1.1rem) scale(1.05)",offset:.66}]),{transform:"none"}
- ],{duration:dropped?170:470,easing:"cubic-bezier(.22,.8,.28,1)"}).finished.catch(()=>{})
- if(!dropped)uiSound("arrive")
+  {transform:"translate(0,-1.1rem) scale(1.05)",offset:.66},{transform:"none"}
+ ],{duration:470,easing:"cubic-bezier(.22,.8,.28,1)"}).finished.catch(()=>{})
+ uiSound("arrive")
  function prompt(){
   const key=find(".insertPrompt kbd")
   key.textContent=padActive?"A":msg("Entrée")
   stage.classList.toggle("pad",padActive)
   find(".insertBack").innerHTML="<kbd>"+(padActive?"B":msg("Échap"))+"</kbd>"+msg("Retour")
- }
- function rumble(strong,weak,duration){
-  const pad=padActive&&navigator.getGamepads?.()[activeSlot]
-  pad?.vibrationActuator?.playEffect?.("dual-rumble",{duration,strongMagnitude:strong,weakMagnitude:weak}).catch(()=>{})
  }
  function burst(){
   const slot=find(".insertSlot").getBoundingClientRect()
@@ -97,7 +93,7 @@ function openInsertion(g,dropped){
   }
   const top=pressed?y:y-rem*1.5
   await animate(body,[{transform:pressed?vector(y):vector(top,1.02,.985)},{transform:vector(seat,.98,1.035)}],{duration:down,easing:"cubic-bezier(.62,.02,.95,.62)",fill:"forwards"}).finished
-  uiSound("clip");rumble(.8,.6,90)
+  uiSound("clip");rumble("clip")
   stage.classList.add("seated")
   burst()
   y=seat;place()
@@ -130,7 +126,7 @@ function openInsertion(g,dropped){
   if(Math.abs(e.clientY-drag.origin)>6)drag.moved=true
   y=wanted<0?wanted*.28:Math.min(seat,wanted)
   const near=y>contact*.62
-  if(near&&!stage.classList.contains("near")){uiSound("tick",1);rumble(0,.3,40)}
+  if(near&&!stage.classList.contains("near")){uiSound("tick",1);rumble("near")}
   stage.classList.toggle("near",near)
   place(Math.max(-.05,Math.min(.09,speed/rem*.05)))
   // Once the edge enters the slot, the magnet takes the cartridge from the hand.
@@ -152,7 +148,6 @@ function openInsertion(g,dropped){
  find(".insertBack").onclick=cancel
  prompt()
  entered.then(()=>{if(state==="enter"){state="ready";stage.classList.add("ready");float0()}})
- if(dropped)void clip()
  return insertion={
   entered,clipped,seated,clip,cancel,prompt,
   // A failed cartridge must return control to the caller, which reports the error.
