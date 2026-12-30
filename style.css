@@ -178,6 +178,7 @@ summary{list-style:none;padding-block:24px;display:flex;align-items:center;justi
 summary::-webkit-details-marker{display:none}
 summary:after{content:"+";font:500 32px/.7 DM;color:var(--red);transition:rotate .2s}
 details[open] summary:after{rotate:45deg}
+details p a{font-weight:750;color:var(--red);text-decoration:underline;text-underline-offset:4px}
 details p{font-size:17px;max-width:39em;margin:0 5% 28px 0;color:#44566e}
 footer{background:var(--ink);color:white;overflow:hidden}
 .outro,.legal{display:flex;align-items:center;gap:32px;justify-content:space-between}
