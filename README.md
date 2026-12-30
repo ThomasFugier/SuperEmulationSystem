@@ -52,11 +52,15 @@ Use a fresh output folder for every build. Keep the release folder pristine. Lau
 
 ### Run the tests
 
-The interface suite uses Chrome and Playwright Core. Pass the directory that contains `node_modules/playwright-core`. The Windows tests save a game, copy the library while a game is loaded and reconnect it from a fresh installation.
+The interface suite uses Chrome and Playwright Core. Pass the directory that contains `node_modules/playwright-core`. The Windows tests save a game, copy the library while a game is loaded and reconnect it from a fresh installation. They also crash the page once and check that SES brings it back.
+
+`check-source` rejects duplicate names, actions without a handler and missing or unused translations. `robust` covers damaged data, a lost controller, a failing disk and very large libraries. The publishing workflow runs all of them and stops at the first failure.
 
 ```powershell
 npm install --prefix .build/browser --no-save playwright-core
+node tools/check-source.cjs
 node tests/browser.cjs .build/browser
+node tests/robust.cjs .build/browser
 ./tools/build.ps1 -TestBuild -Output .build/DesktopTest
 ./tools/test-desktop.ps1 -Folder .build/DesktopTest
 ```

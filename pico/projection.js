@@ -130,14 +130,12 @@ function useSoftFocus(){
  }
  if(current&&!$("depth").hidden)drawProjection()
 }
-// A game that has not drawn anything yet is projected from its cover.
-async function projectCover(){
+// A new game runs live inside the hologram before the view dives into it.
+// Its cover stands in until the game draws its first picture.
+let preview=null
+async function openPreview(){
  const {g,w,h}=current,face=document.createElement("canvas"),probe=document.createElement("canvas")
  probe.width=16;probe.height=12
- const sample=probe.getContext("2d")
- sample.drawImage($("pixels"),0,0,16,12)
- const {data}=sample.getImageData(0,0,16,12)
- if(data.some((v,i)=>Math.abs(v-data[i%4])>12))return
  face.width=w;face.height=h
  const ctx=face.getContext("2d"),sky=ctx.createLinearGradient(0,0,w,h)
  sky.addColorStop(0,"#dff6ff");sky.addColorStop(.5,systemGlow(g));sky.addColorStop(1,"#5f86b8")
@@ -151,7 +149,26 @@ async function projectCover(){
    ctx.drawImage(art,(w-art.width*scale)/2,(h-art.height*scale)/2,art.width*scale,art.height*scale)
   }catch{}
  }
- lens.capture(face);lens.paint(1)
+ preview={face,ctx,sample:probe.getContext("2d",{willReadFrequently:true}),drawn:0,start:performance.now()}
+ // A resumed game already has its picture and never needs the cover.
+ if(hasPicture())preview.drawn=-Infinity
+ paintPreview(preview.start)
+}
+function hasPicture(){
+ preview.sample.drawImage($("pixels"),0,0,16,12)
+ const {data}=preview.sample.getImageData(0,0,16,12)
+ return data.some((v,i)=>Math.abs(v-data[i%4])>12)
+}
+function paintPreview(now){
+ const {face,ctx,start}=preview
+ if(!preview.drawn&&hasPicture())preview.drawn=now
+ if(preview.drawn){
+  ctx.globalAlpha=Math.min(1,.12+(now-preview.drawn)/260)
+  ctx.drawImage($("pixels"),0,0)
+ }
+ lens.capture(face)
+ // The lenses gain strength while the scene in front fades away.
+ if(!flight)lens.paint(.3+.7*Math.min(1,Math.max(0,now-start)/750))
 }
 function drawProjection(){
  const depth=$("depth")
@@ -198,7 +215,7 @@ function settleFlight(){
  $("shell").hidden=playing
  if(playing)playHud.flat()
 }
-async function flyToGame(enter,fromSession=true,time=445){
+async function flyToGame(enter,fromSession=true){
  const game=$("game"),shell=$("shell")
  const projected=fromSession&&!!$("hologram")&&!$("depth").hidden
  if(flight?.projected&&projected&&flight.enter!==enter){
@@ -214,7 +231,7 @@ async function flyToGame(enter,fromSession=true,time=445){
  game.hidden=false;shell.hidden=false
  game.classList.add("flying")
  const job=flight={enter,projected,animations:[]}
- const duration=projected?time:280
+ const duration=projected?445:280
  function move(node,frames){
   const a=node.animate(frames,{duration,direction:enter?"reverse":"normal",fill:"both",easing:"cubic-bezier(.36,0,.2,1)"})
   job.animations.push(a)

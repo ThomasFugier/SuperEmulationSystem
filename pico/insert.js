@@ -7,13 +7,14 @@ function openInsertion(g,dropped){
  stage.id="insertion"
  stage.className=g.system
  stage.style.setProperty("--glow",systemGlow(g))
- stage.innerHTML='<div class="insertTitle"><h2>'+esc(g.title)+'</h2><span>'+systems[g.system]+'</span></div>'+
+ stage.innerHTML='<div class="insertBackdrop"></div><div class="insertTitle"><h1>'+esc(g.title)+'</h1><div class="line">'+(g.star?icon("heart"):"")+systems[g.system]+'</div></div>'+
   '<div class="insertConsole"><i class="insertSlot"></i><i class="insertLight"></i><button type="button" class="insertPrompt"><kbd></kbd><span><b>'+msg("Insérer la cartouche")+'</b><small>'+msg("ou glisse-la vers le bas")+'</small></span></button></div>'+
   '<div class="insertGuide" aria-hidden="true">'+icon("next").repeat(3)+'</div>'+
   '<div class="insertBay"><div class="insertCart" role="button" aria-label="'+msg("Insérer la cartouche")+'"><div class="insertFloat">'+cart(g)+'</div></div></div>'+
   '<button type="button" class="hint insertBack"></button>'
  $("notice").textContent=""
- document.body.append(stage)
+ // The scene belongs to the menu: the header stays in place above it.
+ $("shell").append(stage)
  const find=s=>stage.querySelector(s)
  const body=find(".insertCart"),float=find(".insertFloat"),deck=find(".insertConsole"),bay=find(".insertBay")
  const shell=float.firstElementChild
@@ -89,10 +90,10 @@ function openInsertion(g,dropped){
   settle()
   stage.classList.add("going")
   answer(true)
-  const pressed=y>contact*.4,down=Math.max(90,165*(seat-y)/seat)
+  const pressed=y>contact*.4,down=Math.max(80,140*(seat-y)/seat)
   if(!pressed){
    uiSound("lift")
-   await animate(body,[{transform:vector(y)},{transform:vector(y-rem*1.5,1.02,.985)}],{duration:140,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"}).finished
+   await animate(body,[{transform:vector(y)},{transform:vector(y-rem*1.5,1.02,.985)}],{duration:105,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"}).finished
   }
   const top=pressed?y:y-rem*1.5
   await animate(body,[{transform:pressed?vector(y):vector(top,1.02,.985)},{transform:vector(seat,.98,1.035)}],{duration:down,easing:"cubic-bezier(.62,.02,.95,.62)",fill:"forwards"}).finished
@@ -104,7 +105,7 @@ function openInsertion(g,dropped){
   await animate(body,[
    {transform:vector(seat+rem*.6,1.025,.965),easing:"cubic-bezier(.2,.7,.4,1)"},
    {transform:vector(seat-rem*.25,.995,1.01),offset:.5,easing:"ease-in-out"},{transform:vector(seat)}
-  ],{duration:290}).finished
+  ],{duration:190}).finished
   landed()
  }
  function cancel(){
@@ -160,13 +161,16 @@ function openInsertion(g,dropped){
    if(edge&(2|1024|262144))cancel()
    else if(edge&33)void clip()
   },
-  // The console sinks to the dock and uncovers the hologram behind the scene.
+  // Dissolve the backdrop over the running game and seat the cartridge in the dock.
+  // The last picture is the pause screen itself, so the usual resume takes over.
   async leave(){
-   const sink={duration:400,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"}
-   animate(deck,[{transform:"translate(-50%,0)"},{transform:"translate(-50%,8rem)"}],sink)
-   animate(bay,[{transform:"none"},{transform:"translateY(8rem)"}],sink)
-   animate(find(".insertTitle"),[{opacity:1},{opacity:0}],{duration:110,fill:"forwards"})
-   await animate(stage,[{opacity:1},{opacity:0}],{...sink,easing:"ease-in-out"}).finished.catch(()=>{})
+   const move={duration:520,easing:"cubic-bezier(.36,0,.2,1)",fill:"forwards"},sink=rem*8.2
+   const dock=$("dock").querySelector(".cart"),target=dock.getBoundingClientRect(),scale=dock.offsetWidth/shell.offsetWidth
+   animate(deck,[{transform:"translate(-50%,0)",opacity:1},{opacity:1,offset:.45},{transform:"translate(-50%,"+sink+"px)",opacity:0}],move)
+   animate(bay,[{transform:"none"},{transform:"translateY("+sink+"px)"}],move)
+   animate(float,[{filter:getComputedStyle(float).filter},{filter:"drop-shadow(0 0 0 #24405a00)"}],move)
+   animate(body,[{transform:vector(seat)},{transform:vector(target.top-sink-rest+body.offsetHeight*scale,scale,scale)}],move)
+   await animate(find(".insertBackdrop"),[{opacity:1},{opacity:0}],{...move,easing:"ease-in-out"}).finished.catch(()=>{})
   },
   close(){
    if(state==="closed")return

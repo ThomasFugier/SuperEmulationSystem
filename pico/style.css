@@ -17,7 +17,7 @@ h1,h2,h3,p{margin:0}
 #shell:after,.gameDetails:after{background:radial-gradient(#415d7c1f .065rem, transparent .085rem) 50% 50%/.97rem .97rem;mask-image:radial-gradient(ellipse 60% 65% at 50% 53%,transparent,black 64%,transparent 100%);opacity:.65}
 #shell.sub:before,#shell.sub:after{opacity:.16}
 header,footer{display:flex;align-items:center;justify-content:space-between;margin:0 3.8vw;position:relative;z-index:5}
-#logo,#system,#tabs,#tabs button,footer div,footer button,.line,.row,.pill,.hint,.bar,.chip,.center,.browse,.badge{display:flex;align-items:center}
+#logo,#system,#tabs,#tabs button,footer div,footer button,.line,.row,.pill,.hint,.bar,.center,.browse,.badge{display:flex;align-items:center}
 #logo{gap:.62rem;text-align:left;color:#ec3843}
 #logo svg{width:7.45rem;height:auto;fill:currentColor;stroke:none}
 #logo span{font:900 1.01rem/.93 "Segoe UI Black",Arial,sans-serif;letter-spacing:-.038em;transform:skewX(-11deg);text-transform:uppercase;color:var(--ink)}
@@ -184,7 +184,7 @@ kbd{font:700 .94rem/1 "Segoe UI",sans-serif;display:inline-grid;place-items:cent
 .bar{justify-content:space-between;gap:1.3rem}
 .bar h1{font-size:2.52rem;letter-spacing:-.075rem;line-height:1.38;padding-inline:.06em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .line{gap:.83rem}
-.pill,.chip{gap:.5rem;justify-content:center;background:#fffc;border-radius:2rem;font-weight:650;padding:.82rem 1.27rem;font-size:1.11rem;white-space:nowrap}
+.pill{gap:.5rem;justify-content:center;background:#fffc;border-radius:2rem;font-weight:650;padding:.82rem 1.27rem;font-size:1.11rem;white-space:nowrap}
 .pill:hover,.row:hover{box-shadow:0 0 0 .15rem #00a09999}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4rem;overflow:auto;padding:.6rem;align-content:start}
 .stack,.console{background:#ffffffc9;border-radius:1.65rem;box-shadow:0 .34rem .85rem #3454660c;border:.09rem solid #fffd}
@@ -216,8 +216,6 @@ input:focus{border-color:var(--accent)}
 .primary strong{color:white}
 #actions kbd{font-size:.86rem;background:#fff9;color:var(--ink);border:1px solid #53647457}
 #actions button{max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .subtext{display:block}
-.row .subtext small{display:block;margin-top:.28rem}
 .row:hover{background:#fff}
 .row.danger,.danger{color:#bd3b38}
 .settings{gap:1.55rem}

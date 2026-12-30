@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'release-test/**']
-    paths: ['.github/workflows/product.yml', 'pico/**', 'web/**', 'lib/**', 'windows/**', 'tools/**', 'SES.ico']
+    paths: ['.github/workflows/product.yml', 'pico/**', 'web/**', 'lib/**', 'windows/**', 'tools/**', 'tests/**', 'SES.ico']
 permissions:
   contents: write
 concurrency: ses-windows-product
@@ -18,6 +18,21 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+      - name: Check the source and the interface
+        run: |
+          node tools/check-source.cjs
+          if ($LASTEXITCODE) { throw 'Source check failed' }
+          npm install --prefix .build/browser --no-save --no-audit --no-fund playwright-core@1.66.1
+          foreach ($suite in 'tests/robust.cjs','tests/browser.cjs') {
+            $report = @(node $suite .build/browser 2>&1 | ForEach-Object { "$_" })
+            $code = $LASTEXITCODE
+            $report | Out-Host
+            if ($code) {
+              # Shown on the run page, so a failure can be read without the full log.
+              Write-Host "::error title=$suite::$(($report | Select-Object -Last 25) -join '%0A')"
+              throw "$suite failed"
+            }
+          }
       - name: Build Windows x64
         run: ./tools/build.ps1
       - name: Check distribution allowlist

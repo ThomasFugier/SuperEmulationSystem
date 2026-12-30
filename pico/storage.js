@@ -27,7 +27,9 @@ function read(key){
 }
 function batch(entries){
  return new Promise((ok,no)=>{
-  const tx=db.transaction("shelf","readwrite"),s=tx.objectStore("shelf")
+  // Saves and games must reach the disk before they count as stored.
+  const durability=entries.every(([key])=>key==="prefs")?"relaxed":"strict"
+  const tx=db.transaction("shelf","readwrite",{durability}),s=tx.objectStore("shelf")
   tx.oncomplete=()=>ok(mirrorSaves(entries));tx.onabort=()=>no(tx.error)
   for(const [k,v] of entries)v===null?s.delete(k):s.put(v,k)
  })
@@ -43,6 +45,24 @@ function storageError(error){
 const gameKey=g=>"game:"+g.id
 const stateKey=(g,n)=>g.id+":s"+n
 const saveMeta=g=>batch([[gameKey(g),g]])
+// Data can come from another version. One damaged entry must never block the library.
+function restorePrefs(saved){
+ if(!saved||typeof saved!=="object")return
+ const choices={volume:v=>v>=0&&v<=100,uiVolume:v=>[0,1,2].includes(v),speed:v=>[2,3,4,6].includes(v),
+  sort:v=>["recent","name","added"].includes(v),filter:v=>v==="favorites"||systemFilters.includes(v)}
+ for(const [key,value] of Object.entries(saved)){
+  const known=Object.hasOwn(prefs,key)
+  if(known&&(typeof value!==typeof prefs[key]||choices[key]&&!choices[key](value)))continue
+  if(["cursors","inputProfiles"].includes(key)&&(!value||typeof value!=="object"))continue
+  prefs[key]=value
+ }
+}
+function validGame(g){
+ if(!g||typeof g.id!=="string"||!Object.hasOwn(systems,g.system))return false
+ if(typeof g.title!=="string"||!g.title)g.title=msg("Sans titre")
+ if(!g.slots||typeof g.slots!=="object")g.slots={}
+ return true
+}
 async function initStore(){
  db=await new Promise((ok,no)=>{
   // Keep the original database name and save header across the SES rebrand.
@@ -51,8 +71,8 @@ async function initStore(){
   q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)
  })
  const index=await read("index")
- Object.assign(prefs,await read("prefs"))
- library=(await Promise.all((index||[]).map(id=>read("game:"+id)))).filter(Boolean)
+ restorePrefs(await read("prefs"))
+ library=(await Promise.all((index||[]).map(id=>read("game:"+id)))).filter(validGame)
 }
 async function readROM(file){
  const ext=file.name.split(".").pop().toLowerCase()

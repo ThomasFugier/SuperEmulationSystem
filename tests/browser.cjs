@@ -425,11 +425,39 @@ require("../tools/check-assets.cjs")(html)
   await p.waitForTimeout(450)
   assert(await p.evaluate(()=>!!insertion&&!playing))
   assert(Math.abs((await cartBox()).y-start.y)<14)
+  // Going back during the preview pauses on the hologram without opening the game.
+  await p.evaluate(()=>{insertion.clip()})
+  await p.waitForFunction(()=>preview&&playing&&current.frame>2,null,{timeout:5000,polling:"raf"})
+  await press("Escape")
+  await p.waitForFunction(()=>!busy&&!preview)
+  assert(await p.evaluate(()=>!playing&&!!current&&page==="home"&&$("game").hidden&&!$("insertion")&&!!$("hologram")&&!$("shell").classList.contains("launching")))
+  await p.evaluate(async()=>{
+   const g=current.g
+   release();await batch([[stateKey(g,0),null]]);delete g.slots[0]
+   show("list");void launch(g)
+  })
+  await ready()
+  // The scene hands over to the pause screen without moving its title or cartridge.
+  // Watch from inside the page: this lasts half a second, so a slow test machine could miss it.
+  const handOver=p.evaluate(async()=>{
+   const near=(a,b)=>["left","top","width","height"].every(k=>Math.abs(a[k]-b[k])<1.5),box=n=>n.getBoundingClientRect()
+   const moving=()=>preview&&playing&&$("insertion")?.querySelector(".insertBackdrop").getAnimations()[0]
+   while(!moving())await new Promise(requestAnimationFrame)
+   for(const a of $("insertion").getAnimations({subtree:true})){a.pause();a.currentTime=519.9}
+   const same=[[".insertTitle h1","#title h1"],[".insertTitle .line","#title .line"],[".insertCart .cart","#dock .cart"]]
+    .map(([a,b])=>[a,box($("insertion").querySelector(a)),box(document.querySelector(b))])
+   for(const [name,a,b] of same)if(!near(a,b))console.error(name,JSON.stringify([a,b]))
+   for(const a of $("insertion").getAnimations({subtree:true}))a.play()
+   return same.every(([,a,b])=>near(a,b))
+  })
+  handOver.catch(()=>{})
   await p.mouse.move(start.x,start.y);await p.mouse.down()
   await p.mouse.move(start.x,760,{steps:14});await p.mouse.up()
-  // The new game first shows as a hologram in the menu, then opens up to the display.
-  await p.waitForFunction(()=>busy&&!playing&&!!current&&!$("depth").hidden&&!!$("hologram"),null,{timeout:5000,polling:"raf"})
+  // The game runs live in the menu's hologram, then opens up to the display.
+  await p.waitForFunction(()=>preview&&playing&&current.frame>4&&$("game").hidden&&!$("depth").hidden&&!!$("hologram"),null,{timeout:5000,polling:"raf"})
+  assert(await handOver)
   await p.waitForFunction(()=>flight?.projected&&flight.enter,null,{timeout:5000,polling:"raf"})
+  await p.waitForFunction(()=>playing&&!busy&&!preview,null,{timeout:5000})
   await p.waitForFunction(()=>playing&&current.frame>4,null,{timeout:5000})
   assert(await p.evaluate(()=>page==="home"&&!$("insertion")&&!$("shell").classList.contains("launching")))
   // Protect the displayed image, including while resizing a live session.
@@ -466,6 +494,15 @@ require("../tools/check-assets.cjs")(html)
     project(model,camera)
    }
   })
+  // The buttons fade when the mouse rests. Point at one first, as a player does.
+  const clickLens=async()=>{
+   const r=await p.locator("#lens").boundingBox()
+   for(let i=0;i<20;i++){
+    await p.mouse.move(r.x+r.width/2+i%2,r.y+r.height/2)
+    if(await p.evaluate(()=>$("lens").matches(":hover")))break
+   }
+   await p.locator("#lens").click()
+  }
   await p.mouse.move(80,650)
   await shortcut("#playHud","view")
   await p.waitForFunction(()=>prefs.consoleMode&&!$("lens").hidden)
@@ -473,10 +510,10 @@ require("../tools/check-assets.cjs")(html)
   await p.mouse.move(600,340);await p.mouse.down()
   await p.mouse.move(850,450,{steps:5});await p.mouse.up()
   assert(await p.evaluate(()=>frontFacing&&prefs.cameraZoom===0&&!$("scale3d")))
-  await p.locator("#lens").click()
+  await clickLens()
   await p.waitForFunction(()=>prefs.cameraZoom===.75&&Math.abs(lcdExtent-.75)<.00001)
   assert.equal(await p.locator("#lens").getAttribute("aria-label"),"Console screen")
-  await p.locator("#lens").click()
+  await clickLens()
   await p.waitForFunction(()=>prefs.cameraZoom===1&&parseFloat($("playHud").style.getPropertyValue("--space"))<=(innerWidth-innerHeight*1.5)/2)
   assert(await p.evaluate(before=>{
    const lcdWidth=innerHeight*1.5
@@ -484,7 +521,7 @@ require("../tools/check-assets.cjs")(html)
    return before>gap&&$("optics").getBoundingClientRect().left>=innerWidth-gap&&
     $("return").getBoundingClientRect().right<=gap&&$("lens").getAttribute("aria-label")===msg("Console entière")
   },space))
-  await p.locator("#lens").click()
+  await clickLens()
   assert.equal(await p.evaluate(()=>prefs.cameraZoom),0)
   await p.mouse.move(680,380)
   await p.mouse.wheel(0,-1)

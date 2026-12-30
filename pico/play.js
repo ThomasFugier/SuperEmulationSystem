@@ -40,16 +40,35 @@ function drawGame(mask=0){
  if(prefs.sides&&!prefs.consoleMode)ambient.putImageData(current.image,0,0)
  view3D.frame(mask)
 }
-async function prepare(g,n){
+async function startCore(g,saved){
  const core=await createCore(g)
  try{
-  const saved=n===-1?null:await read(stateKey(g,n))
   const ram=saved?.ram||await read("sav:"+g.id)
   if(ram?.length&&!core.loadSram(ram))throw Error(msg("Impossible de lire la sauvegarde"))
   if(saved&&!core.restore(saved.data))throw Error(msg("Point de reprise incompatible"))
   core.frame(0,true)
   return core
  }catch(err){core.dispose();throw err}
+}
+async function prepare(g,n){
+ const saved=n===-1?null:await read(stateKey(g,n))
+ try{return await startCore(g,saved)}
+ catch(err){
+  if(n||!saved)throw err
+  // An unreadable automatic save must not lock the game. Set it aside and
+  // continue from the save made inside the game.
+  console.warn(err)
+  const core=await startCore(g,null)
+  try{await batch([["old:"+stateKey(g,0),saved]])}
+  catch(error){core.dispose();throw error}
+  core.recovered=true
+  return core
+ }
+}
+// The host keeps the display awake while a game runs, even with only a controller.
+function setPlaying(on){
+ playing=on
+ desktop.postMessage(on?"awake|1":"awake|0")
 }
 async function launch(g,n=0,dropped=null){
  if(!g||busy||playing)return
@@ -86,42 +105,52 @@ async function launch(g,n=0,dropped=null){
   g.last=Date.now();prefs.selected=g.id
   saveMeta(g).catch(storageError);remember()
   core.audio=context;core.audioUnlocked=true;core.volume=prefs.volume/100
-  // A new cartridge appears as a hologram in the menu, then the view dives into it.
+  // A new cartridge starts inside a hologram in the menu, then the view dives into it.
   const projected=!!stage&&canAnimate()
   if(projected){
    drawGame()
    $("shell").classList.add("launching")
    show("home");menuMotion.clear()
-   await projectCover()
-   await stage.leave()
-   stage.close()
-   await new Promise(ok=>setTimeout(ok,260))
+   await openPreview()
   }
-  playing=true
+  setPlaying(true)
   $("wash").hidden=!prefs.sides
-  $("game").hidden=false
+  $("game").hidden=projected
   $("dialog").hidden=true;modal=null
   $("notice").textContent=$("playNotice").textContent=""
   view3D.select()
   drawGame()
+  if(projected){
+   startClock()
+   void stage.leave().then(stage.close)
+   while(playing&&performance.now()-preview.start<1000)await new Promise(ok=>setTimeout(ok,8))
+   if(!playing)return
+  }
   if(same||projected)uiSound("resume")
-  await flyToGame(true,same||projected,projected?640:undefined)
+  await flyToGame(true,same||projected)
   if(!playing)return
-  lastFrame=performance.now();clock=0;pendingKeys=0;current.startFrames=0;saveAt=lastFrame+12000;block=input()
+  if(!projected)startClock()
   if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
   playHud.flat();playHud.wake()
+  if(core.recovered){core.recovered=false;toast(msg("Reprise auto illisible. Le jeu repart de sa propre sauvegarde."))}
  }catch(err){
   console.warn(err)
   warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
  }finally{
   stage?.close()
   $("shell").classList.remove("launching")
+  preview=null
   busy=false
  }
 }
+function startClock(){
+ lastFrame=performance.now();clock=0;pendingKeys=0;current.startFrames=0;saveAt=lastFrame+12000;block=input()
+}
 function home(saves=false){
  if(!playing)return
- playing=false;current.core.mute()
+ // Leaving during the preview stays on the hologram already on screen.
+ const early=preview&&!flight
+ setPlaying(false);current.core.mute()
  uiSound("home")
  checkpoint().catch(storageError)
  const reversing=!saves&&flight?.projected&&flight.enter
@@ -133,7 +162,7 @@ function home(saves=false){
  block=input()
  if(saves)savesFrom={page:"home"}
  if(!reversing)show(saves?"saves":"home")
- if(saves)$("game").hidden=true
+ if(saves||early)$("game").hidden=true
  else flyToGame(false)
 }
 function run(now,keys,edge){
@@ -235,7 +264,11 @@ function input(){
    }
   }
  }
- if(!padState.has(activeSlot))device(false)
+ if(padActive&&!padState.has(activeSlot)){
+  // A controller that runs out of battery pauses the game.
+  device(false)
+  if(playing)home()
+ }
  const pad=padActive?pads[activeSlot]:null
  view3D.setStick(n64&&!(padState.get(activeSlot)&4)?0:pad?.axes[3]||0)
  if(pad&&modal?.studio)moveWithStick(modal.studio,pad.axes[2]||0,pad.axes[3]||0)
@@ -302,12 +335,17 @@ function loop(now){
    if(playing)home()
    else if(flight.projected){
     // The pending launch still owns the timeline and will restore the game clock.
-    playing=true;uiSound("resume");flyToGame(true)
+    setPlaying(true);uiSound("resume");flyToGame(true)
+    edge&=~1024
    }
   }
   edge=shelfButton(edge,keys,now)
   if(insertion&&edge)insertion.input(edge)
   driftProjection(now)
+  if(playing&&preview){
+   run(now,keys,edge)
+   if(playing)paintPreview(now)
+  }
   if(!busy){
    if(playing)run(now,keys,edge)
    else if(edge){
@@ -320,7 +358,7 @@ function loop(now){
   console.warn(err)
   if(playing&&current?.g.system==="n64"){
    // Preserve the last working checkpoint if a cartridge traps in WebAssembly.
-   playing=false;release();$("game").hidden=true;$("shell").hidden=false;$("speed").textContent="";show()
+   setPlaying(false);release();$("game").hidden=true;$("shell").hidden=false;$("speed").textContent="";show()
   }else if(playing)home()
   toast(msg("Action indisponible"))
  }

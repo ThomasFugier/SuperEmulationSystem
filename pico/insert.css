@@ -1,14 +1,19 @@
 /* The clip scene: cartridge in the air, console below, one obvious gesture. */
-#insertion{position:fixed;inset:0;z-index:10;box-shadow:0 0 0 3rem #dceaf4;overflow:hidden;isolation:isolate;touch-action:none;background:radial-gradient(ellipse 62% 74% at 50% 46%,color-mix(in srgb,var(--glow) 66%,white),transparent),linear-gradient(155deg,#d3eaf5,#eef3f6 55%,#d6e6f2)}
-#insertion:before{content:"";position:absolute;inset:0;background:radial-gradient(#415d7c26 .065rem,transparent .085rem) 50% 50%/.97rem .97rem;mask-image:radial-gradient(ellipse at 50% 45%,transparent 25%,#000 80%)}
-.insertTitle{position:absolute;top:3.4rem;left:10%;right:10%;text-align:center}
-.insertTitle h2{font-size:2.7rem;line-height:1.2;letter-spacing:-.09rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.insertTitle span{font-size:1.14rem;font-weight:600;color:#566379}
+#insertion{position:absolute;inset:0;z-index:8;overflow:hidden;isolation:isolate;touch-action:none}
+#shell:has(#insertion) header{z-index:9}
+.insertBackdrop{position:absolute;inset:0;background:radial-gradient(ellipse 62% 74% at 50% 46%,color-mix(in srgb,var(--glow) 66%,white),transparent),linear-gradient(155deg,#d3eaf5,#eef3f6 55%,#d6e6f2)}
+.insertBackdrop:before{content:"";position:absolute;inset:0;background:radial-gradient(#415d7c26 .065rem,transparent .085rem) 50% 50%/.97rem .97rem;mask-image:radial-gradient(ellipse at 50% 45%,transparent 25%,#000 80%)}
+/* Same place and size as the title of the pause screen. */
+.insertTitle{position:absolute;z-index:1;left:0;right:0;top:calc(6.7rem + (100% - 6.7rem)*.02);display:flex;flex-direction:column;align-items:center;gap:.55rem;pointer-events:none}
+.insertTitle h1{max-width:min(65vw,66rem);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.insertTitle .line{gap:.7rem;font-size:1.14rem;font-weight:600;color:#394e68}
+.insertTitle .line svg{width:1.15rem;height:1.15rem}
+@media(max-aspect-ratio:16/10){.insertTitle{top:calc(7rem + (100% - 7rem)*.02)}}
 .insertBay{position:absolute;inset:0 0 8.6rem;overflow:hidden;pointer-events:none}
-.insertCart{position:absolute;top:calc(56% - 2.5rem);left:0;right:0;margin:0 auto;width:max-content;height:max-content;margin-top:calc(var(--tall) * -.5);pointer-events:auto;cursor:grab;transform-origin:50% 100%;will-change:transform}
-#insertion{--tall:24rem}
+.insertCart{position:absolute;top:calc(56% + .4rem);left:0;right:0;margin:0 auto;width:max-content;height:max-content;margin-top:calc(var(--tall) * -.5);pointer-events:auto;cursor:grab;transform-origin:50% 100%;will-change:transform}
+#insertion{--tall:22rem}
 #insertion.gba{--tall:18rem}#insertion.n64{--tall:19rem}
-.insertCart .cart{font-size:1.1rem}
+.insertCart .cart{font-size:1.01rem}
 #insertion.gba .insertCart .cart,#insertion.n64 .insertCart .cart{font-size:1.25rem}
 .insertFloat{filter:drop-shadow(0 1.4rem 1.3rem #24405a38)}
 #insertion.held .insertCart{cursor:grabbing}

@@ -47,7 +47,10 @@ async function mirrorSaves(entries){
  await Promise.all(pending)
 }
 desktop.addEventListener("message",event=>{
- if(event.data==="closing")requestExit()
+ if(event.data!=="closing")return
+ // Tell Windows that the page is alive. The window offers to force the exit otherwise.
+ desktop.postMessage("closing-ack")
+ requestExit()
 })
 
 // Paths are returned by the native picker. Only the host retains the target to use.

@@ -16,12 +16,23 @@ sealed partial class ConsoleWindow
             await view.CoreWebView2.ExecuteScriptAsync("document.body.innerText.slice(0,200)"));
     }
 
+    bool crashed;
+
     async void RunTests()
     {
         try
         {
             string[] args = Environment.GetCommandLineArgs();
             string log = Path.Combine(root, "test.log");
+            if (!crashed && File.Exists(log))
+            {
+                // Kill the page once. The window must bring it back by itself.
+                crashed = true;
+                await WaitFor("!$('splash') && !busy");
+                var ignored = view.CoreWebView2.CallDevToolsProtocolMethodAsync("Page.crash", "{}");
+                return;
+            }
+            if (crashed) File.AppendAllText(log, "Recover from an engine crash OK\n");
             string reconnect = Path.Combine(root, "reconnect.txt");
             if (dataPath == DataFolder.Default && (File.Exists(log) || File.Exists(reconnect)))
             {
@@ -79,7 +90,7 @@ sealed partial class ConsoleWindow
             await WaitFor("spaceFree > 0 && selected().size > 0 && !measuring");
             await view.CoreWebView2.ExecuteScriptAsync("show()");
             await view.CoreWebView2.ExecuteScriptAsync("launch(selected());insertion?.clip()");
-            await WaitFor("playing && current.core && current.frame > 4");
+            await WaitFor("playing && !busy && current.core && current.frame > 4");
             await view.CoreWebView2.ExecuteScriptAsync("checkpoint(1)");
             await WaitFor("selected().slots[1]");
             for (int i = 0; i < 40 && Directory.GetFiles(SavesPath,"*-1.ses").Length == 0; ++i)

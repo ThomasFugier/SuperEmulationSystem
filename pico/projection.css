@@ -47,4 +47,5 @@
 #game.flying #playHud,#game:not([hidden])~#notice{display:none}
 @media(prefers-reduced-motion:reduce){#dock,#heroCart{animation:none!important;transition:none!important}}
 
-#shell.launching :is(#sessionActions,.badge,#shelfBar,#hints,#actions){visibility:hidden}
+#shell.launching :is(#sessionActions,#shelfBar,#hints,#actions){visibility:hidden}
+#shell.launching .badge{display:none}

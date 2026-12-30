@@ -255,6 +255,7 @@ async function dispatch(s,dir){
  case "eject":requestEject();break
  case "keep":closeDialog(true,false);await launch(current.g);break
  case "eject-confirm":await confirmExit();break
+ case "eject-unsaved":await confirmExit(false);break
  case "full":fullscreen();break
  case "close":closeDialog();break
  case "yes":{const fn=modal.callback;closeDialog(true,false);uiSound("confirm");await fn();break}

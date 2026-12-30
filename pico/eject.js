@@ -30,7 +30,7 @@ function requestEject(quit=false){
  $("sheet").setAttribute("aria-label",msg(quit?"Quitter SES":"Éjecter la cartouche")+" · "+g.title)
 }
 
-async function confirmExit(){
+async function confirmExit(save=true){
  if(!current||playing||!modal?.eject||ejecting)return
  const quit=modal.quit
  ejecting=busy=true
@@ -41,7 +41,7 @@ async function confirmExit(){
  uiSound("confirm")
  try{
   // Resolve only after IndexedDB and each Windows backup have committed.
-  await checkpoint()
+  if(save)await checkpoint()
  }catch(error){
   console.warn(error)
   $("sheet").inert=false
@@ -49,6 +49,9 @@ async function confirmExit(){
   menu.classList.remove("saving")
   menu.querySelector(".ejectMoment").classList.add("failed")
   menu.querySelector("p").textContent=msg("Échec de la sauvegarde. La cartouche reste insérée. Vérifie l’espace libre et réessaie.")
+  // Never trap the player in a game that cannot be saved.
+  if(!menu.querySelector('[data-act="eject-unsaved"]'))$("modalHints").insertAdjacentHTML("beforebegin",
+   '<button class="ejectChoice unsaved" data-act="eject-unsaved">'+icon("close")+msg(quit?"Quitter sans sauvegarder":"Éjecter sans sauvegarder")+'</button>')
   modalHints();focusAt(0);uiSound("error")
   return
  }
