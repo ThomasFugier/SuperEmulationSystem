@@ -334,6 +334,7 @@ function loop(now){
   if((keys&repeatMask)!==(prev&repeatMask))repeat=now+350
   else if((keys&repeatMask)&&now>repeat){edge|=keys&repeatMask;repeat=now+(modal?.studio?.moving?70:135)}
   prev=keys
+  if(edge)steer(true)
   if(!playing&&(oldPad!==padActive||lastPad!==padActive))hints()
   if(edge&65536)fullscreen()
   if(busy&&flight&&!ejecting&&(edge&1024)){

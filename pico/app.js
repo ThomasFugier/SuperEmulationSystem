@@ -26,6 +26,9 @@ function focusOn(node){
  focusNode.scrollIntoView({block:"nearest",inline:"nearest"})
  if(moved)menuMotion.focus(node)
 }
+// The selection only shows on its own while a controller or the keyboard moves it.
+// With the mouse, what the pointer is on is what a click would press.
+function steer(on){$("shell").classList.toggle("steered",on)}
 function focusAt(i){
  const a=candidates()
  focusOn(a[(i+a.length)%a.length])
@@ -316,6 +319,7 @@ async function boot(){
  $("logo").onclick=()=>{uiSound("back");show()}
  let hover=null
  document.addEventListener("pointermove",e=>{
+  if(e.movementX||e.movementY)steer(false)
   if(playing||busy||e.buttons||e.pointerType!=="mouse"||(!e.movementX&&!e.movementY))return
   const next=e.target.closest("button")
   if(next&&next!==hover&&!next.disabled)uiSound("hover")
