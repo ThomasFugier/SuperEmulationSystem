@@ -51,26 +51,29 @@ async function prepare(g,n){
   return core
  }catch(err){core.dispose();throw err}
 }
-async function launch(g,n=0){
+async function launch(g,n=0,dropped=null){
  if(!g||busy||playing)return
  busy=true
  const same=current?.g===g&&n===0
- const art=$("heroCart")
- const insert=!same&&page==="home"&&canAnimate()&&art&&g===selected()
- let gridInsertion
+ // A cartridge already in the console can resume or load another save straight away.
+ const stage=current?.g!==g&&canAnimate()?openInsertion(g,dropped):null
  menuMotion.clear()
- if(insert){
-  art.style.setProperty("--seat",seatDistance(art)+"px")
-  $("scene").classList.add("insert")
- }
  try{
   unlock()
   if(!same)prepareProjection()
-  if(!same&&page==="list"&&canAnimate())gridInsertion=insertFromGrid(g)
-  if(!same)uiSound("insert",gridInsertion ? .475 : insert ? (art.classList.contains("released") ? .33 : .475) : 0)
-  const insertion=gridInsertion?.finished||(insert?new Promise(ok=>setTimeout(ok,660)):null)
-  const core=same?current.core:(await Promise.all([prepare(g,n),insertion]))[0]
+  if(!same&&!stage)uiSound("insert")
+  let core=current?.core
   if(!same){
+   const loading=stage?stage.entered.then(()=>prepare(g,n)):prepare(g,n)
+   if(stage){
+    loading.catch(stage.fail)
+    if(!await stage.clipped){
+     loading.then(unused=>unused.dispose(),()=>{})
+     return
+    }
+   }
+   core=await loading
+   await stage?.seated
    release()
    const [w,h]=g.system==="n64"?[640,480]:g.system==="gba"?[240,160]:[160,144]
    const [ctx,ambient]=["pixels","wash"].map(id=>{
@@ -91,12 +94,10 @@ async function launch(g,n=0){
   view3D.select()
   drawGame()
   if(same)uiSound("resume")
-  // Finish seating the cartridge in its dock before the first focus pull.
-  if(insert){
-   $("shell").classList.add("seating")
-   show("home")
-  }
-  await flyToGame(true,same||!!insert)
+  if(stage){
+   $("shell").hidden=true
+   await stage.leave()
+  }else await flyToGame(true,same)
   if(!playing)return
   lastFrame=performance.now();clock=0;pendingKeys=0;current.startFrames=0;saveAt=lastFrame+12000;block=input()
   if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
@@ -105,10 +106,7 @@ async function launch(g,n=0){
   console.warn(err)
   warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
  }finally{
-  gridInsertion?.overlay.remove()
-  $("shell").classList.remove("seating")
-  $("scene")?.classList.remove("insert")
-  art?.classList.remove("released");art?.style.removeProperty("--from")
+  stage?.close()
   busy=false
  }
 }
@@ -117,7 +115,6 @@ function home(saves=false){
  playing=false;current.core.mute()
  uiSound("home")
  checkpoint().catch(storageError)
- $("shell").classList.remove("seating")
  const reversing=!saves&&flight?.projected&&flight.enter
  if(!reversing){settleFlight();current.pausedImage=null}
  $("shell").hidden=false;$("speed").textContent=""
@@ -125,6 +122,7 @@ function home(saves=false){
  query="";prefs.selected=current.g.id
  if(!visibleGames().includes(current.g))prefs.filter="all"
  block=input()
+ if(saves)savesFrom={page:"home"}
  if(!reversing)show(saves?"saves":"home")
  if(saves)$("game").hidden=true
  else flyToGame(false)
@@ -299,6 +297,8 @@ function loop(now){
    }
   }
   edge=shelfButton(edge,keys,now)
+  if(insertion&&edge)insertion.input(edge)
+  driftProjection(now)
   if(!busy){
    if(playing)run(now,keys,edge)
    else if(edge){

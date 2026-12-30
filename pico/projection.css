@@ -7,10 +7,9 @@
 .dockSlot:before{height:2.5rem;background:linear-gradient(transparent,#f3fbff70)}
 .dockSlot:after{height:.42rem;border-radius:.65rem .65rem 0 0;background:white;box-shadow:0 -.14rem .55rem #a2ffff,0 -.2rem 1.4rem #12d6f1}
 .dockSlot:hover:after{box-shadow:0 -.22rem 1rem #fff,0 -.44rem 1.8rem #18d0ef}
-#shell:has(.insert) #dock{translate:-50% 110%}
 #sessionActions{
  position:absolute;bottom:calc(var(--footer) + .4rem);left:50%;translate:-50% 0;z-index:4;
- display:grid;grid-template-columns:repeat(2,minmax(10rem,1fr));gap:1rem
+ display:grid;grid-template-columns:repeat(3,minmax(10rem,1fr));gap:1rem
 }
 #sessionActions #receiver{position:static;translate:none;width:auto;color:var(--ink)}
 #sessionActions .pill{
@@ -23,7 +22,6 @@
 #sessionActions #receiver .center{position:static;flex-direction:row;gap:.45rem;translate:0}
 #sessionActions #receiver .center:after,#sessionActions #receiver:before,#sessionActions #receiver:after{display:none}
 #receiver .center svg{width:1.2rem;height:1.2rem;fill:currentColor}
-#scene.insert #receiver{opacity:0}
 #shell:has(#dock:not([hidden])) #rack{--mid:48%}
 #shell:has(#dock:not([hidden])) #hints{gap:.93rem}
 /* Keep the paused game above the dock, independent of the library cursor. */
@@ -37,17 +35,14 @@
 #hints [data-command="resume"] b{overflow:hidden;text-overflow:ellipsis;padding-right:1rem;margin-right:.45rem;border-right:1px solid #17294429}
 #hints [data-command="resume"] kbd{background:var(--accent)}
 #shell:has(#dock:not([hidden])):not([hidden])~#notice{bottom:11rem}
-/* Keep the paused game centred at 94% of the actual display rectangle.
-   Header and footer veils preserve contrast on both light and dark games. */
+/* The lenses start at the display edges. Header and footer veils preserve contrast. */
 #depth{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;overflow:hidden}
-#projection{position:absolute;display:block;width:min(94vw,94vh * var(--ratio));height:min(94vh,94vw / var(--ratio))}
-#projection.soft{opacity:.72;mask-image:radial-gradient(ellipse 66% 57%,black 40%,transparent 94%)}
-#depth .afterglow{position:absolute;left:50%;bottom:15%;width:min(47vw,68vh);height:3.5%;translate:-50%;border:1px solid #fff9;border-radius:50%;box-shadow:0 0 1.5rem #8befff80,inset 0 0 1rem #fcffff70}
+#projection{position:absolute;display:block;width:100%;height:100%}
+#projection.soft{width:min(100vw,100vh * var(--ratio));height:min(100vh,100vw / var(--ratio));opacity:.72;mask-image:radial-gradient(ellipse 66% 57%,black 40%,transparent 94%)}
 #scene.projecting #title{top:2%}
 #scene.projecting #title .line{color:#394e68}
 #hologram{position:absolute;left:50%;top:var(--mid);translate:-50% -50%;width:46vw;height:52vh}
 #hologram:active{transform:none}
-#shell.seating :is(#shelfBar,#sessionActions,#receiver,.badge,#actions,#hints){visibility:hidden}
 #game.flying{z-index:8;pointer-events:none}
 #game.flying #playHud,#game:not([hidden])~#notice{display:none}
 @media(prefers-reduced-motion:reduce){#dock,#heroCart{animation:none!important;transition:none!important}}

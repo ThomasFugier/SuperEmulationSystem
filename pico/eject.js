@@ -2,6 +2,7 @@ let ejecting=false,exitPending=false
 function requestExit(){
  if(ejecting||modal?.eject)return
  if(busy){
+  insertion?.cancel()
   if(!exitPending){
    exitPending=true
    setTimeout(()=>{exitPending=false;requestExit()},100)
@@ -19,23 +20,23 @@ function requestExit(){
 function requestEject(quit=false){
  if(!current||busy||modal?.eject)return
  if(playing)home()
- const title=current.g.title
- const detail=quit?msg("Ta position sera sauvegardée avant la fermeture. Pour sauvegarder aussi dans le jeu, retourne d’abord à ta partie."):msg("Ta partie sera sauvegardée et tu reviendras à la bibliothèque.")
- dialog(quit?msg("Quitter SES ?"):msg("Éjecter la cartouche ?"),detail,
-  row("close","back",msg("Annuler"))+row("eject-confirm","eject",quit?msg("Sauvegarder et quitter"):msg("Sauvegarder et éjecter"),arrow,"primary"))
- modal.eject=true
- modal.quit=quit
- const label=document.createElement("div")
- label.className="exitGame"
- label.textContent=title
- $("sheet").prepend(label)
+ const g=current.g,frame=$("pixels").toDataURL("image/png")
+ const leave=quit?"Sauvegarder et quitter":"Sauvegarder et éjecter"
+ openDialog('<div class="ejectMenu" style="--glow:'+systemGlow(g)+'"><div class="ejectScene" aria-hidden="true"><div class="ejectSlot"></div><div class="ejectBay"><div class="ejectCart">'+cart(g)+'</div></div></div>'+
+  '<div class="ejectContent"><div class="ejectLabel'+(quit?"":" fill")+'">'+icon(quit?"power":"eject")+msg(quit?"Quitter SES":"Éjecter la cartouche")+'</div><h2>'+esc(g.title)+'</h2>'+
+  '<div class="ejectMoment"><img alt="" src="'+frame+'"><p>'+msg("SES sauvegarde ta position. Tu reprendras exactement ici.")+'</p></div>'+
+  '<button class="ejectChoice main"'+(quit?" data-quit":"")+' data-act="eject-confirm">'+icon(quit?"power":"eject")+msg(leave)+'</button>'+
+  '<button class="ejectChoice" data-act="keep">'+icon("play")+msg("Continuer à jouer")+'</button><div id="modalHints"></div></div></div>',{eject:true,quit})
+ $("sheet").setAttribute("aria-label",msg(quit?"Quitter SES":"Éjecter la cartouche")+" · "+g.title)
 }
 
 async function confirmExit(){
  if(!current||playing||!modal?.eject||ejecting)return
  const quit=modal.quit
  ejecting=busy=true
+ const menu=$("sheet").querySelector(".ejectMenu")
  $("sheet").inert=true
+ menu.classList.add("saving")
  $("modalHints").textContent=msg("Sauvegarde en cours…")
  uiSound("confirm")
  try{
@@ -45,7 +46,9 @@ async function confirmExit(){
   console.warn(error)
   $("sheet").inert=false
   busy=ejecting=false
-  $("sheet").querySelector("p").textContent=msg("Échec de la sauvegarde. La cartouche reste insérée. Vérifie l’espace libre et réessaie.")
+  menu.classList.remove("saving")
+  menu.querySelector(".ejectMoment").classList.add("failed")
+  menu.querySelector("p").textContent=msg("Échec de la sauvegarde. La cartouche reste insérée. Vérifie l’espace libre et réessaie.")
   modalHints();focusAt(0);uiSound("error")
   return
  }
@@ -78,7 +81,6 @@ async function unloadGame(){
  game.classList.remove("in3d","moving")
  $("speed").textContent=""
  shell.hidden=false
- backPage=""
  show(libraryPage())
  if(!motion)return
  // Return the same cartridge to its slot on the shelf without a shutdown screen.

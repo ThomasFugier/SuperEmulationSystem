@@ -36,7 +36,7 @@ sealed partial class ConsoleWindow
                     catch (IOException) { }
                     try { DataFolder.NeedsCopy(dataPath, Path.Combine(dataPath, "Nested")); throw new Exception("Nested directory accepted"); }
                     catch (IOException) { }
-                    await view.CoreWebView2.ExecuteScriptAsync("launch(selected())");
+                    await view.CoreWebView2.ExecuteScriptAsync("launch(selected());insertion?.clip()");
                     await WaitFor("playing && current.frame > 4 && !busy");
                     await view.CoreWebView2.ExecuteScriptAsync("home()");
                     await WaitFor("!playing && !flight && !busy");
@@ -75,7 +75,7 @@ sealed partial class ConsoleWindow
                 if (dataPath == DataFolder.Default) throw new Exception("Custom location not active");
                 File.AppendAllText(log, "Profile persistence and auto-save OK\n");
             }
-            await view.CoreWebView2.ExecuteScriptAsync("launch(selected())");
+            await view.CoreWebView2.ExecuteScriptAsync("launch(selected());insertion?.clip()");
             await WaitFor("playing && current.core && current.frame > 4");
             await view.CoreWebView2.ExecuteScriptAsync("checkpoint(1)");
             await WaitFor("selected().slots[1]");
@@ -87,7 +87,7 @@ sealed partial class ConsoleWindow
             await WaitFor("modal && modal.eject && !modal.quit");
             await view.CoreWebView2.ExecuteScriptAsync("act('eject-confirm')");
             await WaitFor("!busy && !current && !playing && !modal && $('dock').hidden && !$('shell').inert && $('heroCart')");
-            await view.CoreWebView2.ExecuteScriptAsync("act('launch')");
+            await view.CoreWebView2.ExecuteScriptAsync("act('launch');insertion?.clip()");
             await WaitFor("playing && !busy && current.frame > 4");
             File.AppendAllText(log, "Eject and relaunch in the same window OK\n");
             Close();

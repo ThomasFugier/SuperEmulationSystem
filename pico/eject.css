@@ -2,11 +2,43 @@
 #actions button[data-act="eject"] svg{width:1.28rem;height:1.28rem;fill:currentColor;stroke:none}
 #actions:has([data-act="eject"]){gap:.25rem}
 #actions:has([data-act="eject"]) button{padding-inline:.75rem}
-#actions:has([data-act="eject"]) button[data-act="resume"]{max-width:10rem}
-.exitGame{display:flex;gap:.48rem;align-items:center;color:#007c87;font-weight:700;font-size:1.06rem;margin-bottom:.6rem;overflow-wrap:anywhere}
-.exitGame:before{content:"";flex:none;width:.65rem;height:.65rem;border-radius:50%;background:#12bba5;box-shadow:0 0 .65rem #30d2ce88}
-#sheet:has(.exitGame) button.primary svg{fill:currentColor;stroke:none}
+/* The cartridge acts out the selected choice: up to eject, back down to keep playing. */
+#sheet:has(.ejectMenu){width:min(70rem,92vw);padding:0;overflow:hidden}
+.ejectMenu{display:grid;grid-template-columns:1fr 1.12fr;min-height:32rem}
+.ejectScene{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 75% 60% at 50% 48%,color-mix(in srgb,var(--glow) 62%,transparent),transparent),linear-gradient(150deg,#d5ebf5,#e9f0f5)}
+.ejectScene:before{content:"";position:absolute;inset:0;background:radial-gradient(#415d7c26 .065rem,transparent .085rem) 50% 50%/.97rem .97rem;mask-image:linear-gradient(#000,transparent 78%)}
+/* The console body, its dark opening, then the cartridge clipped at the front lip. */
+.ejectSlot{position:absolute;inset:auto 1.6rem -1.6rem;height:9.2rem;border-radius:2rem;background:linear-gradient(#fff,#dbe5ed 75%);box-shadow:inset 0 .12rem 0 #fff,0 -.3rem 2rem #27466324}
+.ejectSlot:before{content:"";position:absolute;top:1.1rem;left:50%;translate:-50% 0;width:25.6rem;max-width:94%;height:1.5rem;border-radius:.75rem;background:linear-gradient(#0e1a2b,#2a3d56);box-shadow:0 .1rem 0 #fff,0 0 0 .1rem #b4c4d1}
+.ejectSlot:after{content:"";position:absolute;top:4.6rem;left:50%;translate:-50% 0;width:4.2rem;height:.42rem;border-radius:1rem;background:#1cc7b4;box-shadow:0 0 .9rem #1cc7b4a0;transition:background .2s,box-shadow .2s}
+.ejectBay{position:absolute;inset:0 0 5.35rem;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.ejectCart{translate:0 62%;transition:translate .42s cubic-bezier(.2,1.35,.36,1)}
+.ejectCart .cart{font-size:.98rem}
+.ejectMenu:has([data-act="eject-confirm"].onFocus) .ejectCart,.ejectMenu:has([data-act="eject-confirm"]:hover) .ejectCart{translate:0 13%}
+.ejectMenu:has([data-act="keep"].onFocus):not(:has([data-act="eject-confirm"]:hover)) .ejectCart,.ejectMenu:has([data-act="keep"]:hover) .ejectCart{translate:0 62%}
+.ejectMenu:has([data-act="eject-confirm"].onFocus):not(:has([data-act="keep"]:hover)) .ejectSlot:after{background:#ff5865;box-shadow:0 0 .9rem #ff5865a0}
+.ejectMenu.saving .ejectSlot:after{background:#ffbc28;box-shadow:0 0 1.2rem #ffbc28;animation:savingLight .5s ease-in-out infinite alternate}
+@keyframes savingLight{to{opacity:.3}}
+.ejectContent{padding:2.4rem 2.6rem 1.6rem;display:flex;flex-direction:column;min-width:0}
+.ejectLabel{display:flex;align-items:center;gap:.55rem;font-size:1.08rem;font-weight:700;color:#c22f40}
+.ejectLabel svg{width:1.25rem;height:1.25rem}
+.ejectLabel.fill svg{fill:currentColor;stroke:none}
+#sheet .ejectMenu h2{margin-top:.45rem;font-size:2.5rem;line-height:1.1;letter-spacing:-.04em;text-wrap:balance}
+.ejectMoment{display:flex;align-items:center;gap:1.1rem;margin:1.35rem 0 1.5rem;padding:.7rem;border-radius:1.25rem;background:#e4f4f2}
+.ejectMoment img{flex:none;width:9.4rem;height:6.6rem;object-fit:contain;border-radius:.8rem;background:#162338;image-rendering:pixelated}
+#sheet .ejectMoment p{margin:0;font-size:1.13rem;line-height:1.4;font-weight:600;color:#28596a}
+.ejectMoment.failed{background:#ffe7e8}
+#sheet .ejectMoment.failed p{color:#a7293d}
+#sheet .ejectChoice{display:flex;align-items:center;gap:1rem;min-height:4.4rem;margin:.42rem 0;padding:0 1.4rem;border-radius:1.4rem;font-size:1.32rem;font-weight:700;text-align:left;background:#e8eef3}
+.ejectChoice svg{width:1.55rem;height:1.55rem}
+.ejectChoice:not([data-quit]) svg{fill:currentColor}
+#sheet .ejectChoice.main{color:white;background:linear-gradient(115deg,#f04a50,#d92c42);box-shadow:0 .4rem 1rem #d92c4238}
+#sheet .ejectChoice:not(.main) svg{color:var(--accent)}
+.ejectMenu #modalHints{margin-top:auto;padding-top:1.1rem}
+#shell:not(.still)~#dialog .ejectChoice{transition:scale .28s cubic-bezier(.21,1.63,.37,1),box-shadow .16s}
+#shell:not(.still)~#dialog .ejectChoice:active{scale:.965;transform:none}
 #sheet[inert] button{opacity:.5}
+@media(max-aspect-ratio:1/1){.ejectMenu{grid-template-columns:1fr}.ejectScene{min-height:19rem}}
 #shutdown{position:fixed;inset:0;z-index:20}
 #shutdown.off,#shutdown>i{background:#080b13}
 #shutdown>i{position:absolute;inset:0 0 auto;height:50%;transform:scaleY(0);transform-origin:top}

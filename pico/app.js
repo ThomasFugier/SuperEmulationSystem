@@ -6,8 +6,9 @@ function candidates(){
  if(modal?.editor&&!padActive)return [...parent.querySelectorAll(".row")]
  if(!modal&&$("stage").querySelector(".welcome"))return [...$("stage").querySelectorAll(".welcome button")]
  if(!modal&&parent.querySelector(".emptyShelf"))return [...parent.querySelectorAll(".emptyShelf button")]
+ if(!modal&&page==="saves")return saveCandidates()
  if(!modal&&page==="list")return [...$("grid").children]
- if(!modal&&page!=="home")return [...parent.querySelectorAll(".grid button,.console,.slotgrid button,.stack button,.settingsActions button"),...parent.querySelectorAll(".bar button")]
+ if(!modal&&page!=="home")return [...parent.querySelectorAll(".grid button,.console,.stack button,.settingsActions button"),...parent.querySelectorAll(".bar button")]
  if(!modal&&$("sessionActions"))return [...$("sessionActions").children]
  if(!modal&&$("receiver"))return [$("receiver")]
  return [...parent.querySelectorAll("button[data-act]")]
@@ -38,13 +39,14 @@ function homeKeys(e){
   else focusOn(e&16?tabs.querySelector(".on"):actions.querySelector("button"))
  }else if(e&192){
   const dir=e&64?-1:1
-  if(!bar&&sessionHome())return focusAt(dir>0?1:0)
+  if(!bar&&sessionHome())return focusAt(Math.max(0,Math.min(candidates().length-1,focusIndex+dir)))
   if(!bar)return cycle(dir)
   const group=[...bar.querySelectorAll("button")]
   focusOn(group[(group.indexOf(focusNode)+dir+group.length)%group.length])
  }
 }
 function moveSelection(e){
+ if(page==="saves")return moveSaves(e)
  const nodes=candidates(),i=focusIndex,dir=e&80?-1:1,horizontal=e&192
  if(page==="settings"&&horizontal){
   if(focusNode?.dataset.act.startsWith("opt:"))return act(focusNode.dataset.act,dir)
@@ -56,15 +58,6 @@ function moveSelection(e){
   }
  }
  if(page==="systems"&&!horizontal)return focusAt(i===nodes.length-1?0:nodes.length-1)
- if(page==="saves"&&$("stage").querySelector(".slotgrid")){
-  if(i<4){
-   if(horizontal)return focusAt(dir<0?(i%2?i-1:4+2*i):(i%2?i+3:i+1))
-   if(dir<0&&i<2)return focusAt(nodes.length-1)
-   return focusAt((i+2)%4)
-  }
-  if(horizontal)return focusAt(i<6?1:3)
-  if(i===4&&dir<0)return focusAt(nodes.length-1)
- }
  focusAt(i+dir)
 }
 function navigate(e){
@@ -75,6 +68,7 @@ function navigate(e){
   if(modal.studio)return workshopKeys(modal.studio,e)
   if(e&(2|1024))return closeDialog()
   if(modal.editor)return editKeys(e)
+  if(e&240&&modal.shelf)return moveShelfMenu(e)
   if(e&240)focusAt(focusIndex+(e&80?-1:1))
   else if(e&9)act(focusNode?.dataset.act)
   return
@@ -87,14 +81,14 @@ function navigate(e){
   if(e&1&&($("shelfBar")?.contains(focusNode)||$("tabs").contains(focusNode)))return act(focusNode.dataset.act)
  }
  if(e&768){
-  let i=tabs.findIndex(t=>t[0]===(page==="list"?"home":page))
+  let i=tabs.findIndex(t=>t[0]===section(page))
   uiSound("tab",e&256?-1:1)
-  const target=tabs[(i+(e&256?3:1))%4][0]
+  const target=tabs[(i+(e&256?-1:1)+tabs.length)%tabs.length][0]
   show(target==="home"?lastShelf:target);return
  }
  if(e&(1026|262144)){
   if(inLibrary()&&!sessionHome()&&query)return act("clear")
-  if(page==="list"&&backPage){uiSound("back");show(backPage)}
+  if(page==="saves")leaveSaves()
   else if(inLibrary()&&($("shelfBar")?.contains(focusNode)||$("tabs").contains(focusNode)))focusAt(focusIndex)
   else if(page==="list"&&$("actions").contains(focusNode))focusAt(focusIndex)
   else if(page==="list"){uiSound("back");show("home")}
@@ -140,10 +134,9 @@ async function dispatch(s,dir){
  switch(op){
  case "tab":
   uiSound("tab")
-  if(key==="list"){query="";backPage=page==="saves"?"saves":"";show("list")}
-  else if(key==="home"){backPage="";show(lastShelf)}
-  else show(key)
+  show(key==="home"?lastShelf:key)
   break
+ case "saves":openSaves();break
  case "layout":switchLayout(key);break
  case "clear":query="";uiSound("back");show(page);break
  case "go":cycle(n);break
@@ -169,7 +162,6 @@ async function dispatch(s,dir){
  case "pick":{
   const game=library.find(item=>item.id===key)
   if(!game)return
-  if(backPage){selectGame(key);remember();uiSound("confirm");show(backPage);break}
   focusOn($("grid")?.querySelector('[data-act="pick:'+key+'"]'))
   gameDetails(game)
   break
@@ -203,33 +195,18 @@ async function dispatch(s,dir){
  case "filter":chooseCollection(key);break
  case "collections":collectionPicker();break
  case "sort":
-  if(!key){sortPicker();break}
   if(Object.hasOwn(orders,key)){
    uiSound("tick");prefs.sort=key;remember();show(page)
   }
   break
- case "slot":point(n);break
+ case "slot":await point(n);break
  case "load":if(n)loadPoint(n);else launch(g);break
- case "write":{
-  const write=async()=>{
-   if(current?.g===g)await checkpoint(n)
-   else{
-    const copy=await read(stateKey(g,0))
-    if(!copy)throw Error()
-    g.slots[n]={...g.slots[0]}
-    await batch([[gameKey(g),g],[stateKey(g,n),copy]])
-   }
-   show("saves");focusAt(n);menuMotion.saved(focusNode);uiSound("success");toast(msg("Point {n} enregistré",n))
-  }
-  if(g.slots[n])ask(msg("Remplacer le point {n} ?",n),msg("Tu perdras le point précédent."),write)
-  else await write()
-  break
- }
+ case "write":await writePoint(n);break
  case "delete":ask(msg("Supprimer cette sauvegarde ?"),msg("Les autres points et la sauvegarde du jeu seront conservés."),async()=>{
   delete g.slots[n]
   await batch([[gameKey(g),g],[stateKey(g,n),null]])
   if(!n&&current?.g===g)release()
-  show("saves")
+  show("saves");focusSlot(n)
  });break
  case "export":await exportSlot(g,n);uiSound("confirm");break
  case "exportRam":{
@@ -269,6 +246,7 @@ async function dispatch(s,dir){
  }
  case "exit":requestExit();break
  case "eject":requestEject();break
+ case "keep":closeDialog(true,false);await launch(current.g);break
  case "eject-confirm":await confirmExit();break
  case "full":fullscreen();break
  case "close":closeDialog();break

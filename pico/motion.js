@@ -30,9 +30,9 @@ const menuMotion=(()=>{
  function focus(node){
   if(!node||node.matches("#heroCart,.neighbor,#hologram,#dock"))return
   if(node.id==="receiver")return pop(node.querySelector(".center"),.83)
-  if(node.matches(".gameTile,.tile,.console")){
+  if(node.matches(".gameTile,.saveSlot,.console")){
    play(node,[{transform:"translateY(.18rem) scale(.958)"},{transform:"none"}],270)
-   const image=node.querySelector(".machine,.face>img,.face>.cart,.cover>svg")
+   const image=node.querySelector(".machine,.face>img,.face>.cart,.saveShot>svg")
    play(image,[{transform:"translateY(.2rem) scale(.95)"},{transform:"none"}],340)
   }else if(node.matches(".row,.editTitle")){
    play(node,[{transform:"translateX(-.36rem)"},{transform:"none"}],255)
@@ -41,7 +41,7 @@ const menuMotion=(()=>{
  }
  function press(node){
   if(!node||node.disabled||!allowed()||node.matches("#heroCart,.neighbor,#receiver,#dock,#hologram"))return
-  const depth=node.matches(".row,.editTitle,.tile,.gameTile") ? .966 : .88
+  const depth=node.matches(".row,.editTitle,.saveHero,.saveSlot,.gameTile,.ejectChoice") ? .966 : .88
   pop(node,depth,240)
  }
  // Only measure visible rows. A library may contain thousands of titles.
@@ -67,7 +67,7 @@ const menuMotion=(()=>{
   const before=last
   last={page:next,filter:prefs.filter,sort:prefs.sort,query}
   if(!prefs.animation)clear()
-  if(!before||!allowed()||$("shell").classList.contains("seating"))return
+  if(!before||!allowed())return
   const changed=before.page!==next,filtered=before.filter!==prefs.filter
   if(!changed&&!filtered&&!dir&&before.sort===prefs.sort&&before.query===query)return
   const positions=new Map()
@@ -163,12 +163,12 @@ const menuMotion=(()=>{
   if($("grid"))deal(s)
   else if($("scene"))rack(s)
   else{
-   const index=p=>tabs.findIndex(t=>t[0]===(p==="list"?"home":p))
+   const index=p=>tabs.findIndex(t=>t[0]===section(p))
    const dir=Math.sign(index(page)-index(s.before.page))
    const stage=$("stage")
-   enter(stage.querySelector(".bar,.emptyShelf,.welcome"),dir*.85,.35)
-   for(const [i,b] of stage.querySelectorAll(".console,.slotgrid>.tile").entries())enter(b,dir*.75,1.1,30*i)
-   for(const [i,group] of stage.querySelectorAll(".stack,.settingsActions").entries())enter(group,dir*1.25,1.1,28+i*38)
+   enter(stage.querySelector(".bar,.savesHead,.emptyShelf,.welcome"),dir*.85,.35)
+   for(const [i,b] of stage.querySelectorAll(".console,.saveFrame,.saveSlot").entries())enter(b,dir*.75,1.1,30*i)
+   for(const [i,group] of stage.querySelectorAll(".stack,.settingsActions,.saveTools").entries())enter(group,dir*1.25,1.1,28+i*38)
   }
   if(s.changed)pop($("shelfBar")?.querySelector(".swap kbd"),.64)
  }

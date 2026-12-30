@@ -27,8 +27,6 @@ function chooseCollection(filter){
 }
 function switchLayout(layout){
  if(!library.length)return
- if(backPage&&layout!=="grid"){show(backPage);return}
- if(backPage)return
  uiSound("view",layout==="grid")
  // A visit to the grid during a game never changes the preferred library view.
  if(current){show(layout==="grid"?"list":"home");return}
@@ -40,7 +38,7 @@ function shelfBar(){
  if(!library.length)return ""
  const other=alternateLayout()
  const label=msg(other==="home"?"Accueil":other==="rack"?"Cartouches":"Grille")
- const swap=backPage?"":'<button class="swap" data-act="layout:'+other+'"><kbd aria-hidden="true"></kbd>'+label+'</button>'
+ const swap='<button class="swap" data-act="layout:'+other+'"><kbd aria-hidden="true"></kbd>'+label+'</button>'
  if(sessionHome())return '<div id="shelfBar">'+swap+'</div>'
  const picker='<button data-act="collections" aria-haspopup="dialog">'+collectionName(prefs.filter)+icon("next")+'</button>'
  const search='<button data-act="search" aria-label="'+msg("Rechercher un jeu")+'" title="'+msg("Rechercher un jeu")+' · /">'+icon("search")+'</button>'
@@ -48,19 +46,29 @@ function shelfBar(){
  return '<div id="shelfBar">'+picker+'<div>'+clear+swap+search+'</div></div>'
 }
 function collectionPicker(){
- const counts={all:library.length,favorites:0,gb:0,gbc:0,gba:0,n64:0}
- for(const g of library){counts[g.system]++;if(g.star)counts.favorites++}
- const groups=collections.map(s=>row("filter:"+s,s==="favorites"?"heart":s==="all"?"grid":"games",
-  collectionName(s),(prefs.filter===s?icon("check"):"")+counts[s],prefs.filter===s?"chosen":"")).join("")
- dialog(msg("Bibliothèque"),"",'<div class="collections">'+groups+
-  row("sort","list",msg("Trier par"),msg(orders[prefs.sort])+arrow)+'</div>')
- focusAt(collections.indexOf(prefs.filter))
+ const count=s=>library.filter(g=>s==="all"||(s==="favorites"?g.star:g.system===s)).length
+ const mark=s=>systems[s]?machine(s):icon(s==="favorites"?"heart":"grid")
+ // Skip consoles without games, but always show where the player is.
+ const groups=collections.filter(s=>s==="all"||s===prefs.filter||count(s)).map(s=>
+  '<button class="shelfChoice'+(s===prefs.filter?' chosen':"")+'" data-act="filter:'+s+'"><span class="shelfMark">'+mark(s)+'</span><b>'+collectionName(s)+'</b><small>'+count(s)+'</small></button>').join("")
+ const sorts=Object.keys(orders).map(key=>'<button class="'+(prefs.sort===key?"chosen":"")+'" data-act="sort:'+key+'">'+msg(orders[key])+'</button>').join("")
+ const anchor=$("shelfBar").firstElementChild.getBoundingClientRect()
+ openDialog('<div class="shelfMenu">'+groups+'<h3>'+msg("Trier par")+'</h3><div class="shelfSort">'+sorts+'</div></div>',{shelf:true})
+ $("sheet").setAttribute("aria-label",msg("Bibliothèque"))
+ $("sheet").style.setProperty("--x",anchor.left+"px")
+ $("sheet").style.setProperty("--y",anchor.bottom+"px")
+ focusOn($("sheet").querySelector(".shelfChoice.chosen"))
 }
-function sortPicker(){
- const keys=Object.keys(orders)
- dialog(msg("Trier par"),"",keys.map(key=>row("sort:"+key,"list",msg(orders[key]),prefs.sort===key?icon("check"):"")).join("")+cancel())
- modal.sorting=true
- focusAt(keys.indexOf(prefs.sort))
+function moveShelfMenu(e){
+ const choices=[...$("sheet").querySelectorAll(".shelfChoice")],sorts=[...$("sheet").querySelectorAll(".shelfSort button")]
+ const dir=e&80?-1:1,row=choices.indexOf(focusNode),sort=sorts.indexOf(focusNode)
+ if(e&192){
+  if(sort>=0)focusOn(sorts[(sort+dir+sorts.length)%sorts.length])
+  return
+ }
+ const chosen=sorts.find(b=>b.classList.contains("chosen"))||sorts[0]
+ if(sort>=0)focusOn(dir<0?choices.at(-1):choices[0])
+ else focusOn(choices[row+dir]||chosen)
 }
 function emptyShelf(){
  const clear=query?'clear':'filter:all'
@@ -76,7 +84,7 @@ function tileContent(g,preview=false){
  return '<span class="face">'+art+pause+(g.star?'<span class="favorite">'+icon("heart")+'</span>':"")+'</span><span class="tileName"><strong>'+esc(g.title)+'</strong><small>'+system+'</small></span>'
 }
 function gameTile(g){
- return '<button class="gameTile '+g.system+'" data-act="pick:'+g.id+'"'+(backPage?"":' aria-haspopup="dialog"')+' title="'+esc(g.title)+'" aria-label="'+esc(g.title)+' · '+systems[g.system]+'">'+tileContent(g)+'</button>'
+ return '<button class="gameTile '+g.system+'" data-act="pick:'+g.id+'"'+' aria-haspopup="dialog" title="'+esc(g.title)+'" aria-label="'+esc(g.title)+' · '+systems[g.system]+'">'+tileContent(g)+'</button>'
 }
 function gameDetails(game){
  const saved=game.slots[0]
@@ -89,29 +97,9 @@ function gameDetails(game){
   machine(game.system)+esc(systems[game.system])+'</div><h2>'+esc(game.title)+'</h2>'+
   (metadata?'<div class="detailsMetadata">'+metadata+'</div>':"")+
   '<div class="detailsActions"><button type="button" class="detailsPlay" data-act="play-detail">'+icon("play")+
-  '<span>'+msg("Jouer")+'</span><kbd></kbd></button><button type="button" class="detailsBack" data-act="close">'+
+  '<span>'+msg("Jouer")+'</span><kbd></kbd></button><button type="button" class="detailsSaves" data-act="saves">'+icon("save")+'<span>'+msg("Sauvegardes")+'</span></button><button type="button" class="detailsBack" data-act="close">'+
   icon("back")+'<span>'+msg("Retour")+'</span><kbd></kbd></button></div></div></div>',{gameDetails:game})
  $("sheet").setAttribute("aria-label",game.title)
-}
-
-function insertFromGrid(game){
- const overlay=document.createElement("div")
- overlay.id="gridInsertion"
- overlay.setAttribute("aria-hidden","true")
- overlay.innerHTML='<div class="insertingCart">'+cart(game)+'</div><div class="dockSlot" data-system="'+game.system+'"></div>'
- $("shell").append(overlay)
- const cartridge=overlay.firstElementChild
- const slot=overlay.lastElementChild
- const destination=slot.getBoundingClientRect().top+parseFloat(getComputedStyle(slot).paddingTop)
- const travel=destination-cartridge.getBoundingClientRect().top
- const animation=cartridge.animate([
-  {opacity:0,transform:"translateY(0) scale(.86)"},
-  {opacity:1,transform:"translateY(0) scale(1)",offset:.2,easing:"cubic-bezier(.58,.04,.48,1)"},
-  {opacity:1,transform:"translateY("+(travel+6)+"px)",offset:.72,easing:"ease-out"},
-  {opacity:1,transform:"translateY("+travel+"px)",offset:.88},
-  {opacity:1,transform:"translateY("+travel+"px)"}
- ],{duration:660,fill:"forwards"})
- return {overlay,finished:animation.finished.catch(()=>{})}
 }
 
 function browse(){

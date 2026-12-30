@@ -1,0 +1,48 @@
+/* One game, one automatic save and three slots. */
+.saves{max-width:82rem;height:100%;margin:auto;padding:1.7rem 1rem 1.3rem;display:flex;flex-direction:column;gap:1.25rem}
+.savesHead{display:flex;align-items:center;gap:1.15rem}
+.savesHead>div{min-width:0}
+.savesHead h1{font-size:2.35rem;letter-spacing:-.07rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:.1em}
+.savesHead p{display:flex;align-items:center;gap:.7rem;margin-top:.25rem;font-size:1.08rem;font-weight:600;color:#566379}
+.savesHead p b{color:var(--accent)}
+.savesBack{flex:none;width:3rem;height:3rem;display:grid;place-items:center;border-radius:50%;background:#fffc;box-shadow:0 .2rem .55rem #34546614}
+.savesBack:hover{background:white}
+.savesCart{flex:none;width:4.6rem;height:4.2rem;display:grid;place-items:center;filter:drop-shadow(0 .3rem .3rem #26355630)}
+.savesCart .cart{font-size:.19rem;rotate:-6deg}
+.savesBody{flex:1;min-height:0;display:grid;grid-template-columns:1.22fr 1fr;gap:1.9rem}
+.saveAuto,.saveSlots{display:flex;flex-direction:column;gap:.85rem;min-height:0;min-width:0}
+.saves h2{flex:none;font-size:1.28rem;font-weight:700;letter-spacing:-.02em}
+.saves h2 small{display:block;margin-top:.12rem;font-size:1.02rem;letter-spacing:0}
+.saveFrame{position:relative;flex:1;min-height:0}
+.saveHero{position:absolute;inset:0;border-radius:1.65rem;overflow:hidden;background:#162338;color:white;box-shadow:0 .7rem 1.8rem #1f3a5630}
+.saveShot{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden;background:#162338}
+.saveShot img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.saveHero .saveShot{position:absolute;inset:0}
+.saveHero .saveShot:not(:has(>img)){background:radial-gradient(circle at 50% 42%,var(--glow),transparent 74%),#dbe9f2}
+.saveHero .saveShot .cart{font-size:.82rem;translate:0 -1.4rem;rotate:-4deg;filter:drop-shadow(0 .9rem .7rem #26355640)}
+.saveHero .saveShot svg{width:5rem;height:5rem;color:#24496a}
+.saveHero:has(.saveShot>.cart) .heroBar{color:var(--ink);background:none}
+.heroBar{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:3.4rem 1.2rem 1.15rem 1.5rem;background:linear-gradient(transparent,#0c1626d9 62%);font-size:1.18rem;font-weight:650;text-align:left}
+.heroBar strong{flex:none;display:flex;align-items:center;gap:.55rem;height:3.3rem;padding:0 1.5rem;border-radius:3rem;background:white;color:var(--ink);font-size:1.2rem}
+.heroBar svg{width:1.25rem;height:1.25rem;fill:currentColor;color:var(--accent)}
+.saveHero:is(:hover,.onFocus) .heroBar strong{background:#ffe07a}
+.saveMore{position:absolute;top:1rem;right:1rem;width:2.9rem;height:2.9rem;display:grid;place-items:center;border-radius:50%;background:#fffffff0;box-shadow:0 .2rem .7rem #0c162640}
+.saveMore:hover{background:white}
+.saveSlots .saveSlot{flex:1;min-height:0;display:flex;align-items:center;gap:1.15rem;padding:.65rem 1.2rem .65rem .65rem;text-align:left;background:#ffffffd9;border-radius:1.4rem;box-shadow:0 .34rem .85rem #34546612}
+.saveSlot:hover{background:white}
+.saveSlot .saveShot{flex:none;height:100%;aspect-ratio:1.4;border-radius:.95rem}
+.saveSlot .saveShot svg{width:2.1rem;height:2.1rem;color:var(--accent)}
+.saveSlot .saveShot:not(:has(img)){background:#e0f3f2}
+.saveSlot.empty{background:#ffffff70;box-shadow:inset 0 0 0 .12rem #7692a638}
+.saveText{flex:1;min-width:0}
+.saveText b{display:block;font-size:1.27rem}
+.saveText small{display:block;margin-top:.2rem;font-size:1.05rem}
+.saveSlot>svg{color:#8296a8}
+.saveTools{display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem}
+.saveTools .pill{font-size:1.04rem;padding:.68rem 1.1rem;background:#ffffffa8;color:#3d5268}
+.saveTools .pill:hover{background:white}
+.saveTools svg{width:1.3rem;height:1.3rem}
+.pointPreview{display:block;width:100%;max-height:13.5rem;object-fit:contain;image-rendering:pixelated;background:#162338;border-radius:1.2rem;margin-bottom:1.3rem}
+#shell:not(.still) :is(.saveHero,.saveSlot){transition:scale .28s cubic-bezier(.21,1.63,.37,1),background-color .15s,box-shadow .16s}
+#shell:not(.still) :is(.saveHero,.saveSlot):hover{scale:1.012}
+#shell:not(.still) :is(.saveHero,.saveSlot):active{scale:.975;transform:none}

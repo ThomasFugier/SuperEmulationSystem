@@ -1,0 +1,46 @@
+/* The clip scene: cartridge in the air, console below, one obvious gesture. */
+#insertion{position:fixed;inset:0;z-index:10;box-shadow:0 0 0 3rem #dceaf4;overflow:hidden;isolation:isolate;touch-action:none;background:radial-gradient(ellipse 62% 74% at 50% 46%,color-mix(in srgb,var(--glow) 66%,white),transparent),linear-gradient(155deg,#d3eaf5,#eef3f6 55%,#d6e6f2)}
+#insertion:before{content:"";position:absolute;inset:0;background:radial-gradient(#415d7c26 .065rem,transparent .085rem) 50% 50%/.97rem .97rem;mask-image:radial-gradient(ellipse at 50% 45%,transparent 25%,#000 80%)}
+.insertRays{position:absolute;top:42%;left:50%;width:150vmax;height:150vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffffff70 0 7deg,transparent 7deg 20deg);mask-image:radial-gradient(#000 4%,transparent 42%);animation:insertRays 46s linear infinite;transition:opacity .2s}
+@keyframes insertRays{to{rotate:360deg}}
+.insertTitle{position:absolute;top:3.4rem;left:10%;right:10%;text-align:center}
+.insertTitle h2{font-size:2.7rem;line-height:1.2;letter-spacing:-.09rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.insertTitle span{font-size:1.14rem;font-weight:600;color:#566379}
+.insertBay{position:absolute;inset:0 0 8.6rem;overflow:hidden;pointer-events:none}
+.insertCart{position:absolute;top:calc(56% - 2.5rem);left:0;right:0;margin:0 auto;width:max-content;height:max-content;margin-top:calc(var(--tall) * -.5);pointer-events:auto;cursor:grab;transform-origin:50% 100%;will-change:transform}
+#insertion{--tall:24rem}
+#insertion.gba{--tall:18rem}#insertion.n64{--tall:19rem}
+.insertCart .cart{font-size:1.1rem}
+#insertion.gba .insertCart .cart,#insertion.n64 .insertCart .cart{font-size:1.25rem}
+.insertFloat{filter:drop-shadow(0 1.4rem 1.3rem #24405a38)}
+#insertion.held .insertCart{cursor:grabbing}
+.insertConsole{position:absolute;bottom:-1.5rem;left:50%;transform:translate(-50%,0);transform-origin:50% 100%;width:calc(var(--slot) + 13rem);height:12.4rem;border-radius:2.4rem;background:linear-gradient(#fff,#d8e3ec 80%);box-shadow:inset 0 .14rem 0 #fff,0 -.5rem 3rem #27466330}
+.insertSlot{position:absolute;top:1rem;left:50%;translate:-50% 0;width:calc(var(--slot) + 2.4rem);height:1.7rem;border-radius:.85rem;background:linear-gradient(#0c1727,#2a3d56);box-shadow:0 .12rem 0 #fff,0 0 0 .1rem #b4c4d1;transition:box-shadow .2s}
+.ready .insertSlot{animation:slotCall 1.15s ease-in-out infinite alternate}
+@keyframes slotCall{to{box-shadow:0 .12rem 0 #fff,0 0 0 .22rem #35d5cf,0 0 1.9rem .3rem #35d5cfb0}}
+#insertion:is(.near,.going) .insertSlot{animation:none;box-shadow:0 .12rem 0 #fff,0 0 0 .3rem #35d5cf,0 0 2.8rem .8rem #35d5cf}
+.insertLight{position:absolute;top:4rem;right:2.6rem;width:1rem;height:1rem;border-radius:50%;background:#ff5865;box-shadow:0 0 .8rem #ff586590}
+.seated .insertLight{background:#1fd39a;box-shadow:0 0 1.5rem .2rem #1fd39a;animation:insertLoading .42s .5s ease-in-out infinite alternate}
+@keyframes insertLoading{to{opacity:.35}}
+.insertPrompt{position:absolute;top:4.1rem;left:50%;translate:-50% 0;display:flex;align-items:center;gap:1rem;padding:.75rem 1.7rem .75rem 1rem;border-radius:4rem;text-align:left;white-space:nowrap;background:var(--ink);color:white;box-shadow:0 .4rem 1.1rem #1c344433;transition:opacity .13s,scale .18s}
+.insertPrompt:active{scale:.94;transform:none}
+.insertPrompt kbd{min-width:2.7rem;height:2.7rem;font-size:1.15rem;background:#ffe07a;color:var(--ink);border-radius:.8rem}
+.pad .insertPrompt kbd{border-radius:50%;background:#35c98f;font-size:1.4rem}
+.ready .insertPrompt kbd{animation:insertTap 1.15s ease-in-out infinite}
+@keyframes insertTap{0%,55%,100%{transform:none}72%{transform:translateY(.22rem) scale(.88)}84%{transform:translateY(-.1rem) scale(1.07)}}
+.insertPrompt b{display:block;font-size:1.25rem}
+.insertPrompt small{color:#c4d3e2}
+.insertGuide{position:absolute;bottom:11.7rem;left:50%;translate:-50% 0;display:flex;flex-direction:column;opacity:0;transition:opacity .2s;filter:drop-shadow(0 0 .5rem #fff)}
+.insertGuide svg{width:2.5rem;height:2.5rem;margin:-.72rem 0;rotate:90deg;color:#008f8c;stroke-width:3;opacity:.15;animation:insertGuide 1.15s infinite}
+.insertGuide svg:nth-child(2){animation-delay:.14s}.insertGuide svg:nth-child(3){animation-delay:.28s}
+@keyframes insertGuide{0%,70%,100%{opacity:.15;transform:none}30%{opacity:1;transform:translateX(.3rem)}}
+.ready .insertGuide{opacity:1}
+#insertion:is(.near,.going) .insertGuide,.going :is(.insertPrompt,.insertBack){opacity:0;pointer-events:none}
+.insertBack{position:absolute;right:3.8vw;bottom:1.7rem;font-weight:600;font-size:1.09rem;color:#36475f;border-radius:2rem;padding:.44rem .68rem;transition:opacity .13s}
+.insertBack:hover{background:#fff}
+.insertBeam{position:absolute;bottom:10rem;left:50%;width:calc(var(--slot) + 6rem);height:75vh;transform:translateX(-50%);transform-origin:50% 100%;opacity:0;pointer-events:none;background:linear-gradient(to top,#fff,color-mix(in srgb,var(--glow) 55%,white) 30%,transparent);clip-path:polygon(16% 100%,84% 100%,100% 0,0 0);filter:blur(.9rem)}
+.insertBurst{position:absolute;left:50%;width:0;height:0;pointer-events:none;z-index:2}
+.insertBurst b{position:absolute;width:calc(var(--slot) + 8rem);height:7.5rem;border:.45rem solid #fff;border-radius:50%;box-shadow:0 0 1.6rem #35d5cf,inset 0 0 1.4rem #35d5cf80}
+.insertBurst i{position:absolute;width:1.15rem;height:1.15rem;margin:-.57rem;clip-path:polygon(40% 0,60% 0,65% 35%,100% 40%,100% 60%,65% 65%,60% 100%,40% 100%,35% 65%,0 60%,0 40%,35% 35%);background:#00bfb1}
+.insertBurst i:nth-child(3n){background:#ffbc28}.insertBurst i:nth-child(3n+1){background:#ff5865}
+.insertFlash{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 88%,#fff 30%,color-mix(in srgb,var(--glow) 40%,white))}

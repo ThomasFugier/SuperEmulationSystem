@@ -104,11 +104,13 @@ const uiSound=(()=>{
     hit("body",.38,1.14,.075)
     if(value)hit("air",.26,.81,.16)
     break
-   case "insert":
-    // Match the first contact in clip (72%) or dropCart (50%) over 660 ms.
-    if(value)hit("swipe",.24,.78,value-.18)
-    hit("body",.41,.84,value)
-    hit("snap",.53,1.02,value+.041)
+   case "insert":hit("body",.41,.84);hit("snap",.53,1.02,.041);break
+   case "arrive":hit("air",.24,.92);hit("open",.24,.82,.2);break
+   case "lift":hit("swipe",.24,1.2);hit("pick",.2,.8);break
+   case "clip":
+    // A heavy stop, the latch, then the console waking up.
+    hit("body",.95,.52);hit("body",.6,.9,.012);hit("snap",.75,.8,.008)
+    hit("snap",.42,1.35,.11);hit("rise",.24,1.15,.1);hit("success",.2,1.2,.2)
     break
    case "home":hit("fall",.23,.89,0,-.12);hit("glow",.21,1.14,.033,.12);break
    case "resume":hit("air",.25,.84,0,.12);hit("rise",.28,1.06,0,-.12);break
