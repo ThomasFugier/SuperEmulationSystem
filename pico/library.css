@@ -12,24 +12,32 @@
 #shelfBar .clearQuery{max-width:12rem;color:var(--accent)}
 .clearQuery span{overflow:hidden;text-overflow:ellipsis}
 .favorite svg{fill:currentColor}
-/* A light menu that drops from its own button. Focus fills a row instead of outlining it. */
-#dialog:has(.shelfMenu){place-items:start;background:#11243c1f;backdrop-filter:none}
-#sheet:has(.shelfMenu){width:21rem;padding:.7rem;margin:calc(var(--y) + .5rem) 0 0 var(--x);transform-origin:2rem 0;border-radius:1.6rem;background:#fcfdfe;box-shadow:0 1.4rem 3.6rem #17294438}
-#sheet .shelfChoice{width:100%;display:flex;align-items:center;gap:.85rem;height:3.35rem;margin:0;padding:0 1rem 0 .7rem;border-radius:1rem;background:none;text-align:left;font-size:1.18rem}
-.shelfMark{flex:none;width:2.6rem;height:2.3rem;display:grid;place-items:center;color:#708399}
-.shelfMark .machine{width:100%;height:100%;filter:none}
-.shelfMark svg{width:1.45rem;height:1.45rem}
-[data-act="filter:favorites"] .shelfMark svg{fill:currentColor;color:#f14158}
-.shelfChoice b{flex:1;font-weight:600;white-space:nowrap}
-.shelfChoice small{color:#8494a4;font-variant-numeric:tabular-nums}
-.shelfChoice.chosen b{font-weight:750;color:var(--accent)}
-#sheet .shelfMenu :is(.shelfChoice,.shelfSort button):hover{background:#eaf2f6}
-#sheet .shelfMenu .shelfChoice.onFocus{background:#d9f3f0;box-shadow:none!important}
-.shelfMenu h3{margin:.55rem .4rem 0;padding:.8rem .4rem .45rem;border-top:1px solid #17294417;font-size:.98rem;font-weight:600;color:#708399}
-.shelfSort{display:grid;grid-template-columns:repeat(3,1fr);gap:.2rem;padding:.25rem;border-radius:1.1rem;background:#e9eff4}
-#sheet .shelfSort button{margin:0;height:2.6rem;padding:0 .3rem;border-radius:.88rem;background:none;font-size:1.02rem;font-weight:600;color:#4c6075;white-space:nowrap}
-#sheet .shelfSort button.chosen{background:white;color:var(--ink);box-shadow:0 .12rem .4rem #17294420}
-#sheet .shelfMenu .shelfSort button.onFocus{background:#00837f;color:white;box-shadow:none!important}
+/* The whole display becomes the shelf: one large card per console. */
+#dialog:has(.shelfMenu){background:#e4eff6d9;backdrop-filter:blur(1.6rem)}
+#sheet:has(.shelfMenu){width:min(94vw,116rem);padding:0;overflow:visible;border:0;background:none;box-shadow:none;pointer-events:none}
+.shelfMenu{display:flex;flex-direction:column;align-items:center;gap:2.4rem}
+.shelfMenu button{pointer-events:auto}
+#sheet .shelfMenu h2{font-size:2.9rem;letter-spacing:-.11rem;line-height:1.2}
+.shelfCards{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,17.4rem);justify-content:center;gap:1.3rem}
+#sheet .shelfChoice{--tone:#b3c6d8;position:relative;display:flex;flex-direction:column;align-items:center;height:24rem;margin:0;padding:1.4rem 1rem 1.6rem;border-radius:2rem;text-align:center;background:linear-gradient(#fff,color-mix(in srgb,var(--tone) 78%,white));box-shadow:0 .7rem 1.6rem #2a486622;transition:scale .28s cubic-bezier(.21,1.63,.37,1),box-shadow .16s}
+#sheet .shelfChoice.gbc{--tone:#71d6c0}#sheet .shelfChoice.gba{--tone:#aaa2ea}#sheet .shelfChoice.n64{--tone:#82b0f0}#sheet .shelfChoice.favorites{--tone:#ff9ead}#sheet .shelfChoice.all{--tone:#ffdf86}
+.shelfMark{flex:1;min-height:0;width:100%;display:grid;place-items:center;margin-bottom:.9rem}
+.shelfMark .machine{width:100%;height:100%;min-height:0}
+.shelfMark>svg{width:7rem;height:7rem;fill:#f14158;stroke:none;filter:drop-shadow(0 .6rem .7rem #a51f3a40)}
+.shelfChoice b{font-size:1.42rem;font-weight:750;letter-spacing:-.03em;line-height:1.2}
+.shelfChoice small{margin-top:.25rem;font-size:1.12rem;font-weight:600;color:#40566d}
+.shelfChoice i{position:absolute;top:1rem;right:1rem;width:2.1rem;height:2.1rem;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:white}
+.shelfChoice i svg{width:1.2rem;height:1.2rem;stroke-width:3}
+#sheet .shelfChoice:hover{scale:1.02}
+#sheet .shelfChoice.onFocus{scale:1.045;z-index:1;box-shadow:0 0 0 .24rem white,0 0 0 .52rem #009f9b,0 1.5rem 2.8rem #2a486640!important}
+.shelfTools{display:flex;align-items:center;justify-content:center;gap:1rem;font-size:1.13rem;font-weight:650;color:#4c6075}
+.shelfSort{display:flex;gap:.3rem;padding:.35rem;border-radius:3rem;background:#ffffffb8}
+#sheet .shelfTools button{margin:0;height:3rem;padding:0 1.5rem;border-radius:3rem;background:none;font-size:1.13rem;font-weight:650;color:#4c6075;white-space:nowrap}
+#sheet .shelfTools .pill{height:3.7rem;margin-left:1.2rem;background:#ffffffb8}
+#sheet .shelfTools button:hover{background:white}
+#sheet .shelfTools .chosen{background:var(--ink);color:white}
+.shelfMenu #modalHints{margin:0}
+#sheet .shelfMenu .hint{background:none}
 #shelfBar+#scene:not(.projecting) #title{top:4.5%}
 #shelfBar+#scene:not(.projecting) #title h1{max-width:min(58vw,58rem);font-size:2.8rem;letter-spacing:-.1rem}
 #shelfBar:has(.clearQuery)+#scene:not(.projecting) #title h1{max-width:min(37vw,38rem)}

@@ -19,6 +19,7 @@ const paths={
  keys:"M2 5h20v14H2zM5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12h.1M8.5 12h.1M12 12h.1M15.5 12h.1M19 12h.1M8 15h8",
  full:"M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5",more:"M5 12h.1m6.8 0h.1m6.9 0h.1",
  down:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",up:"M12 16V4M7 9l5-5 5 5M4 16v5h16v-5",
+ disk:"M3 13h18v7H3zM3 13l3-9h12l3 9M7 16.5h.1M12 16.5h5",
  photo:"M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
  remove:"M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 5v6m4-6v6",
  edit:"M3 21l5-1L21 7l-4-4L4 16Zm11-15 4 4",

@@ -135,6 +135,13 @@ sealed partial class ConsoleWindow : Form
             string message = e.TryGetWebMessageAsString();
             if (switching) return;
             if (message == "data-info") { view.CoreWebView2.PostWebMessageAsString("data-path|" + dataPath); return; }
+            if (message == "space-info")
+            {
+                // Network folders have no drive letter. The page then omits the free space.
+                try { view.CoreWebView2.PostWebMessageAsString("space|" + new DriveInfo(Path.GetPathRoot(dataPath)).AvailableFreeSpace); }
+                catch (Exception) { }
+                return;
+            }
             if (message == "data-pick" || message == "data-open")
             {
                 BeginInvoke(new Action(delegate {

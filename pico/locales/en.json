@@ -270,5 +270,17 @@
  "Écran de la console": "Console screen",
  "{n} h {m} min": "{n} h {m} min",
  "{n} min": "{n} min",
- "Moins d’une minute": "Under 1 min"
+ "Moins d’une minute": "Under 1 min",
+ "Stockage": "Storage",
+ "Gérer l’espace": "Manage storage",
+ "Taille": "Size",
+ "Moins récents": "Oldest played",
+ "Jamais joué": "Never played",
+ "Calcul en cours…": "Calculating…",
+ "Libre sur le disque": "Free on disk",
+ "Retirer {n} jeu": "Remove {n} game",
+ "Retirer {n} jeux": "Remove {n} games",
+ "Coche les jeux à retirer": "Tick games to remove",
+ "Retirer {n} jeux ?": "Remove {n} games?",
+ "{n} libérés": "{n} freed"
 }

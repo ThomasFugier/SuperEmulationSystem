@@ -270,5 +270,17 @@
  "Écran de la console": "Pantalla de la consola",
  "{n} h {m} min": "{n} h {m} min",
  "{n} min": "{n} min",
- "Moins d’une minute": "Menos de un minuto"
+ "Moins d’une minute": "Menos de un minuto",
+ "Stockage": "Almacenamiento",
+ "Gérer l’espace": "Gestionar espacio",
+ "Taille": "Tamaño",
+ "Moins récents": "Menos recientes",
+ "Jamais joué": "Sin jugar",
+ "Calcul en cours…": "Calculando…",
+ "Libre sur le disque": "Libre en el disco",
+ "Retirer {n} jeu": "Quitar {n} juego",
+ "Retirer {n} jeux": "Quitar {n} juegos",
+ "Coche les jeux à retirer": "Marca los juegos que quitar",
+ "Retirer {n} jeux ?": "¿Quitar {n} juegos?",
+ "{n} libérés": "{n} liberados"
 }

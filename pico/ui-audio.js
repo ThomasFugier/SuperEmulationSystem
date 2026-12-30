@@ -108,9 +108,8 @@ const uiSound=(()=>{
    case "arrive":hit("air",.24,.92);hit("open",.24,.82,.2);break
    case "lift":hit("swipe",.24,1.2);hit("pick",.2,.8);break
    case "clip":
-    // A heavy stop, the latch, then the console waking up.
-    hit("body",.95,.52);hit("body",.6,.9,.012);hit("snap",.75,.8,.008)
-    hit("snap",.42,1.35,.11);hit("rise",.24,1.15,.1);hit("success",.2,1.2,.2)
+    // A solid stop and its latch.
+    hit("body",.72,.6);hit("snap",.55,.85,.008);hit("snap",.26,1.3,.09)
     break
    case "home":hit("fall",.23,.89,0,-.12);hit("glow",.21,1.14,.033,.12);break
    case "resume":hit("air",.25,.84,0,.12);hit("rise",.28,1.06,0,-.12);break

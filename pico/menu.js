@@ -1,7 +1,7 @@
 let page="home",modal=null,busy=false,focusIndex=0,lastPad=false,toastTimer,query="",pointerTimer
 const tabs=[["home","games","Jeux"],["systems","pad","Consoles"],["settings","settings","Réglages"]]
 // The grid and a game’s saves both belong to the Games tab.
-const section=p=>p==="list"||p==="saves"?"home":p
+const section=p=>p==="list"||p==="saves"?"home":p==="space"?"settings":p
 const duration=g=>g.seconds>=3600?msg("{n} h {m} min",Math.floor(g.seconds/3600),Math.floor(g.seconds/60%60)):g.seconds>=60?msg("{n} min",Math.floor(g.seconds/60)):g.seconds?msg("Moins d’une minute"):""
 const stamp=date=>new Date(date).toLocaleString(prefs.language,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})
 const selected=()=>library.find(g=>g.id===prefs.selected)||visibleGames()[0]
@@ -92,7 +92,7 @@ function show(next=libraryPage(),dir=0){
  $("shell").classList.toggle("sub",page!=="home")
  $("shell").classList.toggle("still",!prefs.animation)
  $("tabs").innerHTML=tabs.map(([id,n,t])=>'<button class="'+(id===active?"on":"")+'" data-act="tab:'+id+'">'+icon(n)+msg(t)+'</button>').join("")
- const pages={home:scene,list:browse,systems:consoles,saves:saves,settings:settings}
+ const pages={home:scene,list:browse,systems:consoles,saves:saves,space:space,settings:settings}
  $("stage").innerHTML=(inLibrary()?shelfBar():"")+pages[page]()
  observeCovers();drawDock();drawProjection()
  if(page==="home"){dragCart();focusAt(0)}
@@ -190,7 +190,7 @@ function settings(){
   row("opt:online","photo",msg("Jaquettes en ligne"),toggle(prefs.online,"Auto"))+
   row("language","globe",msg("Langue"),'<span>'+languages[prefs.language]+arrow+'</span>')+
   row("about","heart",msg("À propos de Super Emulation System")))
- const actions=pill("data","folder",msg("Dossier de données"))+'<small>v'+appVersion+'</small>'+(current?pill("eject","eject",msg("Éjecter")):"")+pill("exit","power",msg("Quitter SES"))
+ const actions=pill("data","folder",msg("Dossier de données"))+pill("space","disk",msg("Stockage"))+'<small>v'+appVersion+'</small>'+(current?pill("eject","eject",msg("Éjecter")):"")+pill("exit","power",msg("Quitter SES"))
  return '<section class="panel settings"><div class="bar"><h1>'+msg("Réglages")+'</h1>'+pill("full","full",msg("Plein écran"))+'</div><div class="settingsGroups">'+game+system+'</div><div class="settingsActions">'+actions+'</div></section>'
 }
 function dialog(title,detail,html,callback){

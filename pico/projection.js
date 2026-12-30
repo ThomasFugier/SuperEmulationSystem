@@ -47,12 +47,12 @@ function focusPass(canvas){
   vec2 s=(uv-.5)*2.,t=abs(s);
   // The rim of each lens bows inwards. Slow waves travel along it.
   float rim=t.x+.075*s.y*s.y;
-  float swell=sin(s.y*3.1+time*.9)+.55*sin(s.y*5.7-time*1.27+sign(s.x)*1.3);
+  float swell=sin(s.y*3.1+time*.3)+.55*sin(s.y*5.7-time*.41+sign(s.x)*1.3);
   float side=smoothstep(.42,1.,rim+.022*swell);
   vec2 q=vec2(open(t.x,k.x,focus),open(t.y,k.y,focus));
   float inside=(1.-smoothstep(1.,1.012,q.x))*(1.-smoothstep(1.,1.012,q.y));
   vec2 g=sign(s)*q;
-  g+=focus*side*vec2(.055*swell*sign(s.x)-.05*side*sign(s.x),.07*sin(s.x*4.+s.y*4.4-time*1.1));
+  g+=focus*side*vec2(.055*swell*sign(s.x)-.05*side*sign(s.x),.07*sin(s.x*4.+s.y*4.4-time*.35));
   vec2 at=clamp(g*.5+.5,.002,.998),p=at-.5;
   float edge=max(smoothstep(.15,.64,length(p)),side);
   float radius=focus*size.y*(.0062+.013*edge);
@@ -72,7 +72,7 @@ function focusPass(canvas){
   vec3 tint=mix(vec3(.32,.92,1.),vec3(.85,.62,1.),uv.x);
   c+=focus*(.17*glow*(1.-c)+.12*tint*edge);
   // Thin holographic bands drift across the curved sides.
-  float band=rim*7.5+.33*swell-time*.16;
+  float band=rim*7.5+.33*swell-time*.05;
   vec3 film=rainbow(band*.5+uv.y*.35);
   float line=pow(.5+.5*sin(band*6.28318),5.);
   c=mix(c,film,focus*side*(.17+.33*line));
@@ -130,6 +130,29 @@ function useSoftFocus(){
  }
  if(current&&!$("depth").hidden)drawProjection()
 }
+// A game that has not drawn anything yet is projected from its cover.
+async function projectCover(){
+ const {g,w,h}=current,face=document.createElement("canvas"),probe=document.createElement("canvas")
+ probe.width=16;probe.height=12
+ const sample=probe.getContext("2d")
+ sample.drawImage($("pixels"),0,0,16,12)
+ const {data}=sample.getImageData(0,0,16,12)
+ if(data.some((v,i)=>Math.abs(v-data[i%4])>12))return
+ face.width=w;face.height=h
+ const ctx=face.getContext("2d"),sky=ctx.createLinearGradient(0,0,w,h)
+ sky.addColorStop(0,"#dff6ff");sky.addColorStop(.5,systemGlow(g));sky.addColorStop(1,"#5f86b8")
+ ctx.fillStyle=sky;ctx.fillRect(0,0,w,h)
+ if(g.art){
+  const art=new Image()
+  art.src=g.art
+  try{
+   await art.decode()
+   const scale=Math.max(w/art.width,h/art.height)
+   ctx.drawImage(art,(w-art.width*scale)/2,(h-art.height*scale)/2,art.width*scale,art.height*scale)
+  }catch{}
+ }
+ lens.capture(face);lens.paint(1)
+}
 function drawProjection(){
  const depth=$("depth")
  depth.hidden=!$("hologram")
@@ -175,7 +198,7 @@ function settleFlight(){
  $("shell").hidden=playing
  if(playing)playHud.flat()
 }
-async function flyToGame(enter,fromSession=true){
+async function flyToGame(enter,fromSession=true,time=445){
  const game=$("game"),shell=$("shell")
  const projected=fromSession&&!!$("hologram")&&!$("depth").hidden
  if(flight?.projected&&projected&&flight.enter!==enter){
@@ -191,7 +214,7 @@ async function flyToGame(enter,fromSession=true){
  game.hidden=false;shell.hidden=false
  game.classList.add("flying")
  const job=flight={enter,projected,animations:[]}
- const duration=projected?445:280
+ const duration=projected?time:280
  function move(node,frames){
   const a=node.animate(frames,{duration,direction:enter?"reverse":"normal",fill:"both",easing:"cubic-bezier(.36,0,.2,1)"})
   job.animations.push(a)

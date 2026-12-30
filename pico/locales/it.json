@@ -270,5 +270,17 @@
  "Écran de la console": "Schermo della console",
  "{n} h {m} min": "{n} h {m} min",
  "{n} min": "{n} min",
- "Moins d’une minute": "Meno di un minuto"
+ "Moins d’une minute": "Meno di un minuto",
+ "Stockage": "Archiviazione",
+ "Gérer l’espace": "Gestisci spazio",
+ "Taille": "Dimensione",
+ "Moins récents": "Meno recenti",
+ "Jamais joué": "Mai giocato",
+ "Calcul en cours…": "Calcolo in corso…",
+ "Libre sur le disque": "Libero sul disco",
+ "Retirer {n} jeu": "Rimuovi {n} gioco",
+ "Retirer {n} jeux": "Rimuovi {n} giochi",
+ "Coche les jeux à retirer": "Seleziona i giochi da rimuovere",
+ "Retirer {n} jeux ?": "Rimuovere {n} giochi?",
+ "{n} libérés": "{n} liberati"
 }

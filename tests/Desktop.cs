@@ -75,6 +75,9 @@ sealed partial class ConsoleWindow
                 if (dataPath == DataFolder.Default) throw new Exception("Custom location not active");
                 File.AppendAllText(log, "Profile persistence and auto-save OK\n");
             }
+            await view.CoreWebView2.ExecuteScriptAsync("openSpace()");
+            await WaitFor("spaceFree > 0 && selected().size > 0 && !measuring");
+            await view.CoreWebView2.ExecuteScriptAsync("show()");
             await view.CoreWebView2.ExecuteScriptAsync("launch(selected());insertion?.clip()");
             await WaitFor("playing && current.core && current.frame > 4");
             await view.CoreWebView2.ExecuteScriptAsync("checkpoint(1)");

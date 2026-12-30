@@ -270,5 +270,17 @@
   "Écran de la console": "本体画面",
   "{n} h {m} min": "{n}時間{m}分",
   "{n} min": "{n}分",
-  "Moins d’une minute": "1分未満"
+  "Moins d’une minute": "1分未満",
+ "Stockage": "ストレージ",
+ "Gérer l’espace": "容量を管理",
+ "Taille": "サイズ",
+ "Moins récents": "最近遊んでいない",
+ "Jamais joué": "未プレイ",
+ "Calcul en cours…": "計算中…",
+ "Libre sur le disque": "ディスクの空き",
+ "Retirer {n} jeu": "{n}本を削除",
+ "Retirer {n} jeux": "{n}本のゲームを削除",
+ "Coche les jeux à retirer": "削除するゲームを選択",
+ "Retirer {n} jeux ?": "{n}本のゲームを削除しますか？",
+ "{n} libérés": "{n}を解放しました"
 }

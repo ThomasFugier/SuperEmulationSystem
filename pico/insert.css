@@ -1,8 +1,6 @@
 /* The clip scene: cartridge in the air, console below, one obvious gesture. */
 #insertion{position:fixed;inset:0;z-index:10;box-shadow:0 0 0 3rem #dceaf4;overflow:hidden;isolation:isolate;touch-action:none;background:radial-gradient(ellipse 62% 74% at 50% 46%,color-mix(in srgb,var(--glow) 66%,white),transparent),linear-gradient(155deg,#d3eaf5,#eef3f6 55%,#d6e6f2)}
 #insertion:before{content:"";position:absolute;inset:0;background:radial-gradient(#415d7c26 .065rem,transparent .085rem) 50% 50%/.97rem .97rem;mask-image:radial-gradient(ellipse at 50% 45%,transparent 25%,#000 80%)}
-.insertRays{position:absolute;top:42%;left:50%;width:150vmax;height:150vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffffff70 0 7deg,transparent 7deg 20deg);mask-image:radial-gradient(#000 4%,transparent 42%);animation:insertRays 46s linear infinite;transition:opacity .2s}
-@keyframes insertRays{to{rotate:360deg}}
 .insertTitle{position:absolute;top:3.4rem;left:10%;right:10%;text-align:center}
 .insertTitle h2{font-size:2.7rem;line-height:1.2;letter-spacing:-.09rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .insertTitle span{font-size:1.14rem;font-weight:600;color:#566379}
@@ -38,9 +36,7 @@
 #insertion:is(.near,.going) .insertGuide,.going :is(.insertPrompt,.insertBack){opacity:0;pointer-events:none}
 .insertBack{position:absolute;right:3.8vw;bottom:1.7rem;font-weight:600;font-size:1.09rem;color:#36475f;border-radius:2rem;padding:.44rem .68rem;transition:opacity .13s}
 .insertBack:hover{background:#fff}
-.insertBeam{position:absolute;bottom:10rem;left:50%;width:calc(var(--slot) + 6rem);height:75vh;transform:translateX(-50%);transform-origin:50% 100%;opacity:0;pointer-events:none;background:linear-gradient(to top,#fff,color-mix(in srgb,var(--glow) 55%,white) 30%,transparent);clip-path:polygon(16% 100%,84% 100%,100% 0,0 0);filter:blur(.9rem)}
 .insertBurst{position:absolute;left:50%;width:0;height:0;pointer-events:none;z-index:2}
 .insertBurst b{position:absolute;width:calc(var(--slot) + 8rem);height:7.5rem;border:.45rem solid #fff;border-radius:50%;box-shadow:0 0 1.6rem #35d5cf,inset 0 0 1.4rem #35d5cf80}
 .insertBurst i{position:absolute;width:1.15rem;height:1.15rem;margin:-.57rem;clip-path:polygon(40% 0,60% 0,65% 35%,100% 40%,100% 60%,65% 65%,60% 100%,40% 100%,35% 65%,0 60%,0 40%,35% 35%);background:#00bfb1}
 .insertBurst i:nth-child(3n){background:#ffbc28}.insertBurst i:nth-child(3n+1){background:#ff5865}
-.insertFlash{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 88%,#fff 30%,color-mix(in srgb,var(--glow) 40%,white))}

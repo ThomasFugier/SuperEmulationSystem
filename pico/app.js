@@ -7,6 +7,7 @@ function candidates(){
  if(!modal&&$("stage").querySelector(".welcome"))return [...$("stage").querySelectorAll(".welcome button")]
  if(!modal&&parent.querySelector(".emptyShelf"))return [...parent.querySelectorAll(".emptyShelf button")]
  if(!modal&&page==="saves")return saveCandidates()
+ if(!modal&&page==="space")return spaceCandidates()
  if(!modal&&page==="list")return [...$("grid").children]
  if(!modal&&page!=="home")return [...parent.querySelectorAll(".grid button,.console,.stack button,.settingsActions button"),...parent.querySelectorAll(".bar button")]
  if(!modal&&$("sessionActions"))return [...$("sessionActions").children]
@@ -47,6 +48,7 @@ function homeKeys(e){
 }
 function moveSelection(e){
  if(page==="saves")return moveSaves(e)
+ if(page==="space")return moveSpace(e)
  const nodes=candidates(),i=focusIndex,dir=e&80?-1:1,horizontal=e&192
  if(page==="settings"&&horizontal){
   if(focusNode?.dataset.act.startsWith("opt:"))return act(focusNode.dataset.act,dir)
@@ -89,6 +91,7 @@ function navigate(e){
  if(e&(1026|262144)){
   if(inLibrary()&&!sessionHome()&&query)return act("clear")
   if(page==="saves")leaveSaves()
+  else if(page==="space")leaveSpace()
   else if(inLibrary()&&($("shelfBar")?.contains(focusNode)||$("tabs").contains(focusNode)))focusAt(focusIndex)
   else if(page==="list"&&$("actions").contains(focusNode))focusAt(focusIndex)
   else if(page==="list"){uiSound("back");show("home")}
@@ -137,6 +140,10 @@ async function dispatch(s,dir){
   show(key==="home"?lastShelf:key)
   break
  case "saves":openSaves();break
+ case "space":openSpace();break
+ case "mark":markGame(key);break
+ case "weigh":spaceOrder=key;uiSound("tick");show("space");focusOn($("stage").querySelector('[data-act="'+s+'"]'));break
+ case "free":freeSpace();break
  case "layout":switchLayout(key);break
  case "clear":query="";uiSound("back");show(page);break
  case "go":cycle(n);break
@@ -188,7 +195,7 @@ async function dispatch(s,dir){
   break
  }
  case "remove":ask(msg("Retirer ce jeu ?"),msg("Tes sauvegardes seront conservées. Tu pourras réimporter la même cartouche à tout moment."),async()=>{
-  await removeGame(g);if(current?.g===g)release()
+  await removeGames([g]);if(current?.g===g)release()
   if(!library.length){prefs.filter="all";query=""}
   show(inLibrary()?page:libraryPage());remember();toast(msg("Jeu retiré"))
  });break

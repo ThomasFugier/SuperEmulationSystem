@@ -270,5 +270,17 @@
  "Écran de la console": "Konsolenbildschirm",
  "{n} h {m} min": "{n} Std. {m} Min.",
  "{n} min": "{n} Min.",
- "Moins d’une minute": "Weniger als eine Minute"
+ "Moins d’une minute": "Weniger als eine Minute",
+ "Stockage": "Speicher",
+ "Gérer l’espace": "Speicher verwalten",
+ "Taille": "Größe",
+ "Moins récents": "Lange nicht gespielt",
+ "Jamais joué": "Nie gespielt",
+ "Calcul en cours…": "Wird berechnet…",
+ "Libre sur le disque": "Frei auf dem Laufwerk",
+ "Retirer {n} jeu": "{n} Spiel entfernen",
+ "Retirer {n} jeux": "{n} Spiele entfernen",
+ "Coche les jeux à retirer": "Spiele zum Entfernen wählen",
+ "Retirer {n} jeux ?": "{n} Spiele entfernen?",
+ "{n} libérés": "{n} freigegeben"
 }

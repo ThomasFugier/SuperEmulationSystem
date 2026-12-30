@@ -47,28 +47,22 @@ function shelfBar(){
 }
 function collectionPicker(){
  const count=s=>library.filter(g=>s==="all"||(s==="favorites"?g.star:g.system===s)).length
- const mark=s=>systems[s]?machine(s):icon(s==="favorites"?"heart":"grid")
  // Skip consoles without games, but always show where the player is.
- const groups=collections.filter(s=>s==="all"||s===prefs.filter||count(s)).map(s=>
-  '<button class="shelfChoice'+(s===prefs.filter?' chosen':"")+'" data-act="filter:'+s+'"><span class="shelfMark">'+mark(s)+'</span><b>'+collectionName(s)+'</b><small>'+count(s)+'</small></button>').join("")
+ const groups=collections.filter(s=>s==="all"||s===prefs.filter||count(s)).map(s=>{
+  const n=count(s)
+  return '<button class="shelfChoice '+s+(s===prefs.filter?" chosen":"")+'" data-act="filter:'+s+'"><span class="shelfMark">'+(s==="favorites"?icon("heart"):machine(s))+'</span><b>'+collectionName(s)+'</b><small>'+msg(n===1?"{n} jeu":"{n} jeux",n)+'</small>'+(s===prefs.filter?'<i>'+icon("check")+'</i>':"")+'</button>'
+ }).join("")
  const sorts=Object.keys(orders).map(key=>'<button class="'+(prefs.sort===key?"chosen":"")+'" data-act="sort:'+key+'">'+msg(orders[key])+'</button>').join("")
- const anchor=$("shelfBar").firstElementChild.getBoundingClientRect()
- openDialog('<div class="shelfMenu">'+groups+'<h3>'+msg("Trier par")+'</h3><div class="shelfSort">'+sorts+'</div></div>',{shelf:true})
+ openDialog('<div class="shelfMenu"><h2>'+msg("Bibliothèque")+'</h2><div class="shelfCards">'+groups+'</div><div class="shelfTools"><span>'+msg("Trier par")+'</span><div class="shelfSort">'+sorts+'</div>'+pill("space","disk",msg("Gérer l’espace"))+'</div><div id="modalHints"></div></div>',{shelf:true})
  $("sheet").setAttribute("aria-label",msg("Bibliothèque"))
- $("sheet").style.setProperty("--x",anchor.left+"px")
- $("sheet").style.setProperty("--y",anchor.bottom+"px")
  focusOn($("sheet").querySelector(".shelfChoice.chosen"))
 }
+// One row of consoles, one row of tools below.
 function moveShelfMenu(e){
- const choices=[...$("sheet").querySelectorAll(".shelfChoice")],sorts=[...$("sheet").querySelectorAll(".shelfSort button")]
- const dir=e&80?-1:1,row=choices.indexOf(focusNode),sort=sorts.indexOf(focusNode)
- if(e&192){
-  if(sort>=0)focusOn(sorts[(sort+dir+sorts.length)%sorts.length])
-  return
- }
- const chosen=sorts.find(b=>b.classList.contains("chosen"))||sorts[0]
- if(sort>=0)focusOn(dir<0?choices.at(-1):choices[0])
- else focusOn(choices[row+dir]||chosen)
+ const cards=[...$("sheet").querySelectorAll(".shelfChoice")],tools=[...$("sheet").querySelectorAll(".shelfTools button")]
+ const row=cards.includes(focusNode)?cards:tools
+ if(e&192)return focusOn(row[(row.indexOf(focusNode)+(e&64?-1:1)+row.length)%row.length])
+ focusOn((row===cards?tools:cards).find(b=>b.classList.contains("chosen"))||cards[0])
 }
 function emptyShelf(){
  const clear=query?'clear':'filter:all'
@@ -91,7 +85,7 @@ function gameDetails(game){
  const paused=current?.g===game
  const time=duration(game)
  const status=paused?icon("pause")+msg("En pause"):saved?icon("save")+msg("Reprise auto")+" · "+stamp(saved.date):""
- const metadata=[status,time?icon("clock")+time:""].filter(Boolean).map(item=>'<span>'+item+'</span>').join("")
+ const metadata=[status,time?icon("clock")+time:"",game.size?icon("disk")+weight(game.size):""].filter(Boolean).map(item=>'<span>'+item+'</span>').join("")
  openDialog('<div class="gameDetails" style="--glow:'+systemGlow(game)+'"><div class="detailsVisual" aria-hidden="true">'+
   '<div class="detailsCart">'+cart(game)+'</div></div><div class="detailsContent"><div class="detailsSystem">'+
   machine(game.system)+esc(systems[game.system])+'</div><h2>'+esc(game.title)+'</h2>'+
@@ -120,17 +114,17 @@ function paintCover(img,art){
 }
 function observeCovers(){
  coverObserver?.disconnect();coverObserver=null
- const grid=$("grid")
+ const grid=$("grid")||$("spaceList")
  if(!grid)return
  const covers=new Map(library.map(g=>[g.id,gridImage(g)]))
  coverObserver=new IntersectionObserver(entries=>{
   for(const entry of entries){
    const img=entry.target
    if(!img.isConnected)continue
-   paintCover(img,entry.isIntersecting&&covers.get(img.closest("button").dataset.act.slice(5)))
+   paintCover(img,entry.isIntersecting&&covers.get(img.closest("button").dataset.act.split(":")[1]))
   }
  },{root:grid,rootMargin:"65% 0px"})
- grid.querySelectorAll(".face>img").forEach(img=>coverObserver.observe(img))
+ grid.querySelectorAll(":is(.face,.spaceCover)>img:not(.machine)").forEach(img=>coverObserver.observe(img))
 }
 function readTile(node){
  const g=library.find(g=>g.id===node.dataset.act.slice(5))

@@ -30,9 +30,9 @@ const menuMotion=(()=>{
  function focus(node){
   if(!node||node.matches("#heroCart,.neighbor,#hologram,#dock"))return
   if(node.id==="receiver")return pop(node.querySelector(".center"),.83)
-  if(node.matches(".gameTile,.saveSlot,.console")){
+  if(node.matches(".gameTile,.saveSlot,.console,.shelfChoice")){
    play(node,[{transform:"translateY(.18rem) scale(.958)"},{transform:"none"}],270)
-   const image=node.querySelector(".machine,.face>img,.face>.cart,.saveShot>svg")
+   const image=node.querySelector(".machine,.face>img,.face>.cart,.saveShot>svg,.shelfMark>svg")
    play(image,[{transform:"translateY(.2rem) scale(.95)"},{transform:"none"}],340)
   }else if(node.matches(".row,.editTitle")){
    play(node,[{transform:"translateX(-.36rem)"},{transform:"none"}],255)
@@ -41,7 +41,7 @@ const menuMotion=(()=>{
  }
  function press(node){
   if(!node||node.disabled||!allowed()||node.matches("#heroCart,.neighbor,#receiver,#dock,#hologram"))return
-  const depth=node.matches(".row,.editTitle,.saveHero,.saveSlot,.gameTile,.ejectChoice") ? .966 : .88
+  const depth=node.matches(".row,.editTitle,.saveHero,.saveSlot,.gameTile,.ejectChoice,.shelfChoice,.spaceRow") ? .966 : .88
   pop(node,depth,240)
  }
  // Only measure visible rows. A library may contain thousands of titles.
@@ -166,8 +166,8 @@ const menuMotion=(()=>{
    const index=p=>tabs.findIndex(t=>t[0]===section(p))
    const dir=Math.sign(index(page)-index(s.before.page))
    const stage=$("stage")
-   enter(stage.querySelector(".bar,.savesHead,.emptyShelf,.welcome"),dir*.85,.35)
-   for(const [i,b] of stage.querySelectorAll(".console,.saveFrame,.saveSlot").entries())enter(b,dir*.75,1.1,30*i)
+   enter(stage.querySelector(".bar,.savesHead,.spaceHead,.emptyShelf,.welcome"),dir*.85,.35)
+   for(const [i,b] of stage.querySelectorAll(".console,.saveFrame,.saveSlot,.spaceSummary").entries())enter(b,dir*.75,1.1,30*i)
    for(const [i,group] of stage.querySelectorAll(".stack,.settingsActions,.saveTools").entries())enter(group,dir*1.25,1.1,28+i*38)
   }
   if(s.changed)pop($("shelfBar")?.querySelector(".swap kbd"),.64)
@@ -181,6 +181,7 @@ const menuMotion=(()=>{
   if($("sample"))enter($("sample"),-.6,1,55)
   const cartridge=$("sheet").querySelector(".detailsCart")
   if(cartridge)enter(cartridge,-1.15,.85,55)
+  for(const [i,card] of $("sheet").querySelectorAll(".shelfChoice").entries())enter(card,0,2.4,i*28)
  }
  function hideSheet(soft){
   const dialog=$("dialog"),sheet=$("sheet")

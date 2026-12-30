@@ -81,14 +81,14 @@ async function readROM(file){
  const name=(ref?.[0]||file.name.replace(/\.[^.]+$/,"")).replace(/\s+\(.*/,"").replace(/_/g," ").trim().slice(0,100)
  const previous=await read("removed:"+id)
  const g=previous||{id,system,title:name||msg("Sans titre"),art:"",crc,slots:{},seconds:0}
- g.added=Date.now()
+ g.added=Date.now();g.size=bytes.length
  await batch([["rom:"+id,bytes],[gameKey(g),g],["removed:"+id,null],["index",[...library.map(x=>x.id),id]]])
  library.push(g)
  return g
 }
-async function removeGame(g){
- const rest=library.filter(x=>x.id!==g.id)
- await batch([["index",rest.map(x=>x.id)],["rom:"+g.id,null],[gameKey(g),null],["removed:"+g.id,g]])
+async function removeGames(games){
+ const rest=library.filter(x=>!games.includes(x))
+ await batch([["index",rest.map(x=>x.id)],...games.flatMap(g=>[["rom:"+g.id,null],[gameKey(g),null],["removed:"+g.id,g]])])
  library=rest
 }
 async function picture(blob){

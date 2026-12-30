@@ -7,11 +7,11 @@ function openInsertion(g,dropped){
  stage.id="insertion"
  stage.className=g.system
  stage.style.setProperty("--glow",systemGlow(g))
- stage.innerHTML='<div class="insertRays" aria-hidden="true"></div><div class="insertTitle"><h2>'+esc(g.title)+'</h2><span>'+systems[g.system]+'</span></div>'+
+ stage.innerHTML='<div class="insertTitle"><h2>'+esc(g.title)+'</h2><span>'+systems[g.system]+'</span></div>'+
   '<div class="insertConsole"><i class="insertSlot"></i><i class="insertLight"></i><button type="button" class="insertPrompt"><kbd></kbd><span><b>'+msg("Insérer la cartouche")+'</b><small>'+msg("ou glisse-la vers le bas")+'</small></span></button></div>'+
-  '<div class="insertGuide" aria-hidden="true">'+icon("next").repeat(3)+'</div><div class="insertBeam"></div>'+
+  '<div class="insertGuide" aria-hidden="true">'+icon("next").repeat(3)+'</div>'+
   '<div class="insertBay"><div class="insertCart" role="button" aria-label="'+msg("Insérer la cartouche")+'"><div class="insertFloat">'+cart(g)+'</div></div></div>'+
-  '<button type="button" class="hint insertBack"></button><div class="insertFlash"></div>'
+  '<button type="button" class="hint insertBack"></button>'
  $("notice").textContent=""
  document.body.append(stage)
  const find=s=>stage.querySelector(s)
@@ -60,31 +60,26 @@ function openInsertion(g,dropped){
   pad?.vibrationActuator?.playEffect?.("dual-rumble",{duration,strongMagnitude:strong,weakMagnitude:weak}).catch(()=>{})
  }
  function burst(){
-  const box=deck.getBoundingClientRect(),slot=find(".insertSlot").getBoundingClientRect()
+  const slot=find(".insertSlot").getBoundingClientRect()
   const layer=document.createElement("div")
   layer.className="insertBurst"
   layer.style.top=slot.top+slot.height*.6+"px"
   stage.append(layer)
-  for(let i=0;i<2;i++){
-   const ring=document.createElement("b")
-   layer.append(ring)
-   animate(ring,[{opacity:.95,transform:"translate(-50%,-50%) scale(.35)"},{opacity:0,transform:"translate(-50%,-50%) scale("+(1.75+i*.7)+")"}],{duration:430+i*130,delay:i*55,easing:"cubic-bezier(.12,.75,.3,1)",fill:"both"})
-  }
-  for(let i=0;i<26;i++){
+  const ring=document.createElement("b")
+  layer.append(ring)
+  animate(ring,[{opacity:.8,transform:"translate(-50%,-50%) scale(.5)"},{opacity:0,transform:"translate(-50%,-50%) scale(1.45)"}],{duration:420,easing:"cubic-bezier(.12,.75,.3,1)",fill:"both"})
+  for(let i=0;i<10;i++){
    const spark=document.createElement("i"),side=i%2?1:-1
    layer.append(spark)
-   const x=side*slot.width*(.3+Math.random()*.24),dx=side*rem*(3+Math.random()*17),dy=-rem*(5+Math.random()*17)
-   const size=.55+Math.random()*.9
+   const x=side*slot.width*(.3+Math.random()*.24),dx=side*rem*(2+Math.random()*8),dy=-rem*(3+Math.random()*7)
+   const size=.5+Math.random()*.4
    animate(spark,[
     {opacity:1,transform:"translate("+x+"px,0) scale("+size+")",easing:"cubic-bezier(.12,.7,.4,1)"},
     {opacity:1,transform:"translate("+(x+dx*.75)+"px,"+dy+"px) rotate("+side*150+"deg) scale("+size+")",offset:.5,easing:"cubic-bezier(.5,0,.9,.6)"},
-    {opacity:0,transform:"translate("+(x+dx)+"px,"+(dy+rem*13)+"px) rotate("+side*330+"deg) scale("+size*.3+")"}
-   ],{duration:560+Math.random()*260,fill:"both"})
+    {opacity:0,transform:"translate("+(x+dx)+"px,"+(dy+rem*7)+"px) rotate("+side*330+"deg) scale("+size*.3+")"}
+   ],{duration:460+Math.random()*160,fill:"both"})
   }
-  const k=Math.min(1,box.width/900)*rem
-  animate(stage,[0,.85,-.55,.32,-.16,0].map(v=>({transform:"translate("+v*k*.35+"px,"+v*k+"px)"})),{duration:300,easing:"linear"})
-  animate(deck,[{transform:"translate(-50%,0)"},{transform:"translate(-50%,1.5rem) scale(1.03,.95)",offset:.16},{transform:"translate(-50%,-.55rem) scale(.99,1.02)",offset:.52},{transform:"translate(-50%,0)"}],{duration:420,easing:"ease-out"})
-  animate(find(".insertBeam"),[{opacity:0,transform:"translateX(-50%) scale(.7,0)"},{opacity:.95,transform:"translateX(-50%) scale(1,1)",offset:.28},{opacity:0,transform:"translateX(-50%) scale(1.25,1.08)"}],{duration:620,easing:"ease-out"})
+  animate(deck,[{transform:"translate(-50%,0)"},{transform:"translate(-50%,.75rem) scale(1.012,.98)",offset:.2},{transform:"translate(-50%,0)"}],{duration:320,easing:"ease-out"})
  }
  async function clip(){
   if(state==="clip"||state==="closed"||drag?.held)return
@@ -97,21 +92,19 @@ function openInsertion(g,dropped){
   const pressed=y>contact*.4,down=Math.max(90,165*(seat-y)/seat)
   if(!pressed){
    uiSound("lift")
-   await animate(body,[{transform:vector(y)},{transform:vector(y-rem*3.1,1.05,.96)}],{duration:165,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"}).finished
+   await animate(body,[{transform:vector(y)},{transform:vector(y-rem*1.5,1.02,.985)}],{duration:140,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"}).finished
   }
-  const top=pressed?y:y-rem*3.1
-  await animate(body,[{transform:pressed?vector(y):vector(top,1.05,.96)},{transform:vector(seat,.95,1.09)}],{duration:down,easing:"cubic-bezier(.62,.02,.95,.62)",fill:"forwards"}).finished
-  uiSound("clip");rumble(1,.8,110)
+  const top=pressed?y:y-rem*1.5
+  await animate(body,[{transform:pressed?vector(y):vector(top,1.02,.985)},{transform:vector(seat,.98,1.035)}],{duration:down,easing:"cubic-bezier(.62,.02,.95,.62)",fill:"forwards"}).finished
+  uiSound("clip");rumble(.8,.6,90)
   stage.classList.add("seated")
   burst()
   y=seat;place()
-  setTimeout(()=>rumble(.15,.55,120),150)
   for(const a of body.getAnimations())a.cancel()
   await animate(body,[
-   {transform:vector(seat+rem*1.35,1.075,.9),easing:"cubic-bezier(.2,.7,.4,1)"},
-   {transform:vector(seat-rem*.85,.98,1.035),offset:.4,easing:"cubic-bezier(.4,0,.5,1)"},
-   {transform:vector(seat+rem*.2,1.01,.99),offset:.72},{transform:vector(seat)}
-  ],{duration:400}).finished
+   {transform:vector(seat+rem*.6,1.025,.965),easing:"cubic-bezier(.2,.7,.4,1)"},
+   {transform:vector(seat-rem*.25,.995,1.01),offset:.5,easing:"ease-in-out"},{transform:vector(seat)}
+  ],{duration:290}).finished
   landed()
  }
  function cancel(){
@@ -167,10 +160,13 @@ function openInsertion(g,dropped){
    if(edge&(2|1024|262144))cancel()
    else if(edge&33)void clip()
   },
+  // The console sinks to the dock and uncovers the hologram behind the scene.
   async leave(){
-   uiSound("resume")
-   animate(find(".insertFlash"),[{opacity:0},{opacity:.8}],{duration:170,easing:"ease-in",fill:"forwards"})
-   await animate(stage,[{opacity:1},{opacity:1,offset:.38},{opacity:0}],{duration:430,easing:"ease-in-out",fill:"forwards"}).finished.catch(()=>{})
+   const sink={duration:400,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"}
+   animate(deck,[{transform:"translate(-50%,0)"},{transform:"translate(-50%,8rem)"}],sink)
+   animate(bay,[{transform:"none"},{transform:"translateY(8rem)"}],sink)
+   animate(find(".insertTitle"),[{opacity:1},{opacity:0}],{duration:110,fill:"forwards"})
+   await animate(stage,[{opacity:1},{opacity:0}],{...sink,easing:"ease-in-out"}).finished.catch(()=>{})
   },
   close(){
    if(state==="closed")return

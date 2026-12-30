@@ -86,6 +86,17 @@ async function launch(g,n=0,dropped=null){
   g.last=Date.now();prefs.selected=g.id
   saveMeta(g).catch(storageError);remember()
   core.audio=context;core.audioUnlocked=true;core.volume=prefs.volume/100
+  // A new cartridge appears as a hologram in the menu, then the view dives into it.
+  const projected=!!stage&&canAnimate()
+  if(projected){
+   drawGame()
+   $("shell").classList.add("launching")
+   show("home");menuMotion.clear()
+   await projectCover()
+   await stage.leave()
+   stage.close()
+   await new Promise(ok=>setTimeout(ok,260))
+  }
   playing=true
   $("wash").hidden=!prefs.sides
   $("game").hidden=false
@@ -93,11 +104,8 @@ async function launch(g,n=0,dropped=null){
   $("notice").textContent=$("playNotice").textContent=""
   view3D.select()
   drawGame()
-  if(same)uiSound("resume")
-  if(stage){
-   $("shell").hidden=true
-   await stage.leave()
-  }else await flyToGame(true,same)
+  if(same||projected)uiSound("resume")
+  await flyToGame(true,same||projected,projected?640:undefined)
   if(!playing)return
   lastFrame=performance.now();clock=0;pendingKeys=0;current.startFrames=0;saveAt=lastFrame+12000;block=input()
   if(context.state==="suspended")setTimeout(()=>{if(playing&&context.state==="suspended")toast(msg("Clique pour activer le son"))},400)
@@ -107,6 +115,7 @@ async function launch(g,n=0,dropped=null){
   warnUser([msg("Impossible de lire la sauvegarde"),msg("Point de reprise incompatible")].includes(err.message)?err.message:msg("Cette cartouche n’a pas pu démarrer"))
  }finally{
   stage?.close()
+  $("shell").classList.remove("launching")
   busy=false
  }
 }
