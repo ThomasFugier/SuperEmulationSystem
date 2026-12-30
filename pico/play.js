@@ -172,7 +172,7 @@ function home(saves=false){
 }
 function run(now,keys,edge){
  if(edge&(1024|262144)){home();return}
- if(edge&32768)view3D.toggle()
+ if(edge&32768)view3D.nextView()
  if(edge&8192)checkpoint(1).then(()=>{uiSound("success");toast(msg("Point {n} enregistré",1),"✓")}).catch(storageError)
  if(edge&16384){
   if(current.g.slots[1]){home(true);loadPoint(1)}else warnUser(msg("Le point 1 est vide"))

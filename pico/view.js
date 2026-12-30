@@ -1,7 +1,7 @@
 // The emulator always writes the same small canvas. A camera change never resets
 // the core and its save previews never contain the surrounding console.
 const view3D=(()=>{
- let renderer,scene,camera,model,system,unsupported=false
+ let renderer,scene,camera,model,system,photo,unsupported=false
  let zoom=0,from=0,started=0,stickHeld=false
  let lastWheel=0,wheelDirection=0
  const zoomStops=[0,.75,1]
@@ -48,16 +48,19 @@ const view3D=(()=>{
   updateTools()
   if(!prefs.consoleMode)return playHud.flat()
   try{
-   if(!renderer)start()
-   if(!model||current.g.system!==system){
-    if(model){scene.remove(model.root);model.dispose();model=null}
-    system=current.g.system
-    model=modelFor(system,$("pixels"))
-    scene.add(model.root)
-   }
-   zoom=from=prefs.cameraZoom
+   build()
    lastFrame=performance.now()
   }catch(err){fallback(err)}
+ }
+ function build(){
+  if(!renderer)start()
+  if(!model||current.g.system!==system){
+   if(model){scene.remove(model.root);model.dispose();model=null}
+   system=current.g.system
+   model=modelFor(system,$("pixels"))
+   scene.add(model.root)
+  }
+  zoom=from=prefs.cameraZoom
  }
  function updateTools(){
   const mode=prefs.consoleMode
@@ -84,9 +87,21 @@ const view3D=(()=>{
   from=zoom;started=performance.now()
   prefs.cameraZoom=target
   uiSound("zoom",target)
-  showZoom();playHud.wake();remember()
+  updateTools();playHud.wake();remember()
  }
  function switchZoom(){move(zoomStep(1,true))}
+ // A controller has a single view button. It walks through every view in turn:
+ // the game alone, the whole console, 75%, then the console's screen.
+ function nextView(){
+  if(!padActive)return toggle()
+  if(prefs.consoleMode&&prefs.cameraZoom<1)return move(zoomStep(1))
+  if(!prefs.consoleMode)prefs.cameraZoom=0
+  toggle()
+ }
+ function nextLabel(){
+  if(padActive&&prefs.consoleMode&&prefs.cameraZoom<1)return zoomLabel(zoomStep(1))
+  return msg(prefs.consoleMode?"Jeu seul":"Console 3D")
+ }
  function setStick(y){
   if(Math.abs(y)<.32)stickHeld=false
   if(stickHeld||Math.abs(y)<.58)return
@@ -94,33 +109,59 @@ const view3D=(()=>{
   move(zoomStep(y<0?1:-1))
  }
  function frame(mask){
-  if(!prefs.consoleMode||!playing||!model)return
+  // During a launch the hologram draws the console itself, through picture().
+  if(!prefs.consoleMode||!playing||!model||preview&&!flight)return
   try{
    // Only the transition interpolates. Neither input nor settings can stop midway.
    if(zoom!==prefs.cameraZoom){
     const t=canAnimate()?Math.min(1,(performance.now()-started)/260):1
     zoom=t===1?prefs.cameraZoom:from+(prefs.cameraZoom-from)*t*t*(3-2*t)
    }
-   const w=Math.round(innerWidth*devicePixelRatio),h=Math.round(innerHeight*devicePixelRatio)
-   if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false)
-   const {W,H,sy,sw,sh}=model
-   const aspect=innerWidth/innerHeight
-   // Look straight along -Z. Only the camera position changes, never the pose.
-   const far=Math.max(H*1.155,W/aspect*1.225)
-   const near=Math.max(sh,sw/aspect)
-   // A screen at 75% of the maximum size needs 4/3 the viewing distance.
-   const middle=Math.min(far,near/.75)
-   const viewHeight=zoom<=.75
-    ?far+(middle-far)*(zoom/.75)
-    :middle+(near-middle)*((zoom-.75)/.25)
-   const center=-sy*Math.min(1,zoom/.75)
-   camera.position.set(0,center,1+viewHeight/(2*Math.tan(camera.fov*Math.PI/360)))
-   camera.aspect=aspect;camera.updateProjectionMatrix()
-   model.glass.material.opacity=1-.93*zoom
-   model.update(mask)
-   renderer.render(scene,camera)
+   render(mask,$("pixels"))
    playHud.project(model,camera)
   }catch(err){fallback(err)}
+ }
+ function render(mask,face){
+  const w=Math.round(innerWidth*devicePixelRatio),h=Math.round(innerHeight*devicePixelRatio)
+  if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false)
+  const {W,H,sy,sw,sh}=model
+  const aspect=innerWidth/innerHeight
+  // Look straight along -Z. Only the camera position changes, never the pose.
+  const far=Math.max(H*1.155,W/aspect*1.225)
+  const near=Math.max(sh,sw/aspect)
+  // A screen at 75% of the maximum size needs 4/3 the viewing distance.
+  const middle=Math.min(far,near/.75)
+  const viewHeight=zoom<=.75
+   ?far+(middle-far)*(zoom/.75)
+   :middle+(near-middle)*((zoom-.75)/.25)
+  const center=-sy*Math.min(1,zoom/.75)
+  camera.position.set(0,center,1+viewHeight/(2*Math.tan(camera.fov*Math.PI/360)))
+  camera.aspect=aspect;camera.updateProjectionMatrix()
+  model.glass.material.opacity=1-.93*zoom
+  model.update(mask,face)
+  renderer.render(scene,camera)
+ }
+ // The whole view as the player sees it, for the hologram. The face is what the
+ // console's screen shows. Returns null when the game is played without the console.
+ function picture(face){
+  if(!prefs.consoleMode)return null
+  if(unsupported){fallback();return null}
+  try{
+   build()
+   render(0,face)
+   photo??=document.createElement("canvas")
+   const h=720,w=Math.round(h*innerWidth/innerHeight)
+   if(photo.width!==w||photo.height!==h){photo.width=w;photo.height=h}
+   // Same backdrop as #game.in3d: an ellipse at 38% 27% that reaches the far corner.
+   const ctx=photo.getContext("2d",{alpha:false}),sky=ctx.createRadialGradient(0,0,0,0,0,1)
+   sky.addColorStop(0,"#51596a");sky.addColorStop(.48,"#323845");sky.addColorStop(1,"#171c27")
+   ctx.setTransform(.62*w*Math.SQRT2,0,0,.73*h*Math.SQRT2,.38*w,.27*h)
+   ctx.fillStyle=sky;ctx.fillRect(-1,-1,2,2)
+   ctx.setTransform(1,0,0,1,0,0)
+   // The drawing buffer is only readable in the same task as the render above.
+   ctx.drawImage(renderer.domElement,0,0,w,h)
+   return photo
+  }catch(err){fallback(err);return null}
  }
  function init(){
   // Preserve the saved full-console and full-screen values from earlier releases.
@@ -148,5 +189,5 @@ const view3D=(()=>{
   })
   updateTools()
  }
- return {init,select,toggle,frame,setStick,zoomLabel,zoomStep}
+ return {init,select,toggle,nextView,nextLabel,frame,picture,setStick,zoomLabel,zoomStep}
 })()

@@ -553,6 +553,34 @@ require("../tools/check-assets.cjs")(html)
   assert(await p.evaluate(()=>frontFacing&&prefs.cameraZoom===0))
   await p.mouse.click(680,380,{button:"middle"})
   await p.waitForFunction(()=>!prefs.consoleMode)
+  // The controller's view button walks through every view. The right stick zooms too.
+  const views=[]
+  for(let i=0;i<4;i++){
+   await gamepad(2)
+   views.push(await p.evaluate(()=>prefs.consoleMode?prefs.cameraZoom:"game"))
+  }
+  assert.deepEqual(views,[0,.75,1,"game"])
+  await gamepad(2)
+  for(const [y,zoom] of [[-.9,.75],[.9,0]]){
+   await p.evaluate(y=>pad.axes[3]=y,y)
+   await p.waitForFunction(zoom=>prefs.cameraZoom===zoom,zoom,{timeout:3000})
+   await p.evaluate(()=>pad.axes[3]=0)
+   await p.waitForTimeout(60)
+  }
+  // The pause hologram shows the console as well: its purple body beside the screen.
+  const purple=()=>p.evaluate(()=>{
+   const c=document.createElement("canvas");c.width=96;c.height=54
+   const x=c.getContext("2d");x.drawImage($("projection"),0,0,96,54)
+   const [r,g,b]=x.getImageData(24,20,1,1).data
+   return b>g+25&&b>r+12
+  })
+  await gamepad(3)
+  await p.waitForFunction(()=>!playing&&!flight)
+  assert(await purple())
+  await p.evaluate(()=>{prefs.consoleMode=false;show("home")})
+  assert(!await purple())
+  await p.evaluate(()=>launch(current.g))
+  await p.waitForFunction(()=>playing&&!busy)
   // The background stays aligned to the game, including during rapid reversals.
   const source=await p.locator("#pixels").boundingBox()
   // A paused game remains physically docked, including while browsing other tabs.
@@ -711,10 +739,16 @@ require("../tools/check-assets.cjs")(html)
   await p.emulateMedia({reducedMotion:"no-preference"})
   await p.evaluate(()=>desktop.dispatchEvent(new MessageEvent("message",{data:"closing"})))
   await p.waitForFunction(()=>modal?.quit)
+  // The screen closes in half a second. Watch it from inside the page, so that a slow
+  // machine cannot look too late.
+  const closing=p.evaluate(()=>new Promise(done=>new MutationObserver((_,watch)=>{
+   if(!$("shutdown"))return
+   watch.disconnect()
+   done($("shutdown").getAnimations({subtree:true}).length===3&&
+    !$("dock").hidden&&!$("dock").querySelector(".cart").getAnimations().length&&!messages.includes("closed"))
+  }).observe(document.body,{childList:true})))
   await p.locator('[data-act="eject-confirm"]').click()
-  await p.waitForSelector("#shutdown")
-  assert(await p.evaluate(()=>$("shutdown").getAnimations({subtree:true}).length===3&&
-   !$("dock").hidden&&!$("dock").querySelector(".cart").getAnimations().length&&!messages.includes("closed")))
+  assert(await closing)
   await p.waitForFunction(()=>messages.includes("closed"),null,{timeout:5000})
   assert.deepEqual(await p.evaluate(()=>[!!current,$("dock").hidden,messages.filter(s=>s==="closed").length]),[false,true,1])
   const files=await p.evaluate(()=>messages.filter(x=>x.startsWith("save|")).map(x=>x.split("|")[1]))

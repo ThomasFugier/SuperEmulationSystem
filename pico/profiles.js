@@ -112,7 +112,7 @@ const profiles=(()=>{
   }
   const header='<div class="inputLegend"><span>'+msg("Commandes")+'</span><b>'+icon("pad")+'Xbox</b><span>'+icon("keys")+msg("Clavier")+'</span></div>'
   const table=list.slice(0,half).map((r,i)=>'<div class="inputPair">'+line(r)+line(list[i+half])+'</div>').join("")
-  const tip=tab===2?"":tab===1?(s==="n64"?padName(s,4)+" + "+msg("Stick droit"):msg("Stick droit"))+" · "+msg("Zoom 3D")+" · "+msg("Molette ou + / −"):
+  const tip=tab===2?"":tab===1?padName(s,32768)+" / "+(s==="n64"?padName(s,4)+" + ":"")+msg("Stick droit")+" · "+msg("Zoom 3D")+" · "+msg("Molette ou + / −"):
    msg("Choisis une action, puis appuie sur une touche ou un bouton.")
   openDialog('<div class="mapping"><div class="inputSystems">'+consoles+'</div>'+
    '<div class="inputBar"><div>'+sections+'</div>'+(tab!==2?'<div>'+options+(n?button("reset",icon("restart")+msg("Réinitialiser")):"")+'</div>':button("rumble",icon("pad")+msg("Vibrations")+" · "+msg(prefs.rumble?"Oui":"Non"),prefs.rumble))+'</div>'+

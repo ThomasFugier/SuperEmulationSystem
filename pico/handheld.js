@@ -265,7 +265,7 @@ function modelFor(system,source){
   c.fillStyle=gradient;c.fillRect(-sw/2,-sh/2,sw,sh)
   c.strokeStyle="#12172266";c.lineWidth=.34;c.strokeRect(-sw/2,-sh/2,sw,sh)
  })
- if(tv)return {root,W,H,sy,sw,sh,display,glass,update(){display.needsUpdate=true},dispose(){
+ if(tv)return {root,W,H,sy,sw,sh,display,glass,update(mask,face){display.image=face;display.needsUpdate=true},dispose(){
   for(const p of [...textures,...mats,...geos])p.dispose()
  }}
  if(dmg){
@@ -373,7 +373,8 @@ function modelFor(system,source){
  if(dmg)decal(30,5,0,70,.12,c=>{
   for(const [off,col] of [[.22,"#faf7f0"],[0,"#93938e"]])text(c,"◖ PHONES ◗",0,off,2.15,col)
  })
- return {root,W,H,sy,sw,sh,display,glass,update(mask){
+ return {root,W,H,sy,sw,sh,display,glass,update(mask,face){
+  display.image=face
   display.needsUpdate=true
   for(const k of parts)k.obj.position.z=k.z-((mask&k.bit)?k.dist:0)
   dpad.rotation.x=((mask&32?1:0)-(mask&16?1:0))*.102

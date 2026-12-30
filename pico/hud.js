@@ -41,7 +41,7 @@ const playHud=(()=>{
   }
   const s=current?.g.system||"gb"
   action("return","home",msg("Accueil"),padActive?profiles.padName(s,1024):msg("Échap"))
-  action("viewMode",mode?"full":"pad",msg(mode?"Jeu seul":"Console 3D"),padActive?profiles.padName(s,32768):profiles.keyName(profiles.bindings(s).byBit.get(32768).key))
+  action("viewMode",mode?"full":"pad",view3D.nextLabel(),padActive?profiles.padName(s,32768):profiles.keyName(profiles.bindings(s).byBit.get(32768).key))
  }
  function wake(){
   $("game").classList.add("moving")

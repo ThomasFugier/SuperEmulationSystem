@@ -124,7 +124,7 @@ function useSoftFocus(){
  lens={
   capture(source){
    ctx.filter="blur("+canvas.height*.007+"px)"
-   ctx.drawImage(source,0,0)
+   ctx.drawImage(source,0,0,canvas.width,canvas.height)
   },
   paint(){}
  }
@@ -166,7 +166,8 @@ function paintPreview(now){
   ctx.globalAlpha=Math.min(1,.12+(now-preview.drawn)/260)
   ctx.drawImage($("pixels"),0,0)
  }
- lens.capture(face)
+ // While the view dives in, the live console takes over from its last picture.
+ if(!flight||!prefs.consoleMode)lens.capture(view3D.picture(face)||face)
  // The lenses gain strength while the scene in front fades away.
  if(!flight)lens.paint(.3+.7*Math.min(1,Math.max(0,now-start)/750))
 }
@@ -176,13 +177,16 @@ function drawProjection(){
  if(depth.hidden)return
  prepareProjection()
  const canvas=$("projection"),soft=canvas.classList.contains("soft")
- const [w,h]=soft?[current.w,current.h]:[Math.round(540*innerWidth/innerHeight),540]
+ // With the 3D console, the picture covers the whole display instead of the game alone.
+ const wide=innerWidth/innerHeight,ratio=prefs.consoleMode?wide:current.w/current.h
+ const h=soft&&!prefs.consoleMode?current.h:540,w=Math.round(h*(soft?ratio:wide))
+ const view=prefs.consoleMode?[prefs.cameraZoom,wide].join():"game"
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
- depth.style.setProperty("--ratio",current.w/current.h)
+ depth.style.setProperty("--ratio",ratio)
  // Keep the unfiltered game canvas and save screenshots untouched.
- if(current.pausedImage!==canvas){
-  lens.capture($("pixels"))
-  current.pausedImage=canvas
+ if(current.pausedImage!==canvas||current.pausedView!==view){
+  lens.capture(view3D.picture($("pixels"))||$("pixels"))
+  current.pausedImage=canvas;current.pausedView=view
  }
  if(!flight)lens.paint(1)
 }
