@@ -2,7 +2,7 @@
 
 **Four classic systems, one controller.** SES turns a Windows PC into a console for your own Game Boy, Game Boy Color, Game Boy Advance and Nintendo 64 games.
 
-[**Download for Windows x64**](https://github.com/ThomasFugier/SuperEmulationSystem/archive/refs/heads/Product.zip) · [Player guide](https://github.com/ThomasFugier/SuperEmulationSystem/tree/Product#readme) · [Website](https://github.com/ThomasFugier/SuperEmulationSystem/tree/website) · [Buy me a coffee](https://buymeacoffee.com/Thomas.f.g)
+[**Download for Windows x64**](https://github.com/ThomasFugier/SuperEmulationSystem/releases/latest/download/SES-Setup.exe) · [Portable ZIP](https://github.com/ThomasFugier/SuperEmulationSystem/releases/latest/download/SES-Portable.zip) · [Player guide](https://github.com/ThomasFugier/SuperEmulationSystem/tree/Product#readme) · [Website](https://github.com/ThomasFugier/SuperEmulationSystem/tree/website) · [Buy me a coffee](https://buymeacoffee.com/Thomas.f.g)
 
 ![The SES cartridge rack with a Game Boy game selected](https://raw.githubusercontent.com/ThomasFugier/SuperEmulationSystem/website/assets/library.jpg)
 
@@ -15,7 +15,7 @@ SES opens in English and also supports French, German, Italian, Japanese and Spa
 | Branch | What lives here |
 | --- | --- |
 | [`main`](https://github.com/ThomasFugier/SuperEmulationSystem/tree/main) | Application source, Windows host, tests and a ready-to-run copy of the latest published build. |
-| [`Product`](https://github.com/ThomasFugier/SuperEmulationSystem/tree/Product) | The Windows download and its player guide. This is the branch the website delivers. |
+| [`Product`](https://github.com/ThomasFugier/SuperEmulationSystem/tree/Product) | The Windows download and its player guide. The website delivers the installer from [Releases](https://github.com/ThomasFugier/SuperEmulationSystem/releases). |
 | [`website`](https://github.com/ThomasFugier/SuperEmulationSystem/tree/website) | The English and French product page, screenshots and browser interactions. |
 
 Already on `main`? Run **Super Emulation System.exe** at the repository root. Close SES before pulling an update. Local source edits take effect after a rebuild.
@@ -65,7 +65,9 @@ node tests/browser.cjs .build/browser
 
 Before a release, update the assembly identity in [windows/app.manifest](windows/app.manifest) using `Major.Minor.Patch.0`. Use a patch for fixes, a minor version for compatible features and a major version for breaking changes. The build reads this value for the Windows file version, product version and in-app display. The WebView2 SDK has a separate version.
 
-Run [Windows product](https://github.com/ThomasFugier/SuperEmulationSystem/actions/workflows/product.yml) on `main`. The workflow builds from a clean checkout, validates the file list and tests saving and resuming in a separate folder. It publishes the same executable to `main` and `Product` together.
+Run [Windows product](https://github.com/ThomasFugier/SuperEmulationSystem/actions/workflows/product.yml) on `main`. The workflow builds from a clean checkout, validates the file list and tests saving and resuming in a separate folder. It publishes the same executable to `main` and `Product` together, then attaches `SES-Setup.exe` and `SES-Portable.zip` to the GitHub release of that version.
+
+The installer is described in [windows/setup/SES.iss](windows/setup/SES.iss) and built by [tools/build-setup.ps1](tools/build-setup.ps1) with Inno Setup 6. The workflow installs it on a clean machine, opens SES, updates it and uninstalls it. Push a branch named `release-test/…` to run every check without publishing.
 
 Edit [windows/Product.md](windows/Product.md) to update the player guide bundled as `Product/README.md`. This page stays on `main`. Keep local games, `Data/` and personal saves out of commits and distribution folders.
 
