@@ -32,6 +32,8 @@ You’ll need 64-bit Windows 10 or 11, Microsoft Edge WebView2 Runtime and .NET 
 | Pause and return home | Y | Esc |
 | Switch display views during play | X | V |
 
+When you choose a game, its cartridge waits above the console. Press **A** or **Enter** to clip it in, or drag it down with the mouse. Press **B** or **Esc** to go back.
+
 During play, move the mouse to reveal the white controls in the unused screen margins. When the game fills the window, the controls stay hidden. Right-click the game to go Home, or click the mouse wheel to switch views. The 3D console always faces you. Double-click it or select the magnifier to cycle through the full console, the screen at 75%, and the screen at full size. Scroll or press **+** and **−** to move one step. Press **0** to return to the full console.
 
 Open **All games** above your collection to pick a system, view favorites or change the sort order. Select the magnifying glass or press **/** to search by title. Open **Settings → Controls** for the selected console. On Nintendo 64, LT acts as Z and the right stick controls the C buttons. You can turn off **Menu animations** in Settings.
@@ -43,8 +45,8 @@ Open **Edit** to rename a game, change the shell color or choose a PNG, JPEG or 
 ## Leave a game for later
 
 - **Taking a break?** Press **Y** or **Esc** during play. Home shows just the paused game and its cartridge. Select either to resume. To browse other games, choose **Grid** with **X** or **L**. Press the same button again to return to the paused game.
-- **Want to replay a favorite moment?** Open **Saves** and use one of three manual slots for that game. The automatic resume point is separate.
-- **Finished playing?** Choose **Eject → Save & eject** to close the game and return to your library. SES stays open. If saving fails, the cartridge stays inserted so you can retry.
+- **Want to replay a favorite moment?** Open that game’s **Saves** from its details, the footer or the pause screen and use one of its three slots. The auto-save is separate.
+- **Finished playing?** Choose **Eject → Save & eject** to close the game and return to your library, or **Keep playing** to go straight back in. SES stays open. If saving fails, the cartridge stays inserted so you can retry.
 - **Closing the app?** Choose **Settings → Quit SES** or press **Alt + F4**. With a game loaded, confirm **Save & quit**. Use the game’s own save command as well if you want an in-game save.
 
 ## Update without losing progress
@@ -57,7 +59,7 @@ The version number is in **Settings** and **About Super Emulation System**. Clos
 - **Using a fresh installation** — Choose **Settings → Data folder → Change folder** and select your existing data folder, the one containing `Profile`. Confirm **Use and restart**. Libraries stay separate.
 - **Moving your library** — Choose an empty folder instead and confirm **Copy and restart**. SES saves the current game and copies your library. Keep the original until you have checked your games and saves. Future changes only go to the active folder.
 
-Choose **Open folder** to see where your data lives. By default this is `Data` beside the program. Back up this entire folder. It holds imported games, covers, settings, active saves, and `Saves` with extra copies. Original ROM files outside SES are left alone. To recover a single save, choose **Saves → Import save** for the same game.
+Choose **Open folder** to see where your data lives. By default this is `Data` beside the program. Back up this entire folder. It holds imported games, covers, settings, active saves, and `Saves` with extra copies. Original ROM files outside SES are left alone. To recover a single save, open the same game’s **Saves** and choose **Import save**.
 
 Coming from an older SES version? Keep the old `Data` and `Saves` side by side for the first launch or reconnect the original `Data` folder. SES copies missing backup files into `Data/Saves` and leaves the originals in place. Keep your data private.
 
