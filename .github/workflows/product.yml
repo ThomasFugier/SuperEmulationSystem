@@ -2,16 +2,17 @@ name: Windows product
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'release-test/**']
     paths: ['.github/workflows/product.yml', 'pico/**', 'web/**', 'lib/**', 'windows/**', 'tools/**', 'SES.ico']
 permissions:
   contents: write
 concurrency: ses-windows-product
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[Codex] Publish '))
+    # Branches under release-test/ build and test everything without publishing.
+    if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[Codex] Publish ')
     runs-on: windows-2022
-    timeout-minutes: 12
+    timeout-minutes: 20
     defaults:
       run:
         shell: pwsh
@@ -35,7 +36,20 @@ jobs:
           ./tools/build.ps1 -Output "$env:RUNNER_TEMP\TestSES" -TestBuild
       - name: Launch, save, copy and reconnect the library
         run: ./tools/test-desktop.ps1 -Folder "$env:RUNNER_TEMP\TestSES"
+      - name: Build the installer
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --yes --no-progress }
+          ./tools/build-setup.ps1
+          Compress-Archive -Path .build/Product/* -DestinationPath .build/Setup/SES-Portable.zip
+      - name: Install, play, update and uninstall
+        run: ./tools/test-setup.ps1 -Setup .build/Setup/SES-Setup.exe -Product .build/Product
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SES-Setup
+          path: .build/Setup/*
+          retention-days: 7
       - name: Publish only the validated package
+        if: github.ref == 'refs/heads/main'
         run: |
           $ErrorActionPreference = 'Stop'
           $env:GIT_INDEX_FILE = Join-Path $env:RUNNER_TEMP 'ses-product-index'
@@ -78,3 +92,15 @@ jobs:
           if ($LASTEXITCODE) { throw 'Cannot commit the Windows package on main' }
           git push --atomic origin "${commit}:refs/heads/Product" "${dev}:refs/heads/main"
           if ($LASTEXITCODE) { throw 'Cannot publish both branches together' }
+          "SES_COMMIT=$dev" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Publish the installer as a release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Item '.build/Product/Super Emulation System.exe').VersionInfo.ProductVersion
+          $files = @('.build/Setup/SES-Setup.exe','.build/Setup/SES-Portable.zip')
+          gh release view "v$version" *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload "v$version" @files --clobber }
+          else { gh release create "v$version" @files --target $env:SES_COMMIT --title "Super Emulation System $version" --notes-file windows/setup/Release.md --latest }
+          if ($LASTEXITCODE) { throw 'Cannot publish the release' }
